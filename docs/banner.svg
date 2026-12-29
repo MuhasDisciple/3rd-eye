@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 570" role="img" aria-label="3rd Eye. An eye opens onto a sunrise."><rect width="1440" height="570" rx="28" fill="#0b2a2c"/><g transform="translate(180 150) scale(.75)"><style>
+.b-open{transform-box:fill-box;transform-origin:50% 60%;animation:b-open 1.5s cubic-bezier(.2,.75,.2,1) .15s backwards}
+.b-sun{animation:b-rise 1.7s cubic-bezier(.2,.7,.2,1) .35s backwards}
+.b-ray{animation:b-ray .7s ease-out 1.3s backwards}
+@keyframes b-open{from{transform:scaleY(.015)}}
+@keyframes b-rise{from{transform:translateY(210px)}}
+@keyframes b-ray{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.b-open,.b-sun,.b-ray{animation:none}}
+</style><defs>
+<linearGradient id="b-dawn" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#2c7a80"/><stop offset=".34" stop-color="#8fb9ab"/><stop offset=".56" stop-color="#ffd59a"/><stop offset=".8" stop-color="#ff9d6b"/></linearGradient>
+<radialGradient id="b-iris"><stop offset=".3" stop-color="#ffe9b8"/><stop offset=".72" stop-color="#ffb24d"/><stop offset="1" stop-color="#f4743b"/></radialGradient>
+<radialGradient id="b-glow"><stop stop-color="#fff1c9" stop-opacity=".95"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
+<clipPath id="b-lid"><path class="b-open" d="M90 330Q720 -110 1350 330Q720 640 90 330Z"/></clipPath></defs>
+<g clip-path="url(#b-lid)">
+<path d="M0-120H1440V700H0Z" fill="url(#b-dawn)"/>
+<g class="b-sun"><circle cx="720" cy="292" r="330" fill="url(#b-glow)"/><circle cx="720" cy="292" r="146" fill="url(#b-iris)"/>
+<circle cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g>
+<path d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
+<path d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
+<path d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
+<path d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/>
+</g><g class="b-ray" stroke="#ffc78a" stroke-width="7" stroke-linecap="round"><path d="M720 0L720 44"/><path d="M560 16L574 58"/><path d="M880 16L866 58"/><path d="M408 62L432 100"/><path d="M1032 62L1008 100"/><path d="M272 132L304 164"/><path d="M1168 132L1136 164"/></g></g><text x="720" y="112" text-anchor="middle" fill="#fff" font-family="Segoe UI,Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="84" letter-spacing="-3">3rd Eye</text></svg>

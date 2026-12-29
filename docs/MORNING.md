@@ -33,7 +33,7 @@ After a confirmed workbook update the last node returns a `briefing` field along
 
 For an existing [local workspace](WORKSPACE.md), run `npm run workspace` and open [the morning page](http://127.0.0.1:41731/morning). It reads local snapshots and workflow history while visible. **Refresh brief** requests the latest local state. Only a new provider read can renew a provider timestamp. If Docker or n8n is offline, the page flags the missing history while displaying any remaining fresh provider checks. No original workflow is modified. The workspace self-test and the customer workbook are separate scopes.
 
-The greeting can be adjusted in `morning/build.cjs`. Rebuild with `node build.cjs`, then run `node --test`. The optional Docker smoke test uses a disposable container with simulated HTTP nodes. No credentials are needed for the offline demonstration.
+To be greeted by name, set `THIRD_EYE_NAME` before you rebuild. Keep that build private. Rebuild with `node build.cjs`, then run `node --test`. The optional Docker smoke test uses a disposable container with simulated HTTP nodes. No credentials are needed for the offline demonstration.
 
 New local workspaces also generate a private, manual **13 Morning brief** workflow. It reads the same fixed sources as 11 and checks the Gate receipt before showing the brief. Open **Read morning brief** after executing it. If a successful run predates the current version, the connector can compare HTTP query field names from saved versions. It does not retrieve the values of those fields. A changed field is a reason to review, not proof of a defect.
 

@@ -1,75 +1,107 @@
-This is GPT Astra speaking for anthony.
+<div align="center">
 
-# 3rd Eye
+<img src="docs/banner.svg" width="100%" alt="3rd Eye. An eye opens onto a sunrise.">
 
-[Local morning brief](Third-Eye-Morning.html) · [Briefing setup and limits](docs/MORNING.md)
+### You told a customer “I’ll waive that fee.”<br>Did anyone actually take it off the invoice?
 
-**Check what your business promised against what actually happened.** Connect existing n8n workflows, inspect the evidence behind each decision and flag problems while there is still time to intervene.
+3rd Eye checks what you promised against what really happened,<br>then tells you in one short morning brief.
 
-[Download the offline dashboard](https://github.com/anthonymosher07-crypto/3rd-eye/releases/latest/download/3rd-Eye.html) · [Try the connected n8n demo](workflows/10-Trial.json) · [Connect a workflow](docs/CONNECT.md) · [Set up a pilot](docs/SETUP.md) · [MIT license](LICENSE)
+**[Try the live demo](https://anthonymosher07-crypto.github.io/3rd-eye/)** &nbsp;·&nbsp; [Start here](#start-here) &nbsp;·&nbsp; [How it decides](#how-it-decides) &nbsp;·&nbsp; [What works today](#what-works-today)
 
-![3rd Eye showing three fictional jobs and a disputed installation fee](docs/dashboard.png)
+</div>
 
-## Try it in a minute
+<br>
 
-Download **3rd-Eye.html** and open the saved file in a browser. Everything runs locally. No account, package installation or AI key is required.
+<img src="docs/brief.png" width="100%" alt="The morning brief. Two items need attention, including a $150 fee still on an invoice after it was waived. Two appointments are already confirmed.">
+
+## The problem
+
+You send a kind, ordinary message:
 
 > I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow.
 
-| Check | Fictional evidence | Decision |
-| --- | --- | --- |
-| Google Calendar | The event matches the customer and date | Verified |
-| Stripe | The draft still contains the $150 line | Mismatch |
-| Gmail | No matching sent record available | Unverified |
-| Billing schedule | The disputed draft is set to finalize in 15 minutes | Urgent review |
+That is three promises. They live in three different apps, and nobody owns checking them all. 3rd Eye does.
 
-Select **Teammate fixed it**. The recheck skips a duplicate adjustment. The delivery question stays open. Select **Simulate sent record** to see how separate evidence closes it. Open **Changes** to compare the previous and current evidence. A removed check is listed separately from a new verification. Reset the demo to try the ordinary waiver path. Both simulations stay inside the browser.
+| You promised | It looks in | It finds | Result |
+| --- | --- | --- | --- |
+| Visit on Friday, June 12 | Google Calendar | The visit is on that date with the right customer | ✅ Kept |
+| $150 fee waived | Stripe | The draft still charges $150 and finalizes in 15 minutes | ❌ Slipped |
+| New invoice by 5 pm | Gmail | No matching sent email | ❔ Can’t tell yet |
 
-## Connect the work you already have
+You hear about the $150 **before** the customer does, with a message to billing already written.
 
-- **For an existing local Docker installation**, [link selected n8n workflows](docs/WORKSPACE.md) to see retained run counts, failures and version changes. The optional local connector can recheck a fixed Stripe test draft. It requires the full repository.
+## How it decides
 
-- **For an existing n8n workflow**, call [09 Gate](workflows/09-Gate.json) with trusted checks and independent observations. Branch on the result. [10 Trial](workflows/10-Trial.json) calls an embedded copy three times. Import 10 alone and run it to see review → review → clear with fictional records.
-- **For a service team**, start with [01 Setup](workflows/01-Setup.json). Paste the resulting private Sheets URL into the dashboard's **Workflows** tab to configure downloads. [08 Watch](workflows/08-Watch.json) combines collection, verification, a second workbook read, publication and a digest preview. Open its JSON report in the same dashboard.
-- **For another business system**, use the [input contract](docs/CONNECT.md) or one of [five snapshot adapters](docs/BRIDGES.md). The contract accepts independent checks on arbitrary records. Each parent supplies its own approved terms, credentials and source mappings.
+- **No guessing.** Missing, old or unclear records show as “needs confirmation”. They never count as done.
+- **No false calm.** You only see “Nothing needs your attention” when every check in the brief has passed on records less than 30 minutes old.
+- **No brushing off.** Marking a problem as seen leaves it open. Only a fresh look at the record closes it.
+- **No surprises.** The brief writes drafts for you to copy. It never emails a customer, changes an invoice or moves an appointment.
+- **No AI needed.** The checks are plain rules you can read in [`src/`](src).
 
-| Workflow | Use it for |
+## Start here
+
+**Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Simulate waiver** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up and nothing leaves your browser.
+
+**Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with test accounts.
+
+1. Import [`01 Setup`](workflows/01-Setup.json) into n8n and run it once. It makes a private Google Sheet for your promises.
+2. Import [`15 Records`](workflows/15-Records.json) to list your appointments and invoices, so you never type an ID.
+3. In the brief, choose **Add a promise**. Load that list, paste the message you sent and pick the matching records. Copy the result into the **Jobs** tab of your Google Sheet.
+4. Import [`08 Watch`](workflows/08-Watch.json) and run it. Open its report in the brief.
+
+The [setup guide](docs/SETUP.md) covers every step, and the [brief guide](docs/MORNING.md) explains each screen.
+
+**Already have n8n workflows?** [`09 Gate`](workflows/09-Gate.json) lets any workflow ask “has this really been done?” before it continues. [`10 Trial`](workflows/10-Trial.json) shows it running with made-up records and no accounts.
+
+<details>
+<summary><b>All twelve workflows</b></summary>
+
+| Workflow | What it does |
 | --- | --- |
-| [00 Demo](workflows/00-Demo.json) | Explore five imported formats and duplicate prevention |
-| [01 Setup](workflows/01-Setup.json) | Create a private workbook with fictional cases |
-| [02 Monitor](workflows/02-Monitor.json) | Audit the workbook without polling providers |
-| [03 Collect](workflows/03-Collect.json) | Collect Calendar, Stripe and Gmail observations separately |
-| [04 Review](workflows/04-Review.json) | Record a signed-in review after rechecking the finding revision |
-| [05 Ask](workflows/05-Ask.json) | Search one job with supporting records and optional AI ranking |
-| [06 Digest](workflows/06-Digest.json) | Preview or explicitly enable internal notifications to one mailbox |
-| [07 Discover](workflows/07-Discover.json) | Propose terms from selected sent mail with explicit AI opt-in |
-| [08 Watch](workflows/08-Watch.json) | Run the combined five-minute scan instead of scheduling 02 and 03 |
-| [09 Gate](workflows/09-Gate.json) | Return a decision to another workflow with evidence and an expiration |
-| [10 Trial](workflows/10-Trial.json) | Rehearse a correction and verify each subsequent read |
-| [15 Records](workflows/15-Records.json) | List upcoming appointments and invoices for the Add a promise screen |
+| [00 Demo](workflows/00-Demo.json) | Shows the checks on made-up jobs |
+| [01 Setup](workflows/01-Setup.json) | Creates your private workbook |
+| [02 Monitor](workflows/02-Monitor.json) | Checks the workbook without contacting other apps |
+| [03 Collect](workflows/03-Collect.json) | Reads Calendar, Stripe and Gmail |
+| [04 Review](workflows/04-Review.json) | Records that a person looked at a problem |
+| [05 Ask](workflows/05-Ask.json) | Searches one job. AI ranking is optional |
+| [06 Digest](workflows/06-Digest.json) | Previews an internal email. Sending is off until you turn it on |
+| [07 Discover](workflows/07-Discover.json) | Suggests promises from sent mail you label. Uses AI only if you turn it on |
+| [08 Watch](workflows/08-Watch.json) | Reads, checks and reports in one run |
+| [09 Gate](workflows/09-Gate.json) | Answers another workflow with a decision and its evidence |
+| [10 Trial](workflows/10-Trial.json) | Rehearses the gate with made-up records |
+| [15 Records](workflows/15-Records.json) | Lists appointments and invoices for **Add a promise** |
 
-## Pilot boundaries
+Every workflow arrives switched off and contains no passwords or keys.
 
-All imports start inactive and without credentials. Use one trusted team per workbook. Watch polls 1–20 connected live jobs and audits up to 50 active jobs. Acknowledgement leaves the underlying issue open. AI suggestions require human confirmation. No automatic hold, charge change or customer email is implemented. A clear decision grants no authority to act.
+</details>
 
-Keep workbook URLs, reports, execution logs and configured workflows private. Use restricted test credentials. Review any optional external processing before enabling it. See [configuration and limitations](docs/CONNECT.md) and the [paired evaluation protocol](docs/PILOT.md).
+## What works today
 
-## Verify the build
+3rd Eye is an early pilot. Here is exactly where it stands.
 
-Use Node.js 22 or later. There are no npm dependencies.
+| | |
+| --- | --- |
+| **Works** | The demo, the checking rules and **Add a promise**. More than 100 automated tests cover them with made-up records. The workflows import into a sealed copy of n8n, where 00, 10 and a simulated 08 run correctly. |
+| **Tried privately** | One real calendar event, one real email and one Stripe test invoice. |
+| **Not proven yet** | The full workflow signed in to real accounts, daily use with real customers, and large workloads. |
+
+It handles up to 20 connected jobs per run and US dollar invoices. Keep your workbook, reports and configured workflows private. [Full limits](docs/CONNECT.md)
+
+## Help make it better
+
+The most useful thing you can send is **a promise 3rd Eye would get wrong**. [Open an issue](https://github.com/anthonymosher07-crypto/3rd-eye/issues/new) with a made-up message and what should have happened. Please don’t include real customer details.
+
+To work on the code you need Node.js 22 or later. There is nothing else to install.
 
 ```sh
-node build.cjs
-node --test
-git diff --exit-code -- workflows examples 3rd-Eye.html
+node build.cjs     # rebuild the pages and workflows
+node --test        # run every test
 ```
 
-For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all twelve workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
+Edit `src/`, `morning/`, `ui/` or `site/`, not the built files. Add a made-up case for any new check. For a deeper test, `node scripts/smoke.cjs` runs the workflows in a sealed n8n container if you have Docker.
 
-The initial pilot passed the offline suite and isolated n8n 3.7.6 smoke test. A separate private test passed Google Calendar and Gmail checks using authorized snapshots and a Stripe sandbox draft check. Direct Google OAuth in n8n, delivery to external customers, production throughput and comparative performance remain unverified.
+## License
 
-## Open source
+Free and open source under the [MIT license](LICENSE). Use it, change it, build on it.
 
-3rd Eye builds on [Kept at 75e6bf2](https://github.com/anthonymosher07-crypto/kept-n8n/tree/75e6bf23938a964be5eeedb7cd25bd9db08387db) under MIT. The original eight workflows, source, tests and guides were adapted for this project. Attribution is preserved in [LICENSE](LICENSE). [Community templates](docs/TEMPLATE-SOURCES.md) remain separate. n8n and connected services have their own terms.
-
-Edit the source in `src/` or `ui/`, rebuild and include a fictional test case for any new check. Keep generated exports free of credentials and customer data.
+Made by Anthony with GPT Astra and Claude. 3rd Eye grew out of [Kept](https://github.com/anthonymosher07-crypto/kept-n8n). Google, Stripe and n8n are not affiliated with this project, and their own terms apply.
