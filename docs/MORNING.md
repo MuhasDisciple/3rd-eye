@@ -11,6 +11,8 @@ Open **Third-Eye-Morning.html** in a browser. The fictional example has two veri
 3. Select **Simulate linked invoice**. The all-clear appears only after the remaining check passes.
 4. Use **Reset demo** to repeat. **Save brief** exports a private text summary. Protect any exported material containing case or customer information.
 
+If a billing deadline passes during review, the copy button checks the current advice and blocks the outdated draft. In the connected view it also rereads the local workspace before copying. Close the dialog to see the updated brief. A completed job still missing an invoice link moves from pending to review at 24 hours, provided the report is still fresh. Check for an invoice created after the last scan.
+
 ## Use a Watch report
 
 For an isolated pilot, import [08 Watch](../workflows/08-Watch.json) into a new unpublished n8n workflow. Configure its workbook and restricted test credentials following [Connect](CONNECT.md). Avoid concurrent workbook writers. The local export is inactive. Importing a separate copy avoids overwriting existing credentials or edits.

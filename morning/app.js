@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const livePage=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.pathname==='/morning';
 const date=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-let mode=livePage?'workspace':'demo',step=0,current=null,brief=null,busy=false,draftRevision='',seq=0;
+let mode=livePage?'workspace':'demo',step=0,current=null,brief=null,busy=false,draftRevision=null,seq=0;
 const stamp=()=>mode==='demo'?sample[step].at:new Date().toISOString();
 function fail(msg){
   $('error').textContent=msg;$('error').hidden=!msg;
@@ -31,7 +31,7 @@ function update(){
       '<details class="proof"><summary>View evidence</summary><p>'+esc(i.proof)+'</p></details></article>';
   }).join('')||'<article class="resolved"><span class="tick">✓</span><h3>'+(brief.quiet?'You’re caught up.':'No action due right now.')+'</h3><p>'+
     (brief.quiet?'The latest evidence confirms every listed check.':'I’ll keep pending items separate from confirmed ones.')+'</p></article>';
-  $('done').innerHTML=brief.covered.map(c=>'<div class="done"><span class="tick">✓</span><details><summary>'+esc(c.title)+'</summary><p>'+esc(c.detail)+'</p><p>'+esc(c.proof)+'</p></details></div>').join('')||'<p>No checks verified in this scan.</p>';
+  $('done').innerHTML=brief.covered.map(c=>'<div class="done"><span class="tick">✓</span><details><summary>'+(c.newly?'Confirmed on recheck · ':'')+esc(c.title)+'</summary><p>'+esc(c.detail)+'</p><p>'+esc(c.proof)+'</p></details></div>').join('')||'<p>No checks verified in this scan.</p>';
   $('pending').hidden=!brief.waiting.length;
   $('pending').innerHTML='<h2>Still pending</h2>'+brief.waiting.map(i=>'<p><b>'+esc(i.title)+'</b> · '+esc(i.detail)+'</p>').join('');
   $('coverage').innerHTML='<small>What I checked</small>'+brief.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'<p>'+
@@ -41,7 +41,7 @@ function update(){
   if($('simulate'))$('simulate').onclick=()=>{step++;showDemo(false)};
   document.querySelectorAll('[data-draft]').forEach(b=>b.onclick=()=>{
     const entry=brief.items[Number(b.dataset.draft)];
-    draftRevision=entry.id;
+    draftRevision=entry;$('copy').disabled=false;
     $('draftTitle').textContent=entry.owner+' · '+entry.title;
     $('context').textContent=mode==='demo'?'Fictional example. Check every detail before use.':entry.proof;
     $('draft').value=entry.draft;$('copyState').textContent='Draft only. Nothing sent.';
@@ -52,13 +52,16 @@ function update(){
 function showDemo(reset=true){
   seq++;mode='demo';if(reset)step=0;fail('');current=sample[step];update();
 }
+async function readWorkspace(){
+  const response=await fetch('/snapshot',{headers:{'X-3rd-Eye':'workspace'},cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('No snapshot');
+  return response.json();
+}
 async function workspace(){
   const request=++seq;
   mode='workspace';busy=true;$('refresh').disabled=true;
   try{
-    const response=await fetch('/snapshot',{headers:{'X-3rd-Eye':'workspace'},cache:'no-store',signal:AbortSignal.timeout(12000)});
-    if(!response.ok)throw Error('No snapshot');
-    const data=await response.json();if(request!==seq)return;
+    const data=await readWorkspace();if(request!==seq)return;
     current=data;fail('');update();
   }catch{
     if(request!==seq)return;
@@ -87,9 +90,30 @@ $('refresh').onclick=()=>{
   update();fail('');
   $('origin').textContent+=' · Rechecked';
 };
+function draftValid(data){
+  const check=morning(data,stamp(),ownerName).items.find(i=>i.id===draftRevision.id);
+  if(check?.draft&&check.draft===draftRevision.draft&&check.proof===draftRevision.proof)return true;
+  $('copy').disabled=true;
+  $('copyState').textContent='The evidence or advice changed. Close this draft and review the latest brief.';
+  return false;
+}
+$('dialog').onclose=()=>{draftRevision=null;recheck()};
 $('copy').onclick=async()=>{
-  const check=morning(current,stamp(),ownerName).items.find(i=>i.id===draftRevision);
-  if(!check?.draft){$('copyState').textContent='Recheck the item before copying.';return}
+  const original=draftRevision;
+  if(mode==='workspace'){
+    $('copy').disabled=true;$('copyState').textContent='Checking the latest record…';
+    let data;
+    try{data=await readWorkspace()}catch{
+      if(original===draftRevision){
+        $('copyState').textContent='Could not refresh the workspace. Try again before copying.';
+        $('copy').disabled=false;
+      }
+      return;
+    }
+    if(original!==draftRevision||!$('dialog').open)return;
+    if(!draftValid(data))return;
+    $('copy').disabled=false;
+  }else if(!draftValid(current))return;
   try{
     await navigator.clipboard.writeText($('draft').value);$('copyState').textContent='Copied. Nothing sent.';
   }catch{$('draft').focus();$('draft').select();$('copyState').textContent='Selected. Use Copy to save the text.'}
@@ -103,7 +127,8 @@ $('save').onclick=()=>{
   const link=document.createElement('a');link.href=url;link.download='Third-Eye-brief.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 };
 function recheck(){
-  if(busy||document.hidden||$('dialog').open)return;
+  if(busy||document.hidden)return;
+  if($('dialog').open){draftValid(current);return}
   if(mode==='workspace')workspace();
   else if(mode==='report'&&current)update();
 }

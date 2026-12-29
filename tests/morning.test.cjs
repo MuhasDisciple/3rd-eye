@@ -31,6 +31,27 @@ test('A due time crossing cannot prompt an unverified draft hold',()=>{
   assert.match(late.items[0].detail,/has passed/);
   assert.doesNotMatch(late.items[0].draft,/pause finalization/);
 });
+test('A pending job moves to review at 24 hours while the same report is open',()=>{
+  const report=sampleReport(1),job=report.cases[1].findings[0];
+  const time=minutes=>new Date(Date.parse(at)+minutes*60000).toISOString();
+  Object.assign(job,{status:'pending',observed_at:time(-1435),detail:'Inside the billing window.',
+    evidence:'Job record / completed '+time(-1435)});
+  assert.equal(morning(report,time(4)).waiting[0].id,'JOB-105:unbilled');
+  const review=morning(report,time(5));
+  assert.equal(review.waiting.length,0);
+  assert.match(review.items[0].detail,/at least 24 hours/);
+  assert.match(review.items[0].draft,/existing/);
+  job.evidence='';
+  assert.equal(morning(report,time(6)).items[0].draft,'');
+});
+test('Pending provider checks still need fresh evidence',()=>{
+  const report=sampleReport(2),visit=report.cases[0].findings[0];
+  Object.assign(visit,{status:'pending',observed_at:new Date(Date.parse(at)-1800001).toISOString()});
+  const result=morning(report,at);
+  assert.equal(result.waiting.length,0);
+  assert.equal(result.items[0].id,visit.finding_id);
+  assert.equal(result.quiet,false);
+});
 test('Reports from the future or over 30 minutes old do not give an all-clear',()=>{
   for(const offset of [-1,1800001]){
     const out=morning(sampleReport(2),new Date(Date.parse(at)+offset).toISOString());

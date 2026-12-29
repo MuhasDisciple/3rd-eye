@@ -52,13 +52,16 @@ function morning(input, at, firstName='') {
         const label={fee:'Fee waiver',delivery:'Revised invoice',visit:'Appointment',unbilled:'Invoice link',external:'Imported record',finalization:'Billing schedule'}[f.check]||'Record';
         const title=label+' · '+name;
         if(f.check==='finalization'&&fee?.status==='mismatch'&&known(fee))continue;
-        if(f.check==='unbilled'&&f.status==='overdue'&&Date.parse(f.observed_at)<=now-86400000){
-          task(id,1,'A completed job has no linked invoice',name+' · Work was completed over 24 hours ago. The job record has no invoice ID.',
+        // With no invoice ID, Watch records the completion time here. It can
+        // cross the billing window while a recent report is still open.
+        if(f.check==='unbilled'&&['pending','overdue'].includes(f.status)&&clean(f.evidence)&&Date.parse(f.observed_at)<=now-86400000){
+          task(id,1,'A completed job has no linked invoice',name+' · Work was completed at least 24 hours ago. No invoice ID was linked at the last check.',
             owner,'Check for an existing or bundled invoice before creating one.',proof,
             'Billing, could you check '+job+' for an existing, bundled or exempt invoice? Please link the record or confirm the next step. Avoid creating a duplicate.');
           continue;
         }
-        if(f.status==='pending'&&(!clean(f.evidence)||!Number.isFinite(Date.parse(f.observed_at))||Date.parse(f.observed_at)>now)){
+        if(f.status==='pending'&&(!clean(f.evidence)||!Number.isFinite(Date.parse(f.observed_at))||Date.parse(f.observed_at)>now||
+          (f.check!=='unbilled'&&!known(f)))){
           gap(id,title+' needs confirmation','The pending check has no usable timestamp or evidence.',owner);continue;
         }
         if(f.status==='pending'){
