@@ -77,6 +77,7 @@ $('readIt').onclick=()=>{
   };
   show('visit',s.visit);show('fee',s.fee);show('send',s.send);
   $('visitDate').value=s.visit.date;$('feeAmount').value=s.fee.cents?String(s.fee.cents/100):'';
+  $('zoneLabel').textContent='Time ('+zone().replace(/_/g,' ')+')';
   $('sendDate').value=s.send.date;$('sendTime').value=s.send.time;
   $('visitEvent').value='';$('invoice').value='';showLines();showGuests();
   otherLines=s.other;
@@ -100,7 +101,7 @@ $('checkIt').onclick=()=>{
     $('resultBody').innerHTML=list(job.watched)+(job.warnings.length?'<p><b>Check first</b></p>'+list(job.warnings):'')+
       (skipped.length?'<p><b>Not watched</b></p>'+list(skipped):'')+
       (job.subject?'<p>When you send the new invoice, use this subject so 3rd Eye can recognize it:<br><b>'+esc(job.subject)+'</b></p>':'')+
-      '<p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
+      '<p>Only the promises in the first list are watched. Read your message once more before you copy.</p><p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
     intakeRow=job;$('result').hidden=false;$('result').scrollIntoView({block:'center'});
   }catch(e){$('intakeError').textContent=e.message.replace(/^J[\w-]+ • /,'')}
 };

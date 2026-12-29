@@ -32,6 +32,17 @@ test('Doubtful wording is never marked sure',()=>{
     'Your visit is 6/7.','I’ll come by next week.'])assert.equal(read(t).visit.sure,false,t);
   assert.equal(read('I’ll email the invoice tomorrow by 5.').send.sure,false);
 });
+test('Every wording Astra broke in review stays unticked or reads correctly',()=>{
+  for(const t of ['Please waive the $150 fee.','I will waive the $150 fee IF approved.','I will waive the $150 fee, subject to approval.','I waived $150k of the fee.',
+    'I waived half of the $150 fee.','I will waive the $50 fee and the $80 fee.','Waive the $150 fee.'])assert.equal(read(t).fee.sure,false,t);
+  assert.equal(read('I will waive the $12.5 fee.').fee.cents,1250);
+  assert.equal(read('I waived the $1,250.75 fee.').fee.cents,125075);
+  for(const t of ['Your visit is the Friday after next.','Your visit is June 12-14.','Your visit is June 12 or 13.','Your visit is June 12 and 13.','Your visit is a week from Friday.'])assert.equal(read(t).visit.sure,false,t);
+  assert.equal(read('I will send the invoice tomorrow by 5:30 pm PT.').send.sure,false);
+  const call=read('I waived the $50 fee and will call you Thursday.');
+  assert.ok(call.fee.sure);assert.deepEqual(call.other,['will call you Thursday.']);
+  assert.deepEqual(read('I will waive the $50 fee and the $80 fee.').other,['the $80 fee.']);
+});
 test('Promises outside the three checks are listed as not watched',()=>{
   assert.deepEqual(read('I’ll call you Thursday. I waived the $150 fee.').other,['I’ll call you Thursday.']);
 });
@@ -64,6 +75,10 @@ test('Wrong or unmatchable records are refused',()=>{
   bad(f=>f.visit.eventId='evt300',/no customer invited/);
   bad(f=>f.fee.lineId='il_105',/that charge is \$75/);
   bad(f=>f.fee.lineId='',/Choose the charge/);
+  bad(f=>f.email='nora@example.com',/not the customer/);
+  const zero=structuredClone(records);zero.invoices[0].lines[1].cents=0;
+  assert.throws(()=>buildJob({...base(),fee:{on:true,cents:15000,lineId:'il_105'}},zero),/already shows \$0/);
+  assert.match(buildJob({...base(),customer:'Nora Chen'},records).warnings.join(),/John Rivera/);
   bad(f=>f.send.time='',/clear sending date/);
   bad(f=>{f.send.date='2026-06-09';f.send.time='09:00'},/after the message/);
   bad(f=>f.sentAt='2026-06-20T00:00:00Z',/future/);
@@ -107,5 +122,6 @@ test('A linked, paid invoice counts for a finished job without a waived fee',()=
   const link=inv=>JSON.parse(collect([{json:{cfg,row}}],[{json:{}}],[{json:inv}],[{json:{}}],[{json:{}}],ctx.sentAt)[0].snapshot_json).invoiceLinked;
   assert.equal(link({...bill(0),status:'paid'}),true);
   assert.equal(link({...bill(0),status:'draft'}),false);
+  assert.equal(link({...bill(0),status:'paid',statusCode:500}),false);
   assert.equal(link({...bill(0),status:'paid',customer_email:'else@example.com'}),false);
 });

@@ -16,7 +16,8 @@ function collect(items,cal,bills,lists,messages,now){
     const messageId=lists[i]?.json?.messages?.[0]?.id;
     const snap=adapt(cfg,cal[i]?.json,inv,messageId&&msg?.id===messageId?msg:null,now);
     // Linking needs the right invoice and customer. It does not need a tracked fee line.
-    snap.invoiceLinked=!!(inv&&!inv.error&&cfg.invoiceId&&inv.id===cfg.invoiceId&&['open','paid'].includes(inv.status)&&
+    snap.invoiceLinked=!!(inv&&!inv.error&&inv.ok!==false&&(inv.statusCode==null||inv.statusCode===200)&&
+      (inv.object==null||inv.object==='invoice')&&cfg.invoiceId&&inv.id===cfg.invoiceId&&['open','paid'].includes(inv.status)&&
       typeof inv.customer_email==='string'&&inv.customer_email.trim().toLowerCase()===cfg.customerEmail.trim().toLowerCase());
     snap.invoiceId=cfg.invoiceId;
     if(snap.fee&&['draft','open','paid'].includes(inv?.status)){

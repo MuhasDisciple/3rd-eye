@@ -139,7 +139,7 @@ legend+*{clear:both}
         <fieldset id="feeBox"><legend><label><input type="checkbox" id="feeOn"> A charge you waived</label></legend><div class="hint" id="feeHint"></div>
           <div class="fields"><label>Amount you waived ($)<input id="feeAmount" inputmode="decimal"></label><label>Which charge?<select id="feeLine"></select></label></div></fieldset>
         <fieldset id="sendBox"><legend><label><input type="checkbox" id="sendOn"> A new invoice to send</label></legend><div class="hint" id="sendHint"></div>
-          <div class="fields"><label>Promised by<input type="date" id="sendDate"></label><label>Time<input type="time" id="sendTime"></label></div></fieldset>
+          <div class="fields"><label>Promised by<input type="date" id="sendDate"></label><label><span id="zoneLabel">Time</span><input type="time" id="sendTime"></label></div></fieldset>
         <div id="otherBox" class="hint"></div>
         <button class="primary" id="checkIt">Check it</button><p id="intakeError" role="alert"></p></article>
       <article id="result" hidden><h3>3. 3rd Eye will watch</h3><div id="resultBody"></div>
@@ -384,7 +384,9 @@ function suggestTerms(text,{sentAt,zone}){
       const gap=(days.indexOf(w.slice(0,3).toLowerCase())-new Date(today+'T00:00:00Z').getUTCDay()+7)%7||7;
       if(next)doubts.push('“Next” can mean two different weeks.');
       out.push(plus(gap));return ' '});
-    if(/\b(?:next|this|end of(?: the)?)\s+(?:week|month)|\bin (?:a|\d+|two|three) (?:days?|weeks?)\b|\bsoon\b|\basap\b/i.test(rest))doubts.push('The timing is not an exact date.');
+    // Anything left over that could shift or widen the date means it was not fully understood.
+    rest=rest.replace(/\b\d{1,2}(?::[0-5]\d)?\s*[ap]\.?m\b/gi,' ').replace(/#\w+/g,' ');
+    if(/\d|\b(?:after|before|from|following|last|previous|or|between|through|thru|until|next|week|weekend|month|days?|soon|asap)\b/i.test(rest))doubts.push('The timing may be a range or a different day.');
     return {list:[...new Set(out)],doubts};
   }
   function clock(s){
@@ -398,31 +400,49 @@ function suggestTerms(text,{sentAt,zone}){
   for(const quote of parts){
     // A doubt about any part of a sentence applies to all of it.
     const doubt=[];
-    if(/\b(?:if|unless|once|assuming|provided|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.replace(/^[A-Z]/,c=>c.toLowerCase())))doubt.push('This sounds conditional, so it may not be a firm promise.');
+    if(/\b(?:if|unless|once|when|until|assuming|provided|providing|subject to|pending|depending|depends|as long as|approv\w*|please|want|need|asked|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.toLowerCase()))doubt.push('This sounds conditional, so it may not be a firm promise.');
     if(/\b(?:not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
     if(/\?\s*$/.test(quote))doubt.push('This is a question.');
-    let used=false;
-    for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then)\s+/i)){
-      const add=(kind,v)=>{used=true;found[kind].push({quote,...v,doubts:[...doubt,...v.doubts]})};
-      const money=[...clause.matchAll(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d\d))?(?!\d)/g)].map(m=>Number(m[1].replace(/,/g,''))*100+Number(m[2]||0));
+    const ours=/\b(?:I|we)\b/i.test(quote),mine=[],rest=[];
+    for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then|also|plus)\s+|,\s+(?=(?:I|we|you|your|will)\b)/i)){
+      const add=(kind,v)=>{const item={quote,...v,doubts:[...doubt,...v.doubts]};mine.push(item);found[kind].push(item)};
+      // Read each amount whole. An amount written in an unfamiliar way is a doubt, not a guess.
+      const money=(clause.match(/\$\s?\d[\w.,]*/g)||[]).map(raw=>{
+        const m=/^\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(raw.replace(/[.,]+$/,''));
+        return m?Number(m[1].replace(/,/g,''))*100+Number((m[2]||'0').padEnd(2,'0')):null;
+      });
       if(/\bwaiv(?:e|ed|ing)\b|\bno charge\b|\b(?:remov(?:e|ed|ing)|tak(?:e|en|ing)|took|drop(?:ped|ping)?)\b.*\b(?:fee|charge)\b|\bon the house\b/i.test(clause)){
         const list=[...new Set(money)];
-        add('fee',{cents:list.length===1?list[0]:null,doubts:list.length>1?['More than one amount is mentioned.']:list.length?[]:['No amount is mentioned.']});continue;
+        const why=[];
+        if(list.length!==1)why.push(list.length?'More than one amount is mentioned.':'No amount is mentioned.');
+        if(list.includes(null))why.push('The amount could not be read.');
+        if(/\b(?:half|part|partial\w*|up to|off|percent|down to)\b|%/i.test(clause))why.push('This may be only part of the charge.');
+        if(dates(clause.replace(/\$\s?\d[\w.,]*/g,' ')).list.length)why.push('This sentence also mentions a date.');
+        if(!ours&&!/\b(?:is|was|are|were|been|be|being)\s+(?:waived|removed|dropped)\b/i.test(clause))why.push('It is not clear that you made this promise.');
+        add('fee',{cents:list.length===1?list[0]:null,doubts:why});continue;
       }
       if(/\b(?:send|sent|sending|email|emailing|forward)\b/i.test(clause)&&/\b(?:invoice|bill)\b/i.test(clause)){
         const d=dates(clause),t=clock(clause);
         add('send',{date:d.list.length===1?d.list[0]:'',time:t.length===1?t[0]:'',
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No sending date is mentioned.']),
-            ...(t.length===1?[]:['No single time is mentioned.'])]});continue;
+            ...(t.length===1?[]:['No single time is mentioned.']),
+            ...(/\b(?:[ECMP][SD]?T|UTC|GMT)\b/.test(clause)||/\b(?:eastern|central|mountain|pacific|(?:your|our|my|local) time)\b/i.test(clause)?['A time zone is mentioned. Enter the time in your own zone.']:[]),
+            ...(ours?[]:['It is not clear that you made this promise.'])]});continue;
       }
       if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|come (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
         const d=dates(clause);
-        if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come)\b/i.test(clause))continue;
+        if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come)\b/i.test(clause)){rest.push(clause);continue}
         add('visit',{date:d.list.length===1?d.list[0]:'',
-          doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.'])]});
+          doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.'])]});continue;
       }
+      rest.push(clause);
     }
-    if(!used)other.push(quote);
+    // Show the owner every part that is not watched, even inside a sentence that is.
+    if(!mine.length)other.push(quote);
+    else for(const r of rest.map(s=>s.trim()).filter(Boolean)){
+      other.push(r);
+      if(/\d/.test(r))for(const item of mine)item.doubts.push('Part of this sentence was not understood.');
+    }
   }
   // Several mentions of the same kind can contradict each other. Prefill nothing.
   const pick=(kind,empty)=>{
@@ -453,6 +473,7 @@ function buildJob(form,records){
   if(fee?.on||send?.on){
     invoice=one(records.invoices,form.invoiceId,'invoice');
     email=lower(invoice.email);
+    if(form.email&&lower(form.email)!==email)stop('The guest you chose is not the customer on that invoice.');
     if(!email)stop('That invoice has no customer email, so it cannot be matched safely.');
     row.invoice_id=invoice.id;
   }
@@ -474,8 +495,9 @@ function buildJob(form,records){
   if(fee?.on){
     const line=one(invoice.lines,fee.lineId,'charge you waived');
     if(!Number.isSafeInteger(fee.cents)||fee.cents<=0)stop('Enter the amount you waived.');
-    if(line.cents===0)warnings.push('That charge already shows $0.');
-    else if(line.cents!==fee.cents)stop('You promised to waive '+money(fee.cents)+', but that charge is '+money(line.cents)+'. Choose the right charge or correct the amount.');
+    // A zero line cannot show which amount it used to be, so it proves nothing.
+    if(line.cents===0)stop('That charge already shows $0, so 3rd Eye cannot tell it was the '+money(fee.cents)+' one. If it is, this waiver is done. Untick it.');
+    if(line.cents!==fee.cents)stop('You promised to waive '+money(fee.cents)+', but that charge is '+money(line.cents)+'. Choose the right charge or correct the amount.');
     Object.assign(row,{fee_cents:String(fee.cents),fee_line_id:line.id});
     watched.push('“'+flat(line.description)+'” on invoice '+flat(invoice.number||invoice.id)+' drops from '+money(fee.cents)+' to $0.');
   }
@@ -494,6 +516,7 @@ function buildJob(form,records){
     promise:flat(form.text).slice(0,1500),source:'Message sent '+new Date(sentAt).toISOString(),customer_email:email,promised_at:new Date(sentAt).toISOString()});
   if(!row.customer)stop('Enter the customer’s name.');
   if(!row.promise)stop('Paste the message you sent.');
+  if(invoice?.customer&&lower(invoice.customer)!==lower(row.customer))warnings.push('That invoice is for '+flat(invoice.customer)+'. You entered '+row.customer+'.');
   configure(row);
   // A leading apostrophe keeps Sheets from turning dates and long numbers into
   // its own formats, and from running text as a formula.
@@ -719,6 +742,7 @@ $('readIt').onclick=()=>{
   };
   show('visit',s.visit);show('fee',s.fee);show('send',s.send);
   $('visitDate').value=s.visit.date;$('feeAmount').value=s.fee.cents?String(s.fee.cents/100):'';
+  $('zoneLabel').textContent='Time ('+zone().replace(/_/g,' ')+')';
   $('sendDate').value=s.send.date;$('sendTime').value=s.send.time;
   $('visitEvent').value='';$('invoice').value='';showLines();showGuests();
   otherLines=s.other;
@@ -742,7 +766,7 @@ $('checkIt').onclick=()=>{
     $('resultBody').innerHTML=list(job.watched)+(job.warnings.length?'<p><b>Check first</b></p>'+list(job.warnings):'')+
       (skipped.length?'<p><b>Not watched</b></p>'+list(skipped):'')+
       (job.subject?'<p>When you send the new invoice, use this subject so 3rd Eye can recognize it:<br><b>'+esc(job.subject)+'</b></p>':'')+
-      '<p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
+      '<p>Only the promises in the first list are watched. Read your message once more before you copy.</p><p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
     intakeRow=job;$('result').hidden=false;$('result').scrollIntoView({block:'center'});
   }catch(e){$('intakeError').textContent=e.message.replace(/^J[\w-]+ • /,'')}
 };
