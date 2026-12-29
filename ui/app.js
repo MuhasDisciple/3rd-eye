@@ -4,7 +4,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const now=()=>new Date().toISOString();
 const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0}).format(cents/100);
 const tag=(type,title=type)=>'<span class="tag '+esc(type)+'">'+esc(title)+'</span>';
-let data,selected,phase,local,pack=templates;
+let lastBrief,data,selected,phase,local,pack=templates;
 function message(e){
   $('error').hidden=!e;
   $('error').textContent=e?.message||'';
@@ -12,7 +12,12 @@ function message(e){
 function tab(id){
   message();
   document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab===id);
+    if(b.dataset.tab===id)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function download(name,value){
@@ -23,10 +28,15 @@ function download(name,value){
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 }
 function demo(step,prior){
+  const complete=step===4;
+  if(complete)step=2;
   const {now:at,cfg,snapshot}=example(),book=samples(at);
   const j=book.Jobs[0];
   const snap={...snapshot,stage:'draft',autoFinalizeAt:Date.parse(at)/1000+900,delivery:null};
-  if(step>=1)snap.fee=approveDemo(cfg,snapshot,at,step===3?'race':'fee').next.fee;
+  if(step===2&&prior?.cases[0].findings.some(f=>f.check==='fee'&&f.status==='verified')){
+    const proof=prior.cases[0].findings.find(f=>f.check==='fee').evidence.split(' / ').slice(2).join(' / ');
+    snap.fee={...snapshot.fee,cents:0,proof};
+  }else if(step>=1)snap.fee=approveDemo(cfg,snapshot,at,step===3?'race':'fee').next.fee;
   if(step===2)snap.delivery=approveDemo(cfg,{...snapshot,fee:snap.fee},at,'send').next.delivery;
   book.Evidence[0].snapshot_json=JSON.stringify(snap);
   book.Imports=book.Imports.filter(i=>['basebase','connectai'].includes(i.source));
@@ -35,16 +45,114 @@ function demo(step,prior){
     promise:'Your service visit is confirmed for Friday, June 12.',source:'Service ticket • T-106'});
   book.Evidence.push({...book.Evidence[0],job_id:'JOB-106',snapshot_json:JSON.stringify({
     observedAt:at,visit:{id:'evt106',date:j.expected_date,proof:'Calendar event evt106 • confirmed June 12'}})});
+  if(complete){
+    const job=book.Jobs[1];
+    job.invoice_id='in_105';
+    book.Evidence.push({...book.Evidence[0],job_id:job.job_id,snapshot_json:JSON.stringify({
+      observedAt:at,invoiceLinked:true,invoiceId:job.invoice_id})});
+  }
   // Advance the fictional clock for each independent recheck.
-  const stamp=new Date(Date.parse(at)+(step===2?120000:step?60000:0)).toISOString();
+  const stamp=new Date(Date.parse(at)+(complete?180000:step===2?120000:step?60000:0)).toISOString();
   if(prior)book.Findings=prior.cases.flatMap(c=>c.findings);
   const result=audit(book,at);
   for(const row of result.Findings)if(row.observed_at===at)row.observed_at=stamp;
   return report(book,result,stamp);
 }
+function change(step){
+  phase=step;data=demo(step,data);$('filter').value='all';$('search').value='';render();
+}
+function openJob(index){
+  $('filter').value='all';$('search').value='';selected=index;
+  tab('inbox');render();
+  if(index!==undefined){
+    const h=$('case').querySelector('h2');
+    h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'});
+  }
+}
+$('restart').onclick=reset;
+$('reviewAll').onclick=()=>openJob();
+function caution(){
+  if(!data||local){$('warning').hidden=$('caution').hidden=true;return}
+  const age=Date.now()-Date.parse(data.at);
+  const prefix=age>1800000||age<0?'Stale or future report. ':'';
+  for(const id of ['warning','caution']){
+    $(id).hidden=false;
+    const text=prefix+'Snapshot only. Refresh the source records before acting. Sample jobs use a fixed clock.';
+    if($(id).textContent!==text)$(id).textContent=text;
+  }
+}
+setInterval(caution,30000);
+document.addEventListener('visibilitychange',caution);
+function showBrief(){
+  const b=briefing(data),n=b.attention.length;
+  const stamp=new Date(data.at).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',
+    hour:'numeric',minute:'2-digit',timeZone:'UTC',timeZoneName:'short'});
+  $('briefMode').textContent=(local?'Fictional demo':b.sample?'Sample report':'Imported report')+'  /  '+stamp;
+  $('restart').textContent=local?'Reset demo':'Return to demo';
+  caution();
+  $('headline').textContent=b.summary;
+  const details=[b.confirmed.length+' of '+b.checks+' checks verified'];
+  if(b.problems)details.push(b.problems+' flagged');
+  if(b.unknown)details.push(b.unknown+' unverified');
+  if(b.watching.length)details.push(b.watching.length+' pending');
+  if(b.omitted)details.push(b.omitted+(b.omitted===1?' sample job excluded':' sample jobs excluded'));
+  $('subhead').textContent=details.join('  ·  ');
+  const justVerified=b.confirmed.filter(r=>r.changed);
+  $('wins').hidden=!justVerified.length;
+  $('wins').textContent=(local&&phase===3?'A teammate already corrected the fee. I skipped a second adjustment. ':'')+
+    'Newly verified since the previous scan · '+justVerified.slice(0,3).map(r=>r.customer+' — '+r.label).join(' / ')+
+    (justVerified.length>3?' and '+(justVerified.length-3)+' more.':'.');
+  $('gone').hidden=!b.removed;
+  $('gone').innerHTML=b.removed+' '+(b.removed===1?'check is':'checks are')+' no longer listed. That alone doesn’t confirm a fix. <button id="seeChanges">Compare scans →</button>';
+  $('seeChanges').onclick=()=>tab('changes');
+  $('priorityTitle').textContent=n?'Where to start':'Review status';
+  $('expandJobs').hidden=n<=3;
+  $('expandJobs').textContent='Show '+(n-3)+' more';
+  $('expandJobs').setAttribute('aria-expanded','false');
+  $('expandJobs').onclick=()=>{
+    const more=$('expandJobs').getAttribute('aria-expanded')==='false';
+    document.querySelectorAll('#priorities article').forEach((el,i)=>el.hidden=i>=3&&!more);
+    $('expandJobs').setAttribute('aria-expanded',String(more));
+    $('expandJobs').textContent=more?'Show top three':'Show '+(n-3)+' more';
+  };
+  $('priorities').innerHTML=b.attention.map((r,i)=>{
+    const trial=local&&(r.index===0||phase===2&&r.index===1);
+    const tryIt=trial?'<div class="practice"><span>Try a recheck</span><button id="recheck">'+
+      (phase===0?'Teammate fixed it':phase===2?'Simulate invoice link':'Simulate sent record')+' →</button></div>':'';
+    const meta=esc(r.customer)+' · '+esc(r.owner)+' · '+esc(r.id);
+    return '<article '+(i>=3?'hidden':'')+' class="paper task"><div class="jobline">'+tag(r.urgent?'urgent':'review',r.urgent?'Urgent':'Review')+
+      (r.ack?tag('','Acknowledged'):r.requested?tag('','Recheck requested'):'')+'<span>'+meta+'</span></div>'+
+      '<h2>'+esc(r.title)+'</h2><p>'+esc(r.reason)+'</p>'+
+      '<div class="advice">'+esc(r.next)+'</div>'+
+      '<div class="actions"><button class="'+(i===0?'primary':'')+'" data-job="'+r.index+'">Review '+r.open+' '+(r.open===1?'check':'checks')+' →</button>'+
+      '<button data-draft="'+i+'" aria-expanded="false" aria-controls="draft'+i+'">Team note</button></div>'+
+      '<div hidden class="draft" id="draft'+i+'"><label>Internal draft · Nothing sent<textarea aria-label="Internal note for '+esc(r.id)+'">'+esc(r.note)+'</textarea></label><button data-copy="'+i+'">Copy note</button> <span role="status"></span></div>'+
+      tryIt+'</article>';
+  }).join('')||'<div class="paper quiet">'+(!b.checks?'No records available. Open a report to begin.':b.removed?'Review missing checks in Changes.':b.watching.length?'Pending checks appear below the verified records.':'No open items in this report.')+'</div>';
+  if($('recheck'))$('recheck').onclick=()=>{
+    change(phase===0?3:phase===2?4:2);
+    $('headline').tabIndex=-1;$('headline').focus({preventScroll:true});window.scrollTo(0,0);
+  };
+  const checkrow=(r,ok)=>'<button class="checkrow" data-job="'+r.index+'"><span class="round">'+(ok?'✓':'◷')+'</span><span>'+
+    '<b>'+esc(r.label)+(r.changed?' <em>Newly verified</em>':'')+'</b><span>'+esc(r.customer)+' · '+esc(r.id)+'</span>'+
+    '<span>'+esc(r.detail)+'</span></span><span aria-hidden="true">›</span></button>';
+  $('proved').innerHTML=b.confirmed.map(r=>checkrow(r,true)).join('')||'<p class="empty">No verified checks in this report.</p>';
+  $('watching').innerHTML=b.watching.length?'<h3>Still pending</h3><div class="paper">'+b.watching.map(r=>checkrow(r,false)).join('')+'</div>':'';
+  document.querySelectorAll('[data-job]').forEach(el=>el.onclick=()=>openJob(Number(el.dataset.job)));
+  document.querySelectorAll('[data-draft]').forEach(el=>el.onclick=()=>{
+    const draft=$('draft'+el.dataset.draft);draft.hidden=!draft.hidden;
+    el.setAttribute('aria-expanded',String(!draft.hidden));
+    if(!draft.hidden)draft.querySelector('textarea').focus();
+  });
+  document.querySelectorAll('[data-copy]').forEach(el=>el.onclick=async()=>{
+    const area=$('draft'+el.dataset.copy).querySelector('textarea');
+    try{await navigator.clipboard.writeText(area.value);el.nextElementSibling.textContent='Copied.'}
+    catch{area.focus();area.select();el.nextElementSibling.textContent='Note selected. Use Copy.'}
+  });
+}
 function reset(){
   local=true;phase=0;selected=0;data=demo(0);
-  $('search').value='';$('filter').value='all';tab('inbox');render();
+  $('search').value='';$('filter').value='all';tab('brief');render();
 }
 const openItems=c=>c.findings.filter(f=>f.status!=='verified');
 const urgent=c=>c.findings.some(f=>f.priority==='urgent');
@@ -52,12 +160,10 @@ const state=c=>urgent(c)?'urgent':openItems(c).length?'review':'clear';
 const titles={visit:['Appointment date','Google Calendar'],fee:['Fee waiver','Stripe'],delivery:['Revised invoice sent','Gmail'],finalization:['Automatic finalization','Billing schedule'],unbilled:['Invoice created','Billing'],external:['Imported concern','External evidence']};
 function render(){
   renderChanges();
+  if(lastBrief!==data){showBrief();lastBrief=data}
   const cases=data.cases,all=cases.flatMap(c=>c.findings);
   $('mode').textContent=(local?'Simulation • Fictional records':'Imported snapshot')+'   /   '+new Date(data.at).toISOString().slice(0,16).replace('T',' ')+' UTC';
   $('reset').textContent=local?'Reset demo':'Return to demo';
-  $('warning').hidden=local;
-  const age=Date.now()-Date.parse(data.at);
-  $('warning').textContent=(age>1800000||age<0?'Stale or future report. ':'')+'Historical snapshot only. Refresh source records before acting. Sample jobs use a fixed clock.';
   $('stats').innerHTML=[
     [cases.filter(urgent).length,'Urgent cases'],[all.filter(f=>f.status==='unknown').length,'Unverified checks'],
     [money(cases.reduce((s,c)=>s+c.exposure,0)),'Disputed waivers'],[all.filter(f=>f.status==='verified').length+' / '+all.length,'Checks verified']
@@ -75,7 +181,7 @@ function render(){
   document.querySelectorAll('.job').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.index);render()});
   const c=cases[selected];
   if(!c){$('case').innerHTML='<p>Change the search or filter to see another case.</p>';return}
-  const trial=local&&selected===0;
+  const trial=local&&selected===0&&phase!==4;
   const checks=c.findings.map(f=>{
     const [title,system]=titles[f.check];
     const status=f.status==='unknown'?'Unverified':f.status[0].toUpperCase()+f.status.slice(1);
@@ -91,7 +197,7 @@ function render(){
   $('case').innerHTML='<div class="name"><h2>'+esc(c.customer)+'</h2><small>'+esc(c.id)+' · '+esc(c.mode)+' · '+esc(c.owner)+'</small></div><blockquote>“'+esc(c.promise)+'”</blockquote><p class="source">'+esc(c.source)+'</p>'+
     '<h3>Evidence checks</h3>'+checks+(next?'<div class="callout"><b>Next step</b><p>'+esc(advice)+'</p>'+actions+'</div>':'<div class="done">All listed checks verified for this snapshot.'+(trial?' Simulation complete. No customer contact.':'')+'</div>')+
     (c.memory.length?'<details><summary>Related records ('+c.memory.length+')</summary>'+c.memory.map(m=>'<p><b>'+esc(m.source)+'</b> · '+esc(m.detail)+' · '+esc(m.evidence)+'</p>').join('')+'</details>':'');
-  const change=step=>{phase=step;data=demo(step,data);$('filter').value='all';$('search').value='';render()};
+
   if($('simulate'))$('simulate').onclick=()=>change(phase===0?1:2);
   if($('race'))$('race').onclick=()=>change(3);
 }
@@ -133,7 +239,8 @@ $('upload').onchange=async e=>{
   try{
     if(file.size>8*1024*1024)throw Error('Report exceeds 8 MiB.');
     const incoming=validate(JSON.parse(await file.text()));
-    data=incoming;local=false;selected=0;$('filter').value='all';$('search').value='';tab('inbox');render();
+    briefing(incoming);
+    data=incoming;local=false;selected=0;$('filter').value='all';$('search').value='';tab('brief');render();
   }catch(err){message(err)}finally{e.target.value=''}
 };
 function run(){

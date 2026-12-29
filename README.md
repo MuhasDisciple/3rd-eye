@@ -21,7 +21,17 @@ Download **3rd-Eye.html** and open the saved file in a browser. Everything runs 
 | Gmail | No matching sent record available | Unverified |
 | Billing schedule | The disputed draft is set to finalize in 15 minutes | Urgent review |
 
-Select **Teammate fixed it**. The recheck skips a duplicate adjustment. The delivery question stays open. Select **Simulate sent record** to see how separate evidence closes it. Open **Changes** to compare the previous and current evidence. A removed check is listed separately from a new verification. Reset the demo to try the ordinary waiver path. Both simulations stay inside the browser.
+Open **Morning brief** to see the three highest-priority jobs first. Each entry includes the owner, the reason and a recommended next step. **Team note** opens an editable internal draft. Copying it does not send a message. **Review** shows the underlying checks.
+
+Select **Teammate fixed it**. The recheck skips a duplicate adjustment. The delivery question stays open. Select **Simulate sent record** to see how separate evidence closes it. Select **Simulate invoice link** on the remaining job to complete the fictional review. A linked invoice does not establish payment. Open **Changes** to compare the previous and current evidence. A removed check is listed separately from a new verification. Reset the demo to try the ordinary waiver path. Both simulations stay inside the browser.
+
+## Keep the brief current
+
+With a configured 08 Watch workflow, each successful five-minute scan replaces the compact brief in **Health → E2** in the existing private workbook. Bookmark the Health tab and check the timestamp in A2 when opening it. The brief contains the top three jobs, freshly verified checks and counts of remaining work. Open Alerts for the individual issues. Health columns B through D cover the full workbook. The brief excludes sample jobs when live jobs exist.
+
+Open the **Review report** JSON in the offline dashboard to inspect the evidence, review additional jobs and draft notes. The dashboard uses one snapshot and does not subscribe to a live feed. Changes cover the previous scan only. A missing check is never counted as newly verified. Acknowledged work stays visible until independent evidence changes. Edited drafts stay in the tab and are discarded when the report changes.
+
+Use the updated 08 workflow in place of the previous Watch, with only one writer. Start with a manual sandbox run and confirm the timestamp, brief and evidence before enabling a schedule. No new workbook tabs, provider permissions or mail delivery settings are required. Treat the brief as unavailable after 30 minutes, refresh before acting and check the workflow separately if scans stop.
 
 ## Connect the work you already have
 
