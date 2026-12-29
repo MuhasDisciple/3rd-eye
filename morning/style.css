@@ -15,6 +15,7 @@ button:hover,a:hover{background:#e6efec}
 button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #157874;outline-offset:3px}
+header :focus-visible{outline-color:#ffb24d}
 #import,.secondary,a{border-color:#c2d1c6}
 .primary{color:white;background:#0b2a2c}
 .primary:hover{background:#1c4b4a}
@@ -67,7 +68,7 @@ dialog::backdrop{background:#092b2580}
 dialog h2{margin:7px 0 12px}
 dialog p{font-size:13px}
 .close{font-size:24px;padding:2px 10px}
-textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border-radius:10px;border:1px solid #b9cbbf;resize:vertical}
+textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border-radius:10px;border:1px solid #6f8683;resize:vertical}
 @media(max-width:900px){#layout{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}article,.panel,#pending{padding:17px}.hero{min-height:170px}h2{font-size:23px}h3{font-size:18px}#lead{font-size:16px}.intro{width:70%}#sky{width:29%}}
 @media(max-width:705px){#layout{display:block;margin-top:20px}aside{margin-top:26px}header .page{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 0}.brand{font-size:19px;gap:6px}.brand svg{width:30px}header .actions{gap:3px}button,a{font-size:13px;padding:9px 11px}.hero{padding:21px 0 18px;min-height:145px}h1{font-size:clamp(34px,8vw,44px);letter-spacing:-1.4px;max-width:100%}#sky{width:31%;opacity:.9}.intro{width:100%}#lead{font-size:15px;max-width:69%}.eyebrow{font-size:10px}.status{font-size:12px;min-height:52px}.status button{padding-right:0}.meta{font-size:12px}article p{font-size:14px}footer{font-size:12px}footer button{white-space:nowrap}.panel .heading{margin-bottom:8px}article .actions{gap:6px}.next{font-size:13px}.count{font-size:12px}}
 @media(max-width:465px){#sky{width:24%}#lead{max-width:76%}.hero{padding-bottom:12px}.actions button{padding:9px}.brand{letter-spacing:-.7px}h1{font-size:clamp(28px,7.8vw,35px)}.status span{max-width:69%}.page{width:92%}}
@@ -77,7 +78,7 @@ textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border
 #intake{margin:26px 0;max-width:760px}
 #intake .pickers{margin:10px 0 18px}
 #intake label{display:block;font-size:13px;font-weight:600;color:var(--ink)}
-#intake input:not([type=checkbox]),#intake select{display:block;width:100%;min-height:44px;margin-top:5px;padding:9px 11px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #b9cbbf;border-radius:10px}
+#intake input:not([type=checkbox]),#intake select{display:block;width:100%;min-height:44px;margin-top:5px;padding:9px 11px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #6f8683;border-radius:10px}
 #intake textarea{margin:5px 0 14px;font-weight:400}
 #intake input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:#185747}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 16px}

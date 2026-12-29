@@ -7,7 +7,7 @@
 <meta name="description" content="3rd Eye compares what you told customers with your calendar, invoices and sent mail, then gives you one short morning brief. Free and open source.">
 <meta name="theme-color" content="#0b2a2c">
 <meta property="og:title" content="3rd Eye, a morning brief for promises you made to customers">
-<meta property="og:description" content="See which promises slipped before your customer does. Free and open source.">
+<meta property="og:description" content="You waived $150. Their invoice still says $150. 3rd Eye shows you what doesn’t match. Free and open source.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://anthonymosher07-crypto.github.io/3rd-eye/share.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-2%20-4%2044%2042%22%20color%3D%22%231d7a78%22%3E%3Cpath%20d%3D%22M2%2017Q20%20-7%2038%2017Q20%2039%202%2017Z%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2216.5%22%20r%3D%227.5%22%20fill%3D%22%23f4743b%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2216.5%22%20r%3D%222.8%22%20fill%3D%22%230b2a2c%22%2F%3E%3C%2Fsvg%3E">
@@ -23,7 +23,7 @@ a{color:inherit}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:12px 18px;z-index:9}
 .skip:focus{left:12px}
 h1,h2,h3{text-wrap:balance;font-weight:650;letter-spacing:-.025em}
-h1{font-size:clamp(38px,5.6vw,78px);line-height:1.02;max-width:15.5em}
+h1{font-size:clamp(38px,5.6vw,78px);line-height:1.02;max-width:15em}
 h2{font-size:clamp(32px,4.2vw,56px);line-height:1.06}
 h3{font-size:22px;line-height:1.25;letter-spacing:-.01em}
 .night{background:var(--night);color:#fff;min-height:100svh;display:flex;flex-direction:column;overflow:hidden}
@@ -73,8 +73,10 @@ dd{color:var(--soft)}
 #start .button:hover{background:#17403f}
 footer{background:var(--night);color:#bdd2ce;padding:44px 0;font-size:16px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:wrap}
+@media(max-width:1000px){.night{min-height:0}.eye{flex:none;height:auto;min-height:0;margin:34px 0}}
+#start :focus-visible{outline-color:var(--night)}
 @media(max-width:860px){.head,.two,.checks,.steps{grid-template-columns:1fr}.checks,.steps{gap:26px}.hide{display:none!important}:root{font-size:17px}.checks .lit{box-shadow:0 0 0 8px #17403f}}
-@media(max-width:520px){.wrap{width:calc(100% - 40px)}.button{width:100%}dl div{grid-template-columns:1fr;gap:2px}#demo .wrap{width:calc(100% - 20px)}#demo .head{padding:0 10px}.frame{border-radius:14px}.eye{flex:none;width:150%;height:auto;min-height:0;margin:auto -25% 34px}}
+@media(max-width:520px){.wrap{width:calc(100% - 40px)}.button{width:100%}dl div{grid-template-columns:1fr;gap:2px}#demo .wrap{width:calc(100% - 20px)}#demo .head{padding:0 10px}.frame{border-radius:14px}.eye{flex:none;width:112%;margin:30px -6%}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -85,8 +87,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:
     <nav aria-label="Main"><a class="hide" href="#promise">How it checks</a><a class="hide" href="#limits">What it won’t do</a><a href="https://github.com/anthonymosher07-crypto/3rd-eye">GitHub</a></nav></header>
   <main id="top">
   <section class="hero">
-    <div class="wrap"><h1>A morning brief for every promise you made a customer</h1>
-      <p>3rd Eye compares what you told people with your calendar, invoices and sent mail. You see what slipped before they do.</p>
+    <div class="wrap"><h1>You waived $150.<br> Their invoice still says $150.</h1>
+      <p>3rd Eye is a morning brief for small businesses. It compares what you told customers with your calendar, invoices and sent mail, and shows you what doesn’t match.</p>
       <div class="buttons"><a class="button" href="#demo">Try the demo</a><a class="button ghost" href="https://github.com/anthonymosher07-crypto/3rd-eye">Get the free code</a></div></div>
     <svg class="eye" viewBox="60 -10 1320 500" aria-hidden="true"><style>
 .e-open{transform-box:fill-box;transform-origin:50% 60%;animation:e-open 1.5s cubic-bezier(.2,.75,.2,1) .15s backwards}
@@ -114,7 +116,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:
   </main>
 </div>
 <section id="demo"><div class="wrap">
-  <div class="head"><h2>Open this morning’s brief</h2><p>It’s 9:00 and a $150 fee you waived is about to be billed in 15 minutes. Press “Simulate waiver” and watch the brief check again. The customers are made up.</p></div>
+  <div class="head"><h2>Catch the $150 mistake</h2><p>It’s 9:00 and a $150 fee you waived is about to be locked into an invoice in 15 minutes. Press “Simulate waiver” and watch the brief check again. Scroll inside the box for the rest. The customers are made up.</p></div>
   <div class="frame"><iframe title="Working demo of the 3rd Eye morning brief" srcdoc="<!doctype html>
 <html lang=&quot;en&quot;>
 <meta charset=&quot;utf-8&quot;>
@@ -138,6 +140,7 @@ button:hover,a:hover{background:#e6efec}
 button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #157874;outline-offset:3px}
+header :focus-visible{outline-color:#ffb24d}
 #import,.secondary,a{border-color:#c2d1c6}
 .primary{color:white;background:#0b2a2c}
 .primary:hover{background:#1c4b4a}
@@ -190,7 +193,7 @@ dialog::backdrop{background:#092b2580}
 dialog h2{margin:7px 0 12px}
 dialog p{font-size:13px}
 .close{font-size:24px;padding:2px 10px}
-textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border-radius:10px;border:1px solid #b9cbbf;resize:vertical}
+textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border-radius:10px;border:1px solid #6f8683;resize:vertical}
 @media(max-width:900px){#layout{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}article,.panel,#pending{padding:17px}.hero{min-height:170px}h2{font-size:23px}h3{font-size:18px}#lead{font-size:16px}.intro{width:70%}#sky{width:29%}}
 @media(max-width:705px){#layout{display:block;margin-top:20px}aside{margin-top:26px}header .page{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 0}.brand{font-size:19px;gap:6px}.brand svg{width:30px}header .actions{gap:3px}button,a{font-size:13px;padding:9px 11px}.hero{padding:21px 0 18px;min-height:145px}h1{font-size:clamp(34px,8vw,44px);letter-spacing:-1.4px;max-width:100%}#sky{width:31%;opacity:.9}.intro{width:100%}#lead{font-size:15px;max-width:69%}.eyebrow{font-size:10px}.status{font-size:12px;min-height:52px}.status button{padding-right:0}.meta{font-size:12px}article p{font-size:14px}footer{font-size:12px}footer button{white-space:nowrap}.panel .heading{margin-bottom:8px}article .actions{gap:6px}.next{font-size:13px}.count{font-size:12px}}
 @media(max-width:465px){#sky{width:24%}#lead{max-width:76%}.hero{padding-bottom:12px}.actions button{padding:9px}.brand{letter-spacing:-.7px}h1{font-size:clamp(28px,7.8vw,35px)}.status span{max-width:69%}.page{width:92%}}
@@ -200,7 +203,7 @@ textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border
 #intake{margin:26px 0;max-width:760px}
 #intake .pickers{margin:10px 0 18px}
 #intake label{display:block;font-size:13px;font-weight:600;color:var(--ink)}
-#intake input:not([type=checkbox]),#intake select{display:block;width:100%;min-height:44px;margin-top:5px;padding:9px 11px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #b9cbbf;border-radius:10px}
+#intake input:not([type=checkbox]),#intake select{display:block;width:100%;min-height:44px;margin-top:5px;padding:9px 11px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #6f8683;border-radius:10px}
 #intake textarea{margin:5px 0 14px;font-weight:400}
 #intake input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:#185747}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 16px}
@@ -925,17 +928,17 @@ $('copyRow').onclick=async()=>{
   <blockquote>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
   <ol class="checks">
     <li id="visit" class="ok"><span class="where">Google Calendar</span><strong>Kept</strong><p>The visit is on Friday, June 12, with the right customer invited.</p></li>
-    <li id="fee" class="bad"><span class="where">Stripe</span><strong>Slipped</strong><p>The draft invoice still charges $150. It goes out in 15 minutes.</p></li>
+    <li id="fee" class="bad"><span class="where">Stripe</span><strong>Slipped</strong><p>The draft invoice still charges $150. It becomes final in 15 minutes.</p></li>
     <li id="mail" class="unsure"><span class="where">Gmail</span><strong>Can’t tell yet</strong><p>No matching sent email was found, so 3rd Eye says so. It never guesses “done”.</p></li>
   </ol>
 </div></section>
 <section id="limits"><div class="wrap two">
-  <div><h2>It looks. You decide.</h2><p>3rd Eye reads records and writes drafts. The brief never emails a customer, changes an invoice or moves an appointment.</p>
+  <div><h2>It looks. You decide.</h2><p>You choose which promises to watch. It can check a visit date, a waived charge and a new invoice you said you’d send. </p><p>3rd Eye reads records and writes drafts. The brief never emails a customer, changes an invoice or moves an appointment.</p>
     <p>If a check is missing or more than 30 minutes old, you won’t get an all-clear. Pressing “seen it” doesn’t close a problem either. Only a fresh look at the record does.</p></div>
   <div class="status"><h3>Where the project is</h3>
     <dl><div><dt>Works now</dt><dd>The demo, the checking rules and the “Add a promise” screen. More than 100 automated tests cover them, using made-up records.</dd></div>
     <div><dt>Tried privately</dt><dd>One real calendar event, one real email and one Stripe test invoice.</dd></div>
-    <div><dt>Not proven yet</dt><dd>Daily use with a real business’s customers. Treat it as an early pilot.</dd></div></dl></div>
+    <div><dt>Not proven yet</dt><dd>The full setup signed in to real accounts, or daily use with real customers. It checks on a schedule, so it can miss a close deadline. Treat it as an early pilot.</dd></div></dl></div>
 </div></section>
 <section id="start"><div class="wrap">
   <h2>Run 3rd Eye on your own computer</h2>

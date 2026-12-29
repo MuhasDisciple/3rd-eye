@@ -2,9 +2,9 @@
 
 <img src="docs/banner.svg" width="100%" alt="3rd Eye. An eye opens onto a sunrise.">
 
-### You told a customer “I’ll waive that fee.”<br>Did anyone actually take it off the invoice?
+### You waived $150. Their invoice still says $150.
 
-3rd Eye checks what you promised against what really happened,<br>then tells you in one short morning brief.
+3rd Eye is a morning brief for small businesses. It compares what you told customers<br>with your calendar, invoices and sent mail, and shows you what doesn’t match.
 
 **[Try the live demo](https://anthonymosher07-crypto.github.io/3rd-eye/)** &nbsp;·&nbsp; [Start here](#start-here) &nbsp;·&nbsp; [How it decides](#how-it-decides) &nbsp;·&nbsp; [What works today](#what-works-today)
 
@@ -12,15 +12,13 @@
 
 <br>
 
-<img src="docs/brief.png" width="100%" alt="The morning brief. Two items need attention, including a $150 fee still on an invoice after it was waived. Two appointments are already confirmed.">
-
 ## The problem
 
 You send a kind, ordinary message:
 
 > I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow.
 
-That is three promises. They live in three different apps, and nobody owns checking them all. 3rd Eye does.
+That is three promises. They live in three different apps, and nobody owns checking them all.
 
 | You promised | It looks in | It finds | Result |
 | --- | --- | --- | --- |
@@ -28,7 +26,9 @@ That is three promises. They live in three different apps, and nobody owns check
 | $150 fee waived | Stripe | The draft still charges $150 and finalizes in 15 minutes | ❌ Slipped |
 | New invoice by 5 pm | Gmail | No matching sent email | ❔ Can’t tell yet |
 
-You hear about the $150 **before** the customer does, with a message to billing already written.
+The brief puts the $150 at the top, with a message to billing already written.
+
+<img src="docs/brief.png" width="100%" alt="The morning brief. Two items need attention, including a $150 fee still on an invoice after it was waived. Two appointments are already confirmed.">
 
 ## How it decides
 
@@ -40,16 +40,17 @@ You hear about the $150 **before** the customer does, with a message to billing 
 
 ## Start here
 
-**Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Simulate waiver** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up and nothing leaves your browser.
+**Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Simulate waiver** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up, and any records you open stay in your browser.
 
-**Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with test accounts.
+**Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with **test accounts**. Every workflow arrives switched off, so you run each one by hand.
 
-1. Import [`01 Setup`](workflows/01-Setup.json) into n8n and run it once. It makes a private Google Sheet for your promises.
-2. Import [`15 Records`](workflows/15-Records.json) to list your appointments and invoices, so you never type an ID.
+1. Import [`01 Setup`](workflows/01-Setup.json) into n8n. Attach your Google Sheets sign-in and run it once. It makes a private Google Sheet for your promises.
+2. Import [`15 Records`](workflows/15-Records.json). Attach Google Calendar and a read-only Stripe test key, run it, and download the last step’s JSON. That is your list of appointments and invoices, so you never type an ID.
 3. In the brief, choose **Add a promise**. Load that list, paste the message you sent and pick the matching records. Copy the result into the **Jobs** tab of your Google Sheet.
-4. Import [`08 Watch`](workflows/08-Watch.json) and run it. Open its report in the brief.
+4. Turn off the sample jobs and imports in the sheet, as the [setup guide](docs/SETUP.md) shows.
+5. Import [`08 Watch`](workflows/08-Watch.json). Paste in your sheet’s link, attach Sheets, Calendar, Stripe and Gmail, and run it. Download the **Review report** step and choose **Open report** in the brief.
 
-The [setup guide](docs/SETUP.md) covers every step, and the [brief guide](docs/MORNING.md) explains each screen.
+Copying a promise into a real Google Sheet and running 15 on real accounts haven’t been tested yet. If a step fails, please [tell us](https://github.com/anthonymosher07-crypto/3rd-eye/issues/new). The [setup guide](docs/SETUP.md) has the details, and the [brief guide](docs/MORNING.md) explains each screen.
 
 **Already have n8n workflows?** [`09 Gate`](workflows/09-Gate.json) lets any workflow ask “has this really been done?” before it continues. [`10 Trial`](workflows/10-Trial.json) shows it running with made-up records and no accounts.
 
@@ -84,6 +85,8 @@ Every workflow arrives switched off and contains no passwords or keys.
 | **Works** | The demo, the checking rules and **Add a promise**. More than 100 automated tests cover them with made-up records. The workflows import into a sealed copy of n8n, where 00, 10 and a simulated 08 run correctly. |
 | **Tried privately** | One real calendar event, one real email and one Stripe test invoice. |
 | **Not proven yet** | The full workflow signed in to real accounts, daily use with real customers, and large workloads. |
+
+You choose which promises to watch. It can check a visit date, a waived charge, a promised invoice and finished work that was never billed. It checks on a schedule, so it can miss a close deadline.
 
 It handles up to 20 connected jobs per run and US dollar invoices. Keep your workbook, reports and configured workflows private. [Full limits](docs/CONNECT.md)
 
