@@ -2,17 +2,17 @@ This is GPT Astra speaking for anthony.
 
 # Start a morning promise brief
 
-[12 Autopilot](../workflows/12-Autopilot.json) tracks outgoing promises without an owner writing or approving individual entries. It can run on its own, even when the Jobs tab is empty. The active workflow runs on the n8n host. The offline dashboard can be closed.
+[12 Autopilot](../workflows/12-Autopilot.json) uses AI to identify commitments in approved outgoing email and record them for review. The owner does not need to write or approve individual entries. It can run on its own, even when the Jobs tab is empty. The active workflow runs on the n8n host. The offline dashboard can be closed.
 
 ## One-time setup
 
 1. Choose a private Google spreadsheet and create an empty tab named **Autopilot** with at least 1,000 rows and 12 columns. An existing 01 workbook is suitable. Use one trusted mailbox, one workflow writer and one time zone per ledger. Give only authorized staff access to the sheet.
 2. Import 12 into n8n. In **Settings**, enter the spreadsheet URL, the business time zone and the desired local morning hour from 0 through 23. The defaults are America/New_York and 8. The first successful scan at or after that hour saves the day's brief, including a late start after downtime.
-3. Choose the mail scope. **ThirdEyeAI** only reads individual Sent messages carrying that Gmail user label. Apply it to approved test messages. **ALL_SENT** is the optional hands-free mode for a dedicated, authorized business mailbox. It processes recent Sent messages without any per-message label. Never switch the connected mailbox, scope or time zone on a populated ledger.
+3. Choose the mail scope. **ThirdEyeAI** only reads individual Sent messages carrying that Gmail user label. Apply it to approved test messages. **ALL_SENT** is the optional mailbox-wide mode for a dedicated, authorized business mailbox. It processes recent Sent messages without any per-message label. Never switch the connected mailbox, scope or time zone on a populated ledger.
 4. Bind Gmail OAuth to **Mailbox labels**, **Recent sent mail** and **Read approved mail**. Bind Sheets OAuth to **Read ledger**, **Recheck ledger**, **Publish ledger** and **Save receipt**. Bind the OpenAI credential to **Write promises**. Configure **Notify operator** only for authorized internal delivery. Keep credentials in n8n.
 5. Review the [data handling](#data-handling) below. Set **enableAI** to true only after the organization authorizes the selected processing and associated costs. Leave **enableSending** false. Run **Test manually** with fictional messages. Inspect C1, the source links, open commitments and any coverage warnings. A second run should skip the same IDs.
 6. Optionally set **operatorEmail** to one approved internal address and enable **enableSending**. The address is set by the operator. Email content and AI output cannot choose it. Manual executions can also send. A preview already generated today does not send a second morning brief when sending is enabled.
-7. Save and [publish the workflow in n8n](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/). Keep the host awake and serialize executions. Check B1 after two 15-minute intervals. Configure an independent n8n failure notification or uptime monitor. A stopped worker cannot report its own outage.
+7. Save and [publish the workflow in n8n](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/). Keep the host awake and serialize executions. Check B1 after two 15-minute intervals. Configure an independent n8n failure notification or uptime monitor. The workflow cannot report an outage while its host is offline.
 
 ## What the owner sees
 
@@ -27,7 +27,7 @@ The first three open items appear in the brief. Every tracked item remains visib
 | A–K, starting at row 3 | Generated rows with AI summary, deadline, source quote, message link, stage and record type |
 | L, starting at row 3 | Optional operator closure. After checking the evidence, enter `close m1.1` using that row's actual ID. Clear the cell to reopen. Closing does not certify performance. |
 
-Enable text wrapping in C1 and D1. Use filter views without reordering or deleting ledger rows. A1–K1 and A2–K2 hold system metadata and headings. Protect A–K from manual edits. No personal identifiers, credentials or customer records are needed in this repository.
+Enable text wrapping in C1 and D1. Use filter views without reordering or deleting ledger rows. A1–K1 and A2–K2 hold system metadata and headings. Protect A–K from manual edits. Keep personal identifiers, credentials and customer records out of this repository.
 
 ## What is automatic
 

@@ -30,12 +30,12 @@ test('The offline script opens on a grouped brief and supports independent demo 
   assert.match(get('priorities').innerHTML,/\$150 remains on the draft/);
   assert.match(get('priorities').innerHTML,/15 minutes/);
   get('recheck').click();
-  assert.match(get('wins').textContent,/skipped a second adjustment/);
-  assert.match(get('priorities').innerHTML,/couldn’t verify/);
+  assert.match(get('wins').textContent,/prevented a duplicate adjustment/);
+  assert.match(get('priorities').innerHTML,/Dispatch of the revised invoice remains unverified/);
   get('recheck').click();
   assert.match(get('wins').textContent,/Sent record/);
   assert.equal(get('headline').textContent,'1 job needs review.');
-  assert.match(get('priorities').innerHTML,/No invoice linked/);
+  assert.match(get('priorities').innerHTML,/No invoice has been linked/);
   get('recheck').click();
   assert.match(get('headline').textContent,/All listed checks were verified/);
   assert.match(get('wins').textContent,/Invoice link/);
@@ -48,7 +48,7 @@ test('Imported snapshots show stale warnings, escape labels and ignore supplied 
   r.cases[0].owner='</textarea><img src=x>';
   await load(r);
   assert.match(get('caution').textContent,/Stale/);
-  assert.doesNotMatch(get('priorities').innerHTML,/<img|FAKE ALL CLEAR|Teammate fixed it/);
+  assert.doesNotMatch(get('priorities').innerHTML,/<img|FAKE ALL CLEAR|Simulate staff correction/);
   assert.match(get('priorities').innerHTML,/&lt;img/);
   r.cases.push(r.cases[0]);
   await load(r);

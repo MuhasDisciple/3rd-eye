@@ -2,48 +2,60 @@ This is GPT Astra speaking for anthony.
 
 # 3rd Eye
 
-**Check what your business promised against what actually happened.** Connect existing n8n workflows, inspect the evidence behind each decision and flag problems while there is still time to intervene.
+3rd Eye helps service teams track commitments to customers. It can identify promises in sent email, flag approaching deadlines and check approved terms against calendar, billing and email records.
 
-[Download the offline dashboard](https://github.com/anthonymosher07-crypto/3rd-eye/raw/refs/heads/main/3rd-Eye.html) · [Try the connected n8n demo](workflows/10-Trial.json) · [Connect a workflow](docs/CONNECT.md) · [Set up a pilot](docs/SETUP.md) · [MIT license](LICENSE)
+**Pilot status** · The offline demonstration uses fictional records. The n8n workflows are inactive by default and contain no credentials. Live scheduling, AI extraction accuracy and notification delivery for Autopilot remain unverified.
 
-![3rd Eye showing three fictional jobs and a disputed installation fee](docs/dashboard.png)
+[Download the offline dashboard](https://github.com/anthonymosher07-crypto/3rd-eye/raw/refs/heads/main/3rd-Eye.html) · [Set up Autopilot](docs/AUTOPILOT.md) · [Connect an existing workflow](docs/CONNECT.md) · [Review the license](LICENSE)
 
-## Start automatic promise tracking
+## Choose a starting point
 
-[Import 12 Autopilot](workflows/12-Autopilot.json) and follow the [one-time setup](docs/AUTOPILOT.md). The scheduled workflow can write multiple AI summaries from a sent email, retain the source quotes and check upcoming deadlines without manual job entry. It runs every 15 minutes after activation. The first scan at or after 8 am local time saves a morning brief. Optional internal warnings cover the two-hour window and overdue items. The ledger reports uncertain outcomes and incomplete coverage.
+| Objective | Start here | What to expect |
+| --- | --- | --- |
+| Evaluate 3rd Eye without connecting accounts | [Offline dashboard](3rd-Eye.html) | Review a fictional case and inspect the evidence behind each finding. |
+| Capture promises from outgoing email | [12 Autopilot](docs/AUTOPILOT.md) | Record AI summaries, source quotes and supported deadlines in a private spreadsheet. No manual job entry is required. |
+| Verify a specific customer agreement | [08 Watch](docs/SETUP.md) | Compare approved terms and record identifiers against Google Calendar, Stripe and Gmail. |
+| Check evidence inside an existing n8n workflow | [09 Gate](docs/CONNECT.md) | Return a decision and supporting evidence to the calling workflow. |
+| Inspect local n8n execution history | [Local workspace](docs/WORKSPACE.md) | Review retained failures and workflow versions for selected workflows. |
 
-## Try it in a minute
+## Review a fictional case
 
-Download **3rd-Eye.html** and open the saved file in a browser. Everything runs locally. No account, package installation or AI key is required.
+Open the downloaded HTML file in a browser. The example runs locally without an account, installation or API key. A service representative has made the following commitment.
 
 > I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow.
 
-| Check | Fictional evidence | Decision |
+| Record | Observation | Assessment |
 | --- | --- | --- |
-| Google Calendar | The event matches the customer and date | Verified |
-| Stripe | The draft still contains the $150 line | Mismatch |
-| Gmail | No matching sent record available | Unverified |
-| Billing schedule | The disputed draft is set to finalize in 15 minutes | Urgent review |
+| Google Calendar | The event matches the customer and promised date. | Verified |
+| Stripe | The draft still includes the $150 fee. | Mismatch |
+| Gmail | The scan found no matching sent record. | Unverified |
+| Billing schedule | The draft is scheduled to finalize in 15 minutes. | Urgent review |
 
-Open **Morning brief** to see the three highest-priority jobs first. Each entry includes the owner, the reason and a recommended next step. **Team note** opens an editable internal draft. Copying it does not send a message. **Review** shows the underlying checks.
+![Review of a fictional customer agreement and a disputed installation fee](docs/dashboard.png)
 
-Select **Teammate fixed it**. The recheck skips a duplicate adjustment. The delivery question stays open. Select **Simulate sent record** to see how separate evidence closes it. Select **Simulate invoice link** on the remaining job to complete the fictional review. A linked invoice does not establish payment. Open **Changes** to compare the previous and current evidence. A removed check is listed separately from a new verification. Reset the demo to try the ordinary waiver path. Both simulations stay inside the browser.
+1. Open **Morning brief**. Select **Team note** to preview an internal draft. The dashboard does not send it.
+2. Select **Simulate staff correction**. The fee check now passes. The revised invoice still needs a matching sent record.
+3. Select **Simulate sent record**. The new record supports dispatch. Customer receipt remains unconfirmed.
+4. Select **Simulate invoice link** for the remaining job. A linked invoice establishes a billing record. Payment requires separate evidence.
 
-## Keep the brief current
+Open **Review** to inspect the evidence or **Changes** to compare the two most recent scans. A check that disappears is listed separately from a new verification.
 
-With a configured 08 Watch workflow, each successful five-minute scan replaces the compact brief in **Health → E2** in the existing private workbook. Bookmark the Health tab and check the timestamp in A2 when opening it. The brief contains the top three jobs, freshly verified checks and counts of remaining work. Open Alerts for the individual issues. Health columns B through D cover the full workbook. The brief excludes sample jobs when live jobs exist.
+## Interpret the reports
 
-Open the **Review report** JSON in the offline dashboard to inspect the evidence, review additional jobs and draft notes. The dashboard uses one snapshot and does not subscribe to a live feed. Changes cover the previous scan only. A missing check is never counted as newly verified. Acknowledged work stays visible until independent evidence changes. Edited drafts stay in the tab and are discarded when the report changes.
+| Report | Default timing after activation | Where to look |
+| --- | --- | --- |
+| Autopilot | Every 15 minutes, with a daily brief on the first successful scan at or after 8 a.m. in the configured time zone | In the **Autopilot** tab, B1 contains the scan time, C1 the latest report and D1 the morning brief. |
+| Watch | Every five minutes | In the **Health** tab, A2 contains the audit time and E2 the brief. **Alerts** lists individual findings. |
 
-Use the updated 08 workflow in place of the previous Watch, with only one writer. Start with a manual sandbox run and confirm the timestamp, brief and evidence before enabling a schedule. No new workbook tabs, provider permissions or mail delivery settings are required. Treat the brief as unavailable after 30 minutes, refresh before acting and check the workflow separately if scans stop.
+**Autopilot** records proposed commitments. The model can miss or misinterpret a promise. Optional internal notifications flag supported deadlines within two hours and deadlines that have passed. A deadline can pass even when a team has completed the work. Check the source records before following up. Review the [mail scope, data handling and coverage limits](docs/AUTOPILOT.md) before enabling AI processing.
 
-## Connect the work you already have
+**Watch** uses independently approved terms and provider identifiers. Autopilot entries remain separate from Watch jobs. When live jobs are present, the Watch brief excludes sample jobs. Health columns B through D cover the full workbook. Acknowledging an alert leaves the finding open.
 
-- **For an existing local Docker installation**, [link selected n8n workflows](docs/WORKSPACE.md) to see retained run counts, failures and version changes. The optional local connector can recheck a fixed Stripe test draft. It requires the full repository.
+Treat the latest scan as stale after 30 minutes. Refresh the source records before acting. The offline dashboard opens a saved **Review report** from Watch. The file reflects a single scan. Changing the report discards unsaved team notes.
 
-- **For an existing n8n workflow**, call [09 Gate](workflows/09-Gate.json) with trusted checks and independent observations. Branch on the result. [10 Trial](workflows/10-Trial.json) calls an embedded copy three times. Import 10 alone and run it to see review → review → clear with fictional records.
-- **For a service team**, start with [01 Setup](workflows/01-Setup.json). Paste the resulting private Sheets URL into the dashboard's **Workflows** tab to configure downloads. [08 Watch](workflows/08-Watch.json) combines collection, verification, a second workbook read, publication and a digest preview. Open its JSON report in the same dashboard.
-- **For another business system**, use the [input contract](docs/CONNECT.md) or one of [five snapshot adapters](docs/BRIDGES.md). The contract accepts independent checks on arbitrary records. Each parent supplies its own approved terms, credentials and source mappings.
+## Workflow reference
+
+Import the workflows you need and bind credentials inside n8n. Run a manual test with fictional records before enabling a schedule. Keep one writer per generated view. Use Watch in place of the separate Monitor and Collect schedules.
 
 | Workflow | Use it for |
 | --- | --- |
@@ -60,11 +72,11 @@ Use the updated 08 workflow in place of the previous Watch, with only one writer
 | [10 Trial](workflows/10-Trial.json) | Rehearse a correction and verify each subsequent read |
 | [12 Autopilot](workflows/12-Autopilot.json) | Capture outgoing commitments and prepare the morning brief on a schedule |
 
-Workflow 11 is generated privately for the [local workspace](docs/WORKSPACE.md).
+Workflow 11 is generated privately for the [local workspace](docs/WORKSPACE.md). For other business systems, see the [five snapshot adapters](docs/BRIDGES.md).
 
 ## Pilot boundaries
 
-All imports start inactive and without credentials. Use one trusted team per workbook. Watch polls 1–20 complete live jobs and audits up to 50 active jobs. Acknowledgement leaves the underlying issue open. Autopilot tracks AI summaries as unverified. Watch requires independently approved terms. No automatic hold, charge change or customer email is implemented. A clear decision grants no authority to act.
+Use one trusted team per workbook. Watch polls 1–20 complete live jobs and audits up to 50 active jobs. The workflows do not automatically place billing holds, change charges or send customer emails. A clear decision grants no authority to act.
 
 Keep workbook URLs, reports, execution logs and configured workflows private. Use restricted test credentials. Review any optional external processing before enabling it. See [configuration and limitations](docs/CONNECT.md) and the [paired evaluation protocol](docs/PILOT.md).
 
@@ -80,7 +92,7 @@ git diff --exit-code -- workflows examples 3rd-Eye.html
 
 For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all twelve workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
 
-The initial pilot passed the offline suite and isolated n8n 3.7.6 smoke test. A separate private test passed Google Calendar and Gmail checks using authorized snapshots and a Stripe sandbox draft check. Direct Google OAuth in n8n, delivery to external customers, production throughput and comparative performance remain unverified.
+The initial pilot covered an earlier workflow set in an isolated n8n 3.7.6 environment. Separate tests used authorized Google Calendar and Gmail snapshots and a Stripe sandbox draft. The current automated tests use fictional records. Production throughput and comparative performance remain unverified.
 
 ## Open source
 

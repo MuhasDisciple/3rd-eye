@@ -37,7 +37,7 @@ return {json: {
 }};
 ```
 
-Open **Test a rule** in the [dashboard](../3rd-Eye.html) for a four-check input with current fictional timestamps. [gate.json](../examples/gate.json) uses a fixed historical clock and expires by design.
+Open the **Rules** tab in the [dashboard](../3rd-Eye.html) for a four-check input with current fictional timestamps. [gate.json](../examples/gate.json) uses a fixed historical clock and expires by design.
 
 | Input | Interpretation |
 | --- | --- |

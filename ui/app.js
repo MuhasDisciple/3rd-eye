@@ -99,11 +99,11 @@ function showBrief(){
   $('subhead').textContent=details.join('  ·  ');
   const justVerified=b.confirmed.filter(r=>r.changed);
   $('wins').hidden=!justVerified.length;
-  $('wins').textContent=(local&&phase===3?'A teammate already corrected the fee. I skipped a second adjustment. ':'')+
+  $('wins').textContent=(local&&phase===3?'The recheck confirmed the staff correction and prevented a duplicate adjustment. ':'')+
     'Newly verified since the previous scan · '+justVerified.slice(0,3).map(r=>r.customer+' — '+r.label).join(' / ')+
     (justVerified.length>3?' and '+(justVerified.length-3)+' more.':'.');
   $('gone').hidden=!b.removed;
-  $('gone').innerHTML=b.removed+' '+(b.removed===1?'check is':'checks are')+' no longer listed. That alone doesn’t confirm a fix. <button id="seeChanges">Compare scans →</button>';
+  $('gone').innerHTML=b.removed+' '+(b.removed===1?'check is':'checks are')+' no longer listed. Review the previous scan before concluding that the issue is resolved. <button id="seeChanges">Compare scans →</button>';
   $('seeChanges').onclick=()=>tab('changes');
   $('priorityTitle').textContent=n?'Where to start':'Review status';
   $('expandJobs').hidden=n<=3;
@@ -118,7 +118,7 @@ function showBrief(){
   $('priorities').innerHTML=b.attention.map((r,i)=>{
     const trial=local&&(r.index===0||phase===2&&r.index===1);
     const tryIt=trial?'<div class="practice"><span>Try a recheck</span><button id="recheck">'+
-      (phase===0?'Teammate fixed it':phase===2?'Simulate invoice link':'Simulate sent record')+' →</button></div>':'';
+      (phase===0?'Simulate staff correction':phase===2?'Simulate invoice link':'Simulate sent record')+' →</button></div>':'';
     const meta=esc(r.customer)+' · '+esc(r.owner)+' · '+esc(r.id);
     return '<article '+(i>=3?'hidden':'')+' class="paper task"><div class="jobline">'+tag(r.urgent?'urgent':'review',r.urgent?'Urgent':'Review')+
       (r.ack?tag('','Acknowledged'):r.requested?tag('','Recheck requested'):'')+'<span>'+meta+'</span></div>'+
@@ -192,8 +192,8 @@ function render(){
   const next=openItems(c).sort((a,b)=>Number(b.priority==='urgent')-Number(a.priority==='urgent'))[0];
   let advice=next?.next||'Review the supporting record before acting.';
   if(trial&&phase===0)advice='The draft still includes $150 and is scheduled to finalize in 15 minutes. Ask billing to hold it, verify the waiver, then check the outbox.';
-  if(trial&&[1,3].includes(phase))advice=(phase===3?'A teammate already corrected the fee. The recheck prevented a duplicate adjustment. ':'The fee is now $0. ')+ 'Delivery still needs a separate sent record.';
-  const actions=trial&&phase!==2?'<div class="actions"><button class="primary" id="simulate">'+(phase===0?'Simulate waiver':'Simulate sent record')+' →</button>'+(phase===0?'<button id="race">Teammate fixed it</button>':'')+'</div>':'';
+  if(trial&&[1,3].includes(phase))advice=(phase===3?'The recheck confirmed the staff correction and prevented a duplicate adjustment. ':'The fee is now $0. ')+ 'Dispatch remains unverified until a matching sent record is available.';
+  const actions=trial&&phase!==2?'<div class="actions"><button class="primary" id="simulate">'+(phase===0?'Simulate waiver':'Simulate sent record')+' →</button>'+(phase===0?'<button id="race">Simulate staff correction</button>':'')+'</div>':'';
   $('case').innerHTML='<div class="name"><h2>'+esc(c.customer)+'</h2><small>'+esc(c.id)+' · '+esc(c.mode)+' · '+esc(c.owner)+'</small></div><blockquote>“'+esc(c.promise)+'”</blockquote><p class="source">'+esc(c.source)+'</p>'+
     '<h3>Evidence checks</h3>'+checks+(next?'<div class="callout"><b>Next step</b><p>'+esc(advice)+'</p>'+actions+'</div>':'<div class="done">All listed checks verified for this snapshot.'+(trial?' Simulation complete. No customer contact.':'')+'</div>')+
     (c.memory.length?'<details><summary>Related records ('+c.memory.length+')</summary>'+c.memory.map(m=>'<p><b>'+esc(m.source)+'</b> · '+esc(m.detail)+' · '+esc(m.evidence)+'</p>').join('')+'</details>':'');

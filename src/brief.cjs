@@ -58,22 +58,22 @@ function briefing(snapshot) {
       title=(amount?amount+' remains':'A waived fee remains')+' on the '+(draft?'draft':'invoice');
       reason=draft&&minutes>0?'At the last check, the draft was set to finalize in '+minutes+' minute'+(minutes===1?'':'s')+'.':
         'The invoice line does not match the agreed waiver.';
-      next=draft?'Ask billing to hold the draft and verify the fee in Stripe. No hold has been applied.':fee.next;
+      next=draft?'Ask billing to hold the draft and verify the fee in Stripe. 3rd Eye has not placed a hold.':fee.next;
     }else if(first.check==='unbilled'&&first.status==='overdue'){
-      title='No invoice linked after 24 hours';
+      title='No invoice has been linked after 24 hours';
       reason='The job is marked complete. It may already be covered by another invoice.';
     }else if(first.check==='visit'&&first.status==='mismatch'){
       title='The appointment dates disagree';
     }else if(first.check==='delivery'&&first.status==='unknown'){
-      title='I couldn’t verify the revised email';
-      reason='A missing sent record doesn’t prove the email was missed.';
+      title='Dispatch of the revised invoice remains unverified';
+      reason='The scan found no matching sent record. The email may already have been sent.';
       next=fee?'Verify the waiver first, then check the sent folder before resending.':
         'Check the sent folder for the right invoice revision before resending.';
     }
-    if(mail?.status==='unknown'&&first!==mail)reason+=' The revised email is still unverified.';
+    if(mail?.status==='unknown'&&first!==mail)reason+=' Dispatch of the revised invoice remains unverified.';
     const other=open.filter(f=>f!==first&&f!==timer&&f!==fee&&f!==mail);
-    const note='Hi '+clean(c.owner)+', could you check '+clean(c.id)+'? '+title+'. '+reason+' '+next+
-      (other.length?' Please also review the remaining checks for this job.':'')+' Thank you.';
+    const note=['Dear '+clean(c.owner)+',','Please review '+clean(c.id)+'. '+title+'. '+reason,
+      next+(other.length?' Please also review the remaining checks for this job.':''),'Thank you.'].join('\n\n');
     attention.push({...item,urgent,ack,requested,title,reason,next,minutes,open:open.length,note,
       labels:open.map(f=>labels[f.check])});
   }
@@ -88,7 +88,7 @@ function briefing(snapshot) {
   const n=attention.length;
   const summary=!included.length?'No jobs to assess.':n?n+(n===1?' job needs':' jobs need')+' review.':
     watching.length?'No immediate issues flagged. Some checks are still pending.':
-    removed?'Check what disappeared from the last scan.':'All listed checks were verified at this scan.';
+    removed?'Review checks missing from the latest scan.':'All listed checks were verified at this scan.';
   const lines=[(sample?'Sample':'Live')+' brief · '+snapshot.at+' · Refresh after 30 minutes or before acting.',
     summary+' '+confirmed.length+' of '+checks+' checks verified. '+unknown+' unverified. '+watching.length+' pending.'];
   if(omitted)lines.push(omitted+(omitted===1?' sample job':' sample jobs')+' excluded from this brief.');

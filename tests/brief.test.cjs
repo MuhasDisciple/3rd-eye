@@ -28,7 +28,7 @@ test('One job leads with the actual fee and timer. Samples are excluded from a l
   const r=b.attention[0];
   assert.equal(r.open,3);assert.equal(r.minutes,15);assert.equal(b.unknown,1);
   assert.match(r.title,/\$40\.12/);assert.match(r.reason,/15 minutes/);
-  assert.match(r.note,/No hold has been applied/);
+  assert.match(r.note,/3rd Eye has not placed a hold/);
   assert.doesNotMatch(b.text,/JOB-105|150|@example/);
 });
 test('A waiver recheck retires the timer without claiming an email was delivered',()=>{
@@ -36,7 +36,7 @@ test('A waiver recheck retires the timer without claiming an email was delivered
   source.fee={...source.fee,cents:0,proof:'Updated fee'};
   const b=briefing(read(1));
   assert.equal(b.removed,1);assert.equal(b.attention[0].open,1);
-  assert.match(b.attention[0].title,/couldn’t verify/);
+  assert.match(b.attention[0].title,/Dispatch of the revised invoice remains unverified/);
   assert.deepEqual(b.confirmed.filter(f=>f.changed).map(f=>f.check),['fee']);
   assert.match(b.text,/Newly verified/);
   source.delivery={id:'in_104',sentAt:now,proof:'Sent folder'};

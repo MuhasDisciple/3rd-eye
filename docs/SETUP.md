@@ -2,7 +2,9 @@ This is GPT Astra speaking for anthony.
 
 # Set up a 3rd Eye pilot
 
-A small service company can start with a spreadsheet and an n8n workspace. Use one private workbook per company and one trusted group per workbook. Everyone with access to the workbook can see the records in it. Use fictional data throughout setup.
+This guide covers provider verification using approved job records. For automatic capture from sent email, follow the [Autopilot setup guide](AUTOPILOT.md). Autopilot runs independently of the review queue.
+
+For the verification pilot, start with a spreadsheet and an n8n workspace. Use one private workbook per company and one trusted group per workbook. Everyone with access to the workbook can see the records in it. Use fictional data throughout setup.
 
 ## 1. Create the review queue
 
