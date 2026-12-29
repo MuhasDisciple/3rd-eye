@@ -25,6 +25,8 @@ Select **Teammate fixed it**. The recheck skips a duplicate adjustment. The deli
 
 ## Connect the work you already have
 
+- **For an existing local Docker installation**, [link selected n8n workflows](docs/WORKSPACE.md) to see retained run counts, failures and version changes. The optional local connector can recheck a fixed Stripe test draft. It requires the full repository.
+
 - **For an existing n8n workflow**, call [09 Gate](workflows/09-Gate.json) with trusted checks and independent observations. Branch on the result. [10 Trial](workflows/10-Trial.json) calls an embedded copy three times. Import 10 alone and run it to see review → review → clear with fictional records.
 - **For a service team**, start with [01 Setup](workflows/01-Setup.json). Paste the resulting private Sheets URL into the dashboard's **Workflows** tab to configure downloads. [08 Watch](workflows/08-Watch.json) combines collection, verification, a second workbook read, publication and a digest preview. Open its JSON report in the same dashboard.
 - **For another business system**, use the [input contract](docs/CONNECT.md) or one of [five snapshot adapters](docs/BRIDGES.md). The contract accepts independent checks on arbitrary records. Each parent supplies its own approved terms, credentials and source mappings.
@@ -61,7 +63,7 @@ git diff --exit-code -- workflows examples 3rd-Eye.html
 
 For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all eleven workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
 
-The initial pilot passed the offline suite and isolated n8n 3.7.6 smoke test. Live provider authentication, delivery, production throughput and competitive performance have not been verified.
+The initial pilot passed the offline suite and isolated n8n 3.7.6 smoke test. A separate private test passed Google Calendar and Gmail checks using authorized snapshots and a Stripe sandbox draft check. Direct Google OAuth in n8n, delivery to external customers, production throughput and comparative performance remain unverified.
 
 ## Open source
 

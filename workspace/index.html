@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3rd Eye · Connected workspace</title><link rel="stylesheet" href="/style.css">
+<header><div><b>◉ &nbsp;3rd Eye</b><a href="/offline" target="_blank" rel="noopener">Offline demo ↗</a><a id="deskLink" hidden target="_blank" rel="noopener">Open in n8n ↗</a></div></header>
+<main>
+<div class="line"><div><small id="sync">Reading local n8n…</small><h1>Connected workspace</h1></div><button id="refresh">Refresh history</button></div>
+<p id="error" role="alert" hidden></p>
+<section id="panel" hidden>
+<div id="metrics"></div>
+<article id="proof" hidden></article>
+<div class="columns">
+<article><div class="line"><h2>Provider evidence</h2><span id="route"></span></div>
+<p id="caseLabel"></p>
+<div id="evidence"></div><p id="note"></p></article>
+<article><h2>Checks to review</h2><p>Current versions and recent errors</p><div id="issues"></div><div id="trial"></div>
+<a id="trialLink" hidden target="_blank" rel="noopener">Run the fictional billing trial ↗</a></article>
+</div>
+<article class="history">
+<div class="line"><h2>Linked workflows</h2><input aria-label="Search workflows" type="search" placeholder="Filter workflow names" id="search"></div>
+<p>Read-only history from this n8n instance. A successful run alone cannot prove an outcome.</p>
+<div id="rows"></div></article>
+</section>
+<footer>Local only · This view refreshes run history every minute while visible. Google and Stripe evidence requires separate reads.</footer>
+</main>
+<script src="/workspace.js"></script></html>
