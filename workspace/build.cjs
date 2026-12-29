@@ -32,7 +32,9 @@ return [{json:{checkedAt:check.checkedAt,route:check.route,providerChecks:check.
    note:'Metadata only. Success of a run does not establish fulfillment. Provider observations expire after 30 minutes.'}}];`);
 g.note('Instructions',-40,'This is GPT Astra speaking for anthony.\n\n## Run manually\nRead the current local n8n history and check the most recent provider reads. Requires the local workspace on port 41731. Open Review monitored runs for evidence. No provider writes.',750);
 g.note('Keep local',750,'## Local instance only\nThe HTTP node has a private reader URL. Keep this workflow private. Delivery and invoice state are separate. A missing or expired source stays unverified.',700);
-save('11-Workspace',{...g.result(),id:ids.desk});
+const workspace={...g.result(),id:ids.desk};
+save('11-Workspace',workspace);
+if(ids.morning)save('13-Morning',require('./morning-flow.cjs').buildMorning(workspace,ids.morning));
 save('10-Trial',{...require('../workflows/10-Trial.json'),id:ids.trial});
 }
 module.exports={build};

@@ -20,7 +20,11 @@ test('Generate a private connection to the chosen IDs and never overwrite it sil
  const lookup=async ids=>ids.map(id=>({id,name:'Example '+id,versionId:'v1',runs:15,last:{status:'success'}}));
  const result=await init(root,['A1','B2'],lookup);
  const read=f=>JSON.parse(fs.readFileSync(path.join(root,f+'.json'),'utf8'));
- assert.equal(new Set(Object.values(result)).size,3);
+ assert.equal(new Set(Object.values(result)).size,4);
+ const morning=read('import/13-Morning');
+ assert.equal(morning.id,result.morning);
+ assert.equal(morning.active,false);
+ assert.ok(morning.nodes.every(n=>!n.type.endsWith('Trigger')||n.type.endsWith('.manualTrigger')));
  assert.deepEqual(read('links').map(w=>w.id),['A1','B2']);
  assert.equal(read('links')[0].last,undefined);
  assert.equal(evidence(read('google'),new Date().toISOString()).decision.route,'review');

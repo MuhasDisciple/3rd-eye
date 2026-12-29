@@ -51,7 +51,7 @@ function render(){
   $('note').textContent=(data.googleRead?'Google observed '+date(data.googleRead)+'. ':'Google evidence unavailable. ')+(data.stripeRead?'Stripe observed '+date(data.stripeRead)+'. ':'Stripe evidence unavailable. ')+'Evidence expires after 30 minutes. Inbox checks cover only self-addressed tests.';
   $('issues').innerHTML=workflows.filter(w=>!['success','recovered'].includes(w.state)).map(w=>{
     const reason={'test failure':'Marked as a test. Check the error handler before dismissing.', 'older version':'The last success used a different version. Retest this version.',attention:'The most recent execution failed.',changed:'The workflow has changed since linking.',missing:'The linked workflow is unavailable.',incomplete:'Check the unfinished or canceled run.','no history':'No retained run to inspect.'}[w.state];
-    return '<div><b>'+escapeText(w.name)+'</b><p>'+escapeText(reason)+'</p></div>';
+    return '<div><b>'+escapeText(w.name)+'</b><p>'+escapeText(reason)+(w.change?' '+escapeText(w.change):'')+'</p></div>';
   }).join('')||(data.historyAvailable===false?'<p>n8n is offline. Linked workflows could not be checked.</p>':'<p>No current workflow warnings.</p>');
   $('trial').innerHTML=trial?'<div><b>Last recorded test · '+date(trial.at)+'</b><p>'+escapeText(trial.summary)+'</p></div>':'';
   const replay=trial?.replay;

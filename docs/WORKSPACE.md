@@ -22,9 +22,9 @@ Keep `private/` outside Git, backups intended for sharing and cloud sync. The fu
 
 The local view works without importing anything. The links to generated workflows require the following one-time setup.
 
-1. Inspect the three files in `private/import/`. Verify that none of their generated IDs exist in n8n. An ID collision could overwrite a workflow.
+1. Inspect the files in `private/import/`. Verify that none of their generated IDs exist in n8n. An ID collision could overwrite a workflow.
 2. Copy this directory to a new temporary location inside the container. Use the [n8n CLI](https://docs.n8n.io/hosting/cli-commands/) to import the directory with `import:workflow --separate --input=/path/to/directory/`. This preserves the IDs. Retire the temporary copy after verification.
-3. Publish the generated **09 Gate** and restrict callers to the trusted project. It has no webhook, schedule or provider writes. Leave **10 Trial** and **11 Connected workspace** manual.
+3. Publish the generated **09 Gate** and restrict callers to the trusted project. It has no webhook, schedule or provider writes. Leave **10 Trial**, **11 Connected workspace** and **13 Morning brief** manual.
 4. Execute 11 and inspect **Review monitored runs**. The HTTP node contacts a private loopback route via Docker Desktop's host gateway. Its random path is stored in `private/reader.txt`. Treat the configured workflow and all execution dumps as private.
 
 ## Test provider evidence

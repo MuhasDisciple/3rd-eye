@@ -124,11 +124,12 @@ function morning(input, at, firstName='') {
       const id=clean(w.id),name=clean(w.name);
       if(['recovered','success'].includes(w.state))continue;
       if(w.state==='test failure'){notes.push(name+' recorded an expected test error. Review separately.');continue}
-      const detail=({'older version':'The last successful execution used an earlier version.',changed:'The workflow changed after it was linked.',
+      const change=w.change&&['changed','older version'].includes(w.state)?clean(w.change):'';
+      const detail=change||({'older version':'The last successful execution used an earlier version.',changed:'The workflow changed after it was linked.',
         attention:'The latest retained execution failed.',incomplete:'The latest execution did not finish successfully.',
         'no history':'No execution history was available.',missing:'The linked workflow is unavailable.'})[w.state]||'The last run could not be verified.';
       task(id,w.state==='attention'?1:2,name+' needs a check',detail,'Workflow owner',
-        'Review the last run and test this version with fictional inputs.',name+' · Run '+clean(w.last?.id||'unavailable'),
+        change?'Confirm the expected lookup fields. Test this version with two fictional customers before relying on it.':'Review the last run and test this version with fictional inputs.',name+' · Run '+clean(w.last?.id||'unavailable'),
         'Could you review '+name+'? '+detail+' Please test the current version with fictional records and report the execution ID.');
     }
     notes.push('This test covers the private appointment, email and Stripe draft. Customer jobs and unbilled work are outside its scope.');
