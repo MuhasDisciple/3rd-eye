@@ -57,8 +57,8 @@ function morning(input, at, firstName='') {
         // With no invoice ID, Watch records the completion time here. It can
         // cross the billing window while a recent report is still open.
         if(f.check==='unbilled'&&['pending','overdue'].includes(f.status)&&clean(f.evidence)&&Date.parse(f.observed_at)<=now-86400000){
-          task(id,1,'A completed job has no linked invoice',name+' · Work was completed at least 24 hours ago. No invoice ID was linked at the last check.',
-            owner,'Check for an existing or bundled invoice before creating one.',proof,
+          task(id,1,'A finished job has no linked invoice',name+' · The work was done at least 24 hours ago. The last check found no invoice linked to it.',
+            owner,'Check whether it was billed another way before you make a new invoice.',proof,
             'Billing, could you check '+job+' for an existing, bundled or exempt invoice? Please link the record or confirm the next step. Avoid creating a duplicate.');
           continue;
         }
@@ -87,14 +87,14 @@ function morning(input, at, firstName='') {
           const past=Number.isFinite(due)&&due<=now;
           const draft=String(f.detail).startsWith('Draft invoice risk.');
           const prompt=past?'The scheduled time has passed. Recheck the invoice status before making a change.':
-            Number.isFinite(due)?'The draft is scheduled to finalize in '+minutes+' minute'+(minutes===1?'':'s')+'.':
+            Number.isFinite(due)?'The invoice becomes final in '+minutes+' minute'+(minutes===1?'':'s')+'.':
             'The billing schedule needs confirmation.';
-          const action=draft&&!past?'Ask billing to hold the draft and verify the correction. No hold has been applied.':
+          const action=draft&&!past?'Ask billing to pause it and take the fee off. 3rd Eye hasn’t changed anything.':
             'Check the current invoice status with billing before making any adjustment.';
-          const text='Billing, please check '+job+'. '+charge+' remains on the tracked line despite the waiver. '+
-            (draft&&!past?'If the invoice is still a draft, please pause finalization before correcting it. ':'Please check whether the invoice has already posted. ')+
-            'Confirm the current amount and share the invoice reference. Please check for an existing correction first.';
-          task(id,past||minutes<=30?0:1,charge+' remains after a promised waiver',name+' · '+prompt,owner,action,
+          const text='Billing, please check '+job+'. '+(cents?'We waived the '+charge+', but it is':'We waived a charge, but it is')+' still on the invoice. '+
+            (draft&&!past?'If the invoice is still a draft, please pause it and take the charge off. ':'Please check whether the invoice has already gone out. ')+
+            'Check first that nobody has already corrected it, then send me the invoice number and the new total.';
+          task(id,past||minutes<=30?0:1,(cents?'The '+charge:charge)+' you waived is still on the invoice',name+' · '+prompt,owner,action,
             proof+(known(timer)?' · '+timer.detail:''),text,Number.isFinite(due)?due:Number.MAX_SAFE_INTEGER);
           continue;
         }

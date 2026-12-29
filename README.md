@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="3rd Eye. An eye opens onto a sunrise.">
+<img src="docs/banner.svg" width="100%" alt="You waived $150. Their invoice still says $150. An eye reads the message to the customer, then finds the fee still on the invoice.">
 
-### You waived $150. Their invoice still says $150.
-
-3rd Eye is a morning brief for small businesses. It compares what you told customers<br>with your calendar, invoices and sent mail, and shows you what doesn’t match.
+**3rd Eye is a morning brief for small businesses.** It compares what you told customers<br>with your calendar, invoices and sent mail, and shows you what doesn’t match.
 
 **[Try the live demo](https://anthonymosher07-crypto.github.io/3rd-eye/)** &nbsp;·&nbsp; [Start here](#start-here) &nbsp;·&nbsp; [How it decides](#how-it-decides) &nbsp;·&nbsp; [What works today](#what-works-today)
 
@@ -28,7 +26,9 @@ That is three promises. They live in three different apps, and nobody owns check
 
 The brief puts the $150 at the top, with a message to billing already written.
 
-<img src="docs/brief.png" width="100%" alt="The morning brief. Two items need attention, including a $150 fee still on an invoice after it was waived. Two appointments are already confirmed.">
+<a href="https://anthonymosher07-crypto.github.io/3rd-eye/#demo"><img src="docs/demo.gif" width="100%" alt="The morning brief in use. The $150 fee is fixed, 3rd Eye checks again, the missing invoice is linked, and the brief says nothing needs your attention."></a>
+
+**[Type a promise of your own](https://anthonymosher07-crypto.github.io/3rd-eye/#try)** and see what it catches. It runs in your browser, and what you type isn’t sent or saved.
 
 ## How it decides
 
@@ -40,7 +40,7 @@ The brief puts the $150 at the top, with a message to billing already written.
 
 ## Start here
 
-**Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Simulate waiver** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up, and any records you open stay in your browser.
+**Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Pretend it’s fixed** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up, and any records you open stay in your browser.
 
 **Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with **test accounts**. Every workflow arrives switched off, so nothing runs until you say so.
 
@@ -83,7 +83,7 @@ Every workflow arrives switched off and contains no passwords or keys.
 
 3rd Eye is an early pilot. Here is exactly where it stands.
 
-| | |
+| Status | What that covers |
 | --- | --- |
 | **Works** | The demo, the checking rules and **Add a promise**. More than 100 automated tests cover them with made-up records. The workflows import into a sealed copy of n8n, where 00, 10 and a simulated 08 run correctly. |
 | **Tried privately** | One real calendar event, one real email and one Stripe test invoice. |
@@ -104,7 +104,7 @@ node build.cjs     # rebuild the pages and workflows
 node --test        # run every test
 ```
 
-Edit `src/`, `morning/`, `ui/` or `site/`, not the built files. Add a made-up case for any new check. For a deeper test, `node scripts/smoke.cjs` runs the workflows in a sealed n8n container if you have Docker.
+Text on the pages uses [Familjen Grotesk](site/fonts/OFL.txt), an open font. Edit `src/`, `morning/`, `ui/` or `site/`, not the built files. Add a made-up case for any new check. For a deeper test, `node scripts/smoke.cjs` runs the workflows in a sealed n8n container if you have Docker.
 
 ## License
 

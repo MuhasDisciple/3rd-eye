@@ -1,5 +1,7 @@
 // Add a promise. Reads local text and a local list. Saves and sends nothing.
 let records=null,example=false,intakeRow=null,otherLines=[];
+// When this page sits inside another one, its frame needs a moment to grow first.
+const bring=(id,block)=>setTimeout(()=>$(id).scrollIntoView({block}),self===top?0:120);
 const zone=()=>example?'America/New_York':Intl.DateTimeFormat().resolvedOptions().timeZone;
 const nowFor=()=>example?sampleRecords.at:new Date().toISOString();
 const dollars=c=>'$'+(c/100).toFixed(2).replace(/\.00$/,'');
@@ -30,7 +32,7 @@ function openIntake(){
     $('recordState').textContent='First load the list made by the “List records for a new promise” workflow, or try the made-up example.';
     if(mode==='demo')useExample();
   }
-  $('intake').scrollIntoView({block:'start'});
+  bring('intake','start');
 }
 function useExample(){
   setRecords(sampleRecords,true);
@@ -67,7 +69,7 @@ $('readIt').onclick=()=>{
   const at=sentMoment();
   if(!records||!$('said').value.trim()||!at){
     $('recordState').textContent=!records?'Load your calendar and invoices first, or use the example.':'Paste the message and enter when you sent it.';
-    $('recordState').scrollIntoView({block:'center'});return;
+    bring('recordState','center');return;
   }
   const s=suggestTerms($('said').value,{sentAt:at,zone:zone()});
   // Wording rules cannot judge intent, so the owner ticks every promise.
@@ -82,7 +84,7 @@ $('readIt').onclick=()=>{
   $('visitEvent').value='';$('invoice').value='';showLines();showGuests();
   otherLines=s.other;
   $('otherBox').innerHTML=s.other.length?'<b>3rd Eye will not watch this part:</b><br>'+s.other.map(esc).join('<br>'):'';
-  $('step2').hidden=false;$('step2').scrollIntoView({block:'start'});
+  $('step2').hidden=false;bring('step2','start');
 };
 $('checkIt').onclick=()=>{
   clearResult();
@@ -103,7 +105,7 @@ $('checkIt').onclick=()=>{
       (job.subject?'<p>When you send the new invoice, use this subject so 3rd Eye can recognize it:<br><b>'+esc(job.subject)+'</b></p>':'')+
       '<p>Only the promises in the first list are watched. Read your message once more before you copy.</p><p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
     $('same').checked=false;$('copyRow').disabled=true;$('sameText').textContent='Yes, '+job.row.customer+' is '+job.email+'.';
-    intakeRow=job;$('result').hidden=false;$('result').scrollIntoView({block:'center'});
+    intakeRow=job;$('result').hidden=false;bring('result','center');
   }catch(e){$('intakeError').textContent=e.message.replace(/^J[\w-]+ • /,'')}
 };
 $('same').onchange=()=>{$('copyRow').disabled=!$('same').checked};

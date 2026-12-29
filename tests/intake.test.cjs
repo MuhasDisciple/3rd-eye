@@ -110,7 +110,7 @@ test('A single promise is really checked, and only clears on evidence',()=>{
   assert.equal(run(visit,{error:true},{error:true}).quiet,false);
   const fee={...base(),visit:{on:false},send:{on:false}};
   assert.equal(run(fee,{error:true},bill(0)).quiet,true);
-  assert.match(run(fee,{error:true},bill(15000)).items[0].title,/\$150 remains/);
+  assert.match(run(fee,{error:true},bill(15000)).items[0].title,/The \$150 you waived is still/);
 });
 test('An appointment without its promised date stops the audit instead of passing',()=>{
   const {row}=buildJob(base(),records);row.expected_date='';

@@ -7,8 +7,8 @@ The morning brief adds a personal review screen, prepared internal messages and 
 Open **Third-Eye-Morning.html** in a browser. The fictional example has two verified appointments, a disputed $150 fee and a completed job without a linked invoice. The clock is fixed so the deadline stays reproducible.
 
 1. Select **Review draft** on the first card. Read and edit the text. Copying a draft puts plain text on the clipboard. Close the dialog to discard edits. The saved brief contains the generated drafts, excluding temporary edits.
-2. Select **Simulate waiver**. The next fictional read verifies the fee, retires the timing warning and leaves the unbilled job open.
-3. Select **Simulate linked invoice**. The all-clear appears only after the remaining check passes.
+2. Select **Pretend it’s fixed**. The next fictional read verifies the fee, retires the timing warning and leaves the unbilled job open.
+3. Select **Pretend it’s linked**. The all-clear appears only after the remaining check passes.
 4. Use **Reset demo** to repeat. **Save brief** exports a private text summary. Protect any exported material containing case or customer information.
 
 If a billing deadline passes during review, the copy button checks the current advice and blocks the outdated draft. In the connected view it also rereads the local workspace before copying. Close the dialog to see the updated brief. A completed job still missing an invoice link moves from pending to review at 24 hours, provided the report is still fresh. Check for an invoice created after the last scan.
