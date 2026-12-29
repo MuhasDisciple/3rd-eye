@@ -5,6 +5,7 @@ const {buildReview}=require('./src/review.cjs');
 const {buildAsk}=require('./src/ask.cjs');
 const {buildDigest}=require('./src/digest.cjs');
 const {buildDiscover}=require('./src/discover.cjs');
+const {buildRecords}=require('./src/records.cjs');
 const {samples}=require('./src/book.cjs');
 const {example}=require('./src/core.cjs');
 
@@ -13,7 +14,7 @@ const {scenario}=require('./src/gate.cjs');
 let gate;
 const graphs=[['00-Demo',buildDemo],['01-Setup',buildSetup],['02-Monitor',buildAudit],['03-Collect',buildSync],
   ['04-Review',buildReview],['05-Ask',buildAsk],['06-Digest',buildDigest],['07-Discover',buildDiscover],
-  ['08-Watch',()=>buildSync(true)],['09-Gate',buildGate],['10-Trial',buildTrial]];
+  ['08-Watch',()=>buildSync(true)],['09-Gate',buildGate],['10-Trial',buildTrial],['15-Records',buildRecords]];
 const save=(file,value)=>fs.writeFileSync(path.join(__dirname,file),JSON.stringify(value,null,2)+'\n');
 for(const [name,build] of graphs){
   const w=build(gate);

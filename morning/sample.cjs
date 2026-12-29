@@ -32,4 +32,15 @@ function sampleReport(step=0){
   }
   return report(book,audit(book,now),now);
 }
-module.exports={sampleReport};
+const sampleMessage={text:example().cfg.quote+' I’ll call you Thursday to confirm.',sent:'2026-06-09T11:00',customer:'John Rivera'};
+// Fictional choices for the Add a promise screen.
+function sampleRecords(){
+  const {now}=example();
+  return {format:'3rd-eye-records/1',at:now,complete:true,events:[
+    {id:'evt104',title:'Installation visit',date:'2026-06-12',time:'10:00',emails:['john@example.com']},
+    {id:'evt106',title:'Service visit',date:'2026-06-12',time:'14:00',emails:['nora@example.com']}],
+  invoices:[{id:'in_104',number:'A-104',customer:'John Rivera',email:'john@example.com',status:'draft',lines:[
+      {id:'il_104',description:'Installation fee',cents:15000},{id:'il_103',description:'Water filter',cents:28000}]},
+    {id:'in_106',number:'A-106',customer:'Nora Chen',email:'nora@example.com',status:'open',lines:[{id:'il_106',description:'Service call',cents:9500}]}]};
+}
+module.exports={sampleReport,sampleRecords,sampleMessage};

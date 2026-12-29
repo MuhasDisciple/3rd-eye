@@ -127,7 +127,7 @@ $('save').onclick=()=>{
   const link=document.createElement('a');link.href=url;link.download='Third-Eye-brief.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 };
 function recheck(){
-  if(busy||document.hidden)return;
+  if(busy||document.hidden||!$('intake').hidden)return;
   if($('dialog').open){draftValid(current);return}
   if(mode==='workspace')workspace();
   else if(mode==='report'&&current)update();

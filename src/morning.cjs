@@ -12,7 +12,9 @@ function morning(input, at, firstName='') {
   const finish=()=>{
     items.sort((a,b)=>a.rank-b.rank||a.deadline-b.deadline||a.id.localeCompare(b.id));
     const quiet=!items.length&&!waiting.length&&covered.length>0;
-    const lead=quiet?'Nothing needs your attention. All '+covered.length+' checks in this brief passed.':
+    const late=covered.filter(c=>c.late).length;
+    const lead=quiet?late?'Nothing is still open. '+(late===1?'One promise was':late+' promises were')+' kept late.':
+      'Nothing needs your attention. All '+covered.length+' checks in this brief passed.':
       items.length?items.length===1?'One thing needs your attention.':(items.length===2?'Two':items.length)+' things need your attention.':
       waiting.length?'Nothing is overdue. Some checks are still pending.':'I don’t have enough evidence to give you an all-clear.';
     return {headline,lead,quiet,checkedAt:sourceAt,items,covered,waiting,notes,send:false};
@@ -73,7 +75,8 @@ function morning(input, at, firstName='') {
         }
         if(f.status==='verified'){
           const newly=input.events?.some?.(e=>e.id===id&&e.kind==='verified'&&e.to==='verified');
-          covered.push({id,title,proof,detail:clean(f.detail),newly:!!newly});continue;
+          const late=f.check==='delivery'&&/ after the deadline\./.test(String(f.detail));
+          covered.push({id,title:late?title+' · sent late':title,proof,detail:clean(f.detail),newly:!!newly,late});continue;
         }
         if(f.check==='fee'&&f.status==='mismatch'){
           const cents=String(f.detail).match(/\$([0-9]+(?:\.\d{2})?) remains/);

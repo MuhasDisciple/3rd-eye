@@ -71,6 +71,11 @@ function configure(row){
   const hasVisit=!!row.expected_date,hasFee=!!row.fee_cents,hasMail=!!row.deadline;
   const iso=x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x.slice(0,10)).toISOString().slice(0,10)===x.slice(0,10);
   const invalid=reason=>{throw Error(row.job_id+' • Check '+reason+'.');};
+  // A leftover reference means a promise was only half entered. Dropping the
+  // check silently would let the brief report an all-clear.
+  if(row.event_id&&!hasVisit)invalid('the promised appointment date. An event ID was entered without one');
+  if(row.fee_line_id&&!hasFee)invalid('the waived amount. A fee line was entered without one');
+  if(row.revision_token&&!hasMail)invalid('the sending deadline. A revision was entered without one');
   if(!/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(row.customer_email))invalid('the customer email');
   if(hasVisit && (!/^[\w-]{3,300}$/.test(row.event_id)||!iso(row.expected_date+'T00:00:00Z')))invalid('the appointment ID and date');
   if(row.invoice_id && !/^in_\w+$/.test(row.invoice_id))invalid('the invoice identifier');

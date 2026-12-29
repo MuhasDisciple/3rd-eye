@@ -3,9 +3,9 @@ const {jobs,configure,binding}=require('./book.cjs');
 const {adapt}=require('./adapter.cjs');
 
 function requests(book){
-  const enabled=jobs(book).filter(j=>j.mode==='live'&&j.invoice_id&&j.event_id&&j.deadline&&j.fee_cents);
-  if(!enabled.length)throw Error('No live jobs with all three references were found. Run the sample audit or supply a complete test job before polling.');
-  if(enabled.length>20)throw Error('Limit each live workbook to 20 complete jobs per poll.');
+  const enabled=jobs(book).filter(j=>j.mode==='live'&&(j.invoice_id||j.event_id));
+  if(!enabled.length)throw Error('No live jobs with an appointment or invoice were found. Use 3rd Eye 02 for jobs without provider records.');
+  if(enabled.length>20)throw Error('Limit each live workbook to 20 connected jobs per poll.');
   return enabled.map(j=>({json:{cfg:configure(j),row:j}}));
 }
 function collect(items,cal,bills,lists,messages,now){
@@ -15,7 +15,9 @@ function collect(items,cal,bills,lists,messages,now){
     const inv=bills[i]?.json, msg=messages[i]?.json;
     const messageId=lists[i]?.json?.messages?.[0]?.id;
     const snap=adapt(cfg,cal[i]?.json,inv,messageId&&msg?.id===messageId?msg:null,now);
-    snap.invoiceLinked=!!(snap.fee&&['open','paid'].includes(inv?.status));
+    // Linking needs the right invoice and customer. It does not need a tracked fee line.
+    snap.invoiceLinked=!!(inv&&!inv.error&&cfg.invoiceId&&inv.id===cfg.invoiceId&&['open','paid'].includes(inv.status)&&
+      typeof inv.customer_email==='string'&&inv.customer_email.trim().toLowerCase()===cfg.customerEmail.trim().toLowerCase());
     snap.invoiceId=cfg.invoiceId;
     if(snap.fee&&['draft','open','paid'].includes(inv?.status)){
       snap.stage=inv.status;

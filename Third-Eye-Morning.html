@@ -73,6 +73,26 @@ textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border
 @media(max-width:705px){#layout{display:block;margin-top:20px}aside{margin-top:26px}header .page{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 0}.brand{font-size:19px;gap:6px}.brand svg{width:30px}header .actions{gap:3px}button,a{font-size:13px;padding:9px 11px}.hero{padding:21px 0 18px;min-height:145px}h1{font-size:clamp(34px,8vw,44px);letter-spacing:-1.4px;max-width:100%}#sky{width:31%;opacity:.9}.intro{width:100%}#lead{font-size:15px;max-width:69%}.eyebrow{font-size:10px}.status{font-size:12px;min-height:52px}.status button{padding-right:0}.meta{font-size:12px}article p{font-size:14px}footer{font-size:12px}footer button{white-space:nowrap}.panel .heading{margin-bottom:8px}article .actions{gap:6px}.next{font-size:13px}.count{font-size:12px}}
 @media(max-width:465px){#sky{width:24%}#lead{max-width:76%}.hero{padding-bottom:12px}.actions button{padding:9px}.brand{letter-spacing:-.7px}h1{font-size:clamp(28px,7.8vw,35px)}.status span{max-width:69%}.page{width:92%}}
 @media(max-width:365px){.brand{font-size:17px}.actions button{padding:8px 6px}.hero{min-height:auto}#sky{width:22%}.actions{gap:4px}.meta{max-width:52%}}
+
+.add{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px}
+#intake{margin:26px 0;max-width:760px}
+#intake .pickers{margin:10px 0 18px}
+#intake label{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+#intake input:not([type=checkbox]),#intake select{display:block;width:100%;min-height:44px;margin-top:5px;padding:9px 11px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #b9cbbf;border-radius:10px}
+#intake textarea{margin:5px 0 14px;font-weight:400}
+#intake input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:#185747}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 16px}
+fieldset{border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:12px 0 0;min-width:0}
+legend{float:left;width:100%;padding:0}
+legend label{font-size:16px!important}
+legend+*{clear:both}
+.hint{font-size:13px;color:var(--muted)}
+.hint b{color:#8b3717}
+.hint q{color:var(--ink)}
+#invoiceLabel{margin-top:16px}
+#otherBox:not(:empty){margin:16px 0;padding:13px 15px;border-radius:10px;background:#fff3e4}
+#intakeError{color:#8b3717;font-weight:600;margin-top:10px}
+#resultBody ul{padding-left:20px;margin:8px 0 14px}
 </style>
 <header><div class="page bar">
   <div class="brand"><svg aria-hidden="true" width="40" height="34" viewBox="0 0 42 36" fill="none"><path d="M2 21Q21 -3 40 21Q21 44 2 21Z" stroke="currentColor" stroke-width="2.5"/><circle cx="21" cy="21" r="7.5" fill="currentColor"/><circle cx="23" cy="18.5" r="2" fill="white"/><path d="M21 1v5M8 5l3 4M34 5l-3 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Third Eye</div>
@@ -96,13 +116,36 @@ textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border
   <div class="bar status"><span id="origin"></span><button id="refresh">Recheck</button></div>
   <div id="error" role="alert" hidden></div>
   <div id="layout">
-    <section aria-label="Review items"><div class="bar heading"><h2>Needs you</h2><span class="count" id="openCount"></span></div><div id="open"></div></section>
+    <section aria-label="Review items"><div class="bar heading"><h2>Needs you</h2><span class="count" id="openCount"></span></div><div id="open"></div><div class="add"><p>Made a promise to a customer?</p><button class="primary" id="addPromise">Add a promise</button></div></section>
     <aside>
       <section class="panel"><div class="bar heading"><h2>Already handled</h2><span class="count" id="doneCount"></span></div><div id="done"></div></section>
       <section id="pending" hidden></section>
       <section id="coverage"></section>
     </aside>
   </div>
+  <section id="intake" aria-label="Add a promise" hidden>
+    <div class="bar heading"><h2>Add a promise</h2><button id="leave">← Back to brief</button></div>
+    <p id="recordState"></p>
+    <div class="actions pickers"><button class="secondary" id="loadRecords">Load my calendar and invoices</button><button id="tryRecords">Use the example</button><input id="recordFile" type="file" accept=".json" hidden></div>
+    <article><h3>1. What did you tell the customer?</h3>
+      <label>Paste the message you sent<textarea id="said" rows="4"></textarea></label>
+      <div class="fields"><label>When did you send it?<input type="datetime-local" id="sentAt"></label><label>Customer’s name<input id="who" autocomplete="off"></label><label>Who handles it?<input id="handler" value="Billing" autocomplete="off"></label></div>
+      <button class="primary" id="readIt">Find the promises</button></article>
+    <div id="step2" hidden>
+      <article><h3>2. Is this right?</h3><p>Tick only what you want watched. Nothing is saved yet.</p>
+        <fieldset id="visitBox"><legend><label><input type="checkbox" id="visitOn"> A visit date</label></legend><div class="hint" id="visitHint"></div>
+          <div class="fields"><label>Date you promised<input type="date" id="visitDate"></label><label>Which appointment?<select id="visitEvent"></select></label><label id="guestLabel" hidden>Which guest is the customer?<select id="guest"></select></label></div></fieldset>
+        <label id="invoiceLabel">Which invoice?<select id="invoice"></select></label>
+        <fieldset id="feeBox"><legend><label><input type="checkbox" id="feeOn"> A charge you waived</label></legend><div class="hint" id="feeHint"></div>
+          <div class="fields"><label>Amount you waived ($)<input id="feeAmount" inputmode="decimal"></label><label>Which charge?<select id="feeLine"></select></label></div></fieldset>
+        <fieldset id="sendBox"><legend><label><input type="checkbox" id="sendOn"> A new invoice to send</label></legend><div class="hint" id="sendHint"></div>
+          <div class="fields"><label>Promised by<input type="date" id="sendDate"></label><label>Time<input type="time" id="sendTime"></label></div></fieldset>
+        <div id="otherBox" class="hint"></div>
+        <button class="primary" id="checkIt">Check it</button><p id="intakeError" role="alert"></p></article>
+      <article id="result" hidden><h3>3. 3rd Eye will watch</h3><div id="resultBody"></div>
+        <button class="primary" id="copyRow">Copy for my workbook</button><p id="rowState" role="status"></p></article>
+    </div>
+  </section>
   <footer><span>Third Eye · Someone’s looking out for you.</span><button id="save">Save brief ↓</button></footer>
 </main>
 <dialog id="dialog" aria-labelledby="draftTitle"><form method="dialog"><div class="bar"><small>Prepared for review</small><button aria-label="Close" class="close">×</button></div></form>
@@ -112,6 +155,7 @@ textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border
 <script>"use strict";
 const ownerName="Anthony";
 const sample=[{"format":"3rd-eye/1","at":"2026-06-11T13:00:00.000Z","cases":[{"id":"JOB-104","mode":"sample","customer":"John Rivera","owner":"Billing","promise":"I moved your appointment to Friday and waived the $150 installation fee.","source":"Sent email · June 9, 2026 · M-81","findings":[{"finding_id":"JOB-104:visit","job_id":"JOB-104","check":"visit","customer":"John Rivera","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"},{"finding_id":"JOB-104:fee","job_id":"JOB-104","check":"fee","customer":"John Rivera","status":"mismatch","detail":"Draft invoice risk. $150.00 remains on the invoice. Review before it goes out. Scheduled finalization 2026-06-11T13:15:00.000Z.","evidence":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Ask billing to hold this draft, review the tracked fee and recheck Stripe. No hold has been applied.","review":"none"},{"finding_id":"JOB-104:finalization","job_id":"JOB-104","check":"finalization","customer":"John Rivera","status":"mismatch","detail":"Automatic finalization within 30 minutes. The disputed fee may be billed. Scheduled 2026-06-11T13:15:00.000Z.","evidence":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Request a billing hold and verify the invoice again. No hold has been applied.","review":"none"}],"memory":[],"exposure":15000},{"id":"JOB-105","mode":"sample","customer":"Morgan Lee","owner":"Billing","promise":"Bill the completed service.","source":"Work order 105","findings":[{"finding_id":"JOB-105:unbilled","job_id":"JOB-105","check":"unbilled","customer":"Morgan Lee","status":"overdue","detail":"Completed billable work has no linked invoice after 24 hours.","evidence":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","observed_at":"2026-06-07T15:00:00Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Check for an existing, bundled or exempt invoice before creating one.","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-106","mode":"sample","customer":"Nora Chen","owner":"Dispatch","promise":"We moved your service visit to Friday.","source":"Ticket T-106","findings":[{"finding_id":"JOB-106:visit","job_id":"JOB-106","check":"visit","customer":"Nora Chen","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observed_at":"2026-06-11T13:00:00.000Z","owner":"Dispatch","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"}],"memory":[],"exposure":0}],"events":[{"kind":"added","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:visit","from":"","to":"verified","before":"","after":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""},{"kind":"added","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:fee","from":"","to":"mismatch","before":"","after":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""},{"kind":"added","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:finalization","from":"","to":"mismatch","before":"","after":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""},{"kind":"added","job":"JOB-105","customer":"Morgan Lee","owner":"Billing","id":"JOB-105:unbilled","from":"","to":"overdue","before":"","after":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","observedAt":"2026-06-07T15:00:00Z","priorAt":""},{"kind":"added","job":"JOB-106","customer":"Nora Chen","owner":"Dispatch","id":"JOB-106:visit","from":"","to":"verified","before":"","after":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""}]},{"format":"3rd-eye/1","at":"2026-06-11T13:00:00.000Z","cases":[{"id":"JOB-104","mode":"sample","customer":"John Rivera","owner":"Billing","promise":"I moved your appointment to Friday and waived the $150 installation fee.","source":"Sent email · June 9, 2026 · M-81","findings":[{"finding_id":"JOB-104:visit","job_id":"JOB-104","check":"visit","customer":"John Rivera","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"},{"finding_id":"JOB-104:fee","job_id":"JOB-104","check":"fee","customer":"John Rivera","status":"verified","detail":"The tracked invoice line is now $0.00.","evidence":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000a","priority":"","next":"","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-105","mode":"sample","customer":"Morgan Lee","owner":"Billing","promise":"Bill the completed service.","source":"Work order 105","findings":[{"finding_id":"JOB-105:unbilled","job_id":"JOB-105","check":"unbilled","customer":"Morgan Lee","status":"overdue","detail":"Completed billable work has no linked invoice after 24 hours.","evidence":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","observed_at":"2026-06-07T15:00:00Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Check for an existing, bundled or exempt invoice before creating one.","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-106","mode":"sample","customer":"Nora Chen","owner":"Dispatch","promise":"We moved your service visit to Friday.","source":"Ticket T-106","findings":[{"finding_id":"JOB-106:visit","job_id":"JOB-106","check":"visit","customer":"Nora Chen","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observed_at":"2026-06-11T13:00:00.000Z","owner":"Dispatch","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"}],"memory":[],"exposure":0}],"events":[{"kind":"verified","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:fee","from":"mismatch","to":"verified","before":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","after":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observedAt":"2026-06-11T13:00:00.000Z","priorAt":"2026-06-11T12:55:00.000Z"},{"kind":"absent","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:finalization","from":"mismatch","to":"","before":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","after":"","observedAt":"","priorAt":"2026-06-11T12:55:00.000Z"}]},{"format":"3rd-eye/1","at":"2026-06-11T13:00:00.000Z","cases":[{"id":"JOB-104","mode":"sample","customer":"John Rivera","owner":"Billing","promise":"I moved your appointment to Friday and waived the $150 installation fee.","source":"Sent email · June 9, 2026 · M-81","findings":[{"finding_id":"JOB-104:visit","job_id":"JOB-104","check":"visit","customer":"John Rivera","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"},{"finding_id":"JOB-104:fee","job_id":"JOB-104","check":"fee","customer":"John Rivera","status":"verified","detail":"The tracked invoice line is now $0.00.","evidence":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000a","priority":"","next":"","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-105","mode":"sample","customer":"Morgan Lee","owner":"Billing","promise":"Bill the completed service.","source":"Work order 105","findings":[{"finding_id":"JOB-105:unbilled","job_id":"JOB-105","check":"unbilled","customer":"Morgan Lee","status":"verified","detail":"The completed job has a matching invoice record. Payment remains a separate check.","evidence":"Terms 1 / sample / in_105","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000a","priority":"","next":"","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-106","mode":"sample","customer":"Nora Chen","owner":"Dispatch","promise":"We moved your service visit to Friday.","source":"Ticket T-106","findings":[{"finding_id":"JOB-106:visit","job_id":"JOB-106","check":"visit","customer":"Nora Chen","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observed_at":"2026-06-11T13:00:00.000Z","owner":"Dispatch","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"}],"memory":[],"exposure":0}],"events":[{"kind":"verified","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:fee","from":"mismatch","to":"verified","before":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","after":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observedAt":"2026-06-11T13:00:00.000Z","priorAt":"2026-06-11T12:55:00.000Z"},{"kind":"verified","job":"JOB-105","customer":"Morgan Lee","owner":"Billing","id":"JOB-105:unbilled","from":"overdue","to":"verified","before":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","after":"Terms 1 / sample / in_105","observedAt":"2026-06-11T13:00:00.000Z","priorAt":"2026-06-07T15:00:00Z"},{"kind":"absent","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:finalization","from":"mismatch","to":"","before":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","after":"","observedAt":"","priorAt":"2026-06-11T12:55:00.000Z"}]}];
+const sampleRecords={"format":"3rd-eye-records/1","at":"2026-06-11T13:00:00.000Z","complete":true,"events":[{"id":"evt104","title":"Installation visit","date":"2026-06-12","time":"10:00","emails":["john@example.com"]},{"id":"evt106","title":"Service visit","date":"2026-06-12","time":"14:00","emails":["nora@example.com"]}],"invoices":[{"id":"in_104","number":"A-104","customer":"John Rivera","email":"john@example.com","status":"draft","lines":[{"id":"il_104","description":"Installation fee","cents":15000},{"id":"il_103","description":"Water filter","cents":28000}]},{"id":"in_106","number":"A-106","customer":"Nora Chen","email":"nora@example.com","status":"open","lines":[{"id":"il_106","description":"Service call","cents":9500}]}]}, sampleMessage={"text":"I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow. I’ll call you Thursday to confirm.","sent":"2026-06-09T11:00","customer":"John Rivera"};
 function morning(input, at, firstName='') {
   const now=Date.parse(at);
   const clean=v=>String(v??'').replace(/[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g,' ').trim().slice(0,600);
@@ -123,7 +167,9 @@ function morning(input, at, firstName='') {
   const finish=()=>{
     items.sort((a,b)=>a.rank-b.rank||a.deadline-b.deadline||a.id.localeCompare(b.id));
     const quiet=!items.length&&!waiting.length&&covered.length>0;
-    const lead=quiet?'Nothing needs your attention. All '+covered.length+' checks in this brief passed.':
+    const late=covered.filter(c=>c.late).length;
+    const lead=quiet?late?'Nothing is still open. '+(late===1?'One promise was':late+' promises were')+' kept late.':
+      'Nothing needs your attention. All '+covered.length+' checks in this brief passed.':
       items.length?items.length===1?'One thing needs your attention.':(items.length===2?'Two':items.length)+' things need your attention.':
       waiting.length?'Nothing is overdue. Some checks are still pending.':'I don’t have enough evidence to give you an all-clear.';
     return {headline,lead,quiet,checkedAt:sourceAt,items,covered,waiting,notes,send:false};
@@ -184,7 +230,8 @@ function morning(input, at, firstName='') {
         }
         if(f.status==='verified'){
           const newly=input.events?.some?.(e=>e.id===id&&e.kind==='verified'&&e.to==='verified');
-          covered.push({id,title,proof,detail:clean(f.detail),newly:!!newly});continue;
+          const late=f.check==='delivery'&&/ after the deadline\./.test(String(f.detail));
+          covered.push({id,title:late?title+' · sent late':title,proof,detail:clean(f.detail),newly:!!newly,late});continue;
         }
         if(f.check==='fee'&&f.status==='mismatch'){
           const cents=String(f.detail).match(/\$([0-9]+(?:\.\d{2})?) remains/);
@@ -249,6 +296,211 @@ function morning(input, at, firstName='') {
     notes.push('This test covers the private appointment, email and Stripe draft. Customer jobs and unbilled work are outside its scope.');
   }else throw Error('Use a 3rd Eye Watch report or a connected workspace snapshot.');
   return finish();
+}
+function schema(){
+  return Object.fromEntries(Object.entries({
+    Alerts:'finding_id revision job_id priority owner issue next_step observed_at review mode',
+    Jobs:'job_id mode customer owner terms_revision promise source customer_email expected_date fee_cents deadline promised_at event_id invoice_id fee_line_id revision_token billable_completed_at',
+    Imports:'job_id source payload_json enabled',
+    Findings:'finding_id job_id customer check status detail evidence observed_at revision owner active',
+    Memory:'memory_id job_id source title detail evidence observed_at active',
+    Reviews:'finding_id revision decision reviewer reviewed_at note',
+    Evidence:'job_id terms_revision observed_at snapshot_json binding',
+    Candidates:'message_id subject quote action deadline_text owner source_link review',
+    Notices:'finding_id revision notified_at message_id',
+    Health:'last_audit_utc jobs_open alerts_open items_verified instructions'
+  }).map(([k,v])=>[k,v.split(' ')]));
+}
+function configure(row){
+  const cleanId=/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
+  if(!cleanId.test(row.job_id)||!cleanId.test(row.terms_revision)||!row.customer||!row.owner||!row.promise||!row.source)throw Error('A job is missing a reference, customer, owner, promise, revision or source.');
+  const hasVisit=!!row.expected_date,hasFee=!!row.fee_cents,hasMail=!!row.deadline;
+  const iso=x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x.slice(0,10)).toISOString().slice(0,10)===x.slice(0,10);
+  const invalid=reason=>{throw Error(row.job_id+' • Check '+reason+'.');};
+  // A leftover reference means a promise was only half entered. Dropping the
+  // check silently would let the brief report an all-clear.
+  if(row.event_id&&!hasVisit)invalid('the promised appointment date. An event ID was entered without one');
+  if(row.fee_line_id&&!hasFee)invalid('the waived amount. A fee line was entered without one');
+  if(row.revision_token&&!hasMail)invalid('the sending deadline. A revision was entered without one');
+  if(!/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(row.customer_email))invalid('the customer email');
+  if(hasVisit && (!/^[\w-]{3,300}$/.test(row.event_id)||!iso(row.expected_date+'T00:00:00Z')))invalid('the appointment ID and date');
+  if(row.invoice_id && !/^in_\w+$/.test(row.invoice_id))invalid('the invoice identifier');
+  if(hasFee && (!row.invoice_id||!/^il_\w+$/.test(row.fee_line_id)||!/^[1-9]\d{0,9}$/.test(row.fee_cents)))invalid('the invoice, fee line and amount in cents');
+  if(hasMail && (!row.invoice_id||!iso(row.promised_at)||!iso(row.deadline)||Date.parse(row.deadline)<=Date.parse(row.promised_at)||
+     !/^[A-Za-z0-9_-]{3,48}$/.test(row.revision_token)||row.revision_token===row.invoice_id))invalid('the invoice, revision and timestamps');
+  if(row.billable_completed_at&&!iso(row.billable_completed_at))invalid('the billable completion time');
+  if(!hasVisit&&!hasFee&&!hasMail&&!row.billable_completed_at)invalid('at least one check');
+  return {job:row.job_id,customer:row.customer,customerEmail:row.customer_email,eventId:row.event_id,invoiceId:row.invoice_id,
+    feeLineId:row.fee_line_id,expectedDate:row.expected_date,feeCents:Number(row.fee_cents),deadline:row.deadline,
+    promisedAt:row.promised_at,revisionToken:row.revision_token};
+}
+function zoned(date,time,zone){
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(date),t=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if(!m||!t)return null;
+  const wall=Date.UTC(+m[1],m[2]-1,+m[3],+t[1],+t[2]);
+  if(new Date(wall).toISOString().slice(0,10)!==date)return null;
+  const show=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const hits=[];
+  for(let quarter=-56;quarter<=56;quarter++){
+    const at=wall+quarter*900000,p=Object.fromEntries(show.formatToParts(at).map(x=>[x.type,x.value]));
+    if(Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)===wall)hits.push(at);
+  }
+  return hits.length===1?new Date(hits[0]).toISOString():null;
+}
+function localDate(at,zone){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(at)).map(x=>[x.type,x.value]));
+  return p.year+'-'+p.month+'-'+p.day;
+}
+function suggestTerms(text,{sentAt,zone}){
+  const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const days=['sun','mon','tue','wed','thu','fri','sat'];
+  const today=localDate(sentAt,zone);
+  const plus=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+  const real=(y,m,d)=>{
+    const s=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),t=Date.parse(s+'T00:00:00Z');
+    return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===s?s:null;
+  };
+  // Returns every date mentioned. The caller refuses to choose between several.
+  function dates(s){
+    const out=[],doubts=[];let rest=s;
+    const put=(d,year,weekday)=>{
+      if(!d){doubts.push('That date does not exist.');return}
+      if(!year&&d<today){const next=real(Number(d.slice(0,4))+1,Number(d.slice(5,7)),Number(d.slice(8)));if(next)d=next}
+      if(weekday&&days[new Date(d+'T00:00:00Z').getUTCDay()]!==weekday.slice(0,3).toLowerCase())doubts.push('The weekday and the date do not match.');
+      out.push(d);
+    };
+    const wd='(?:(sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?\\.?,?\\s+(?:the\\s+)?)?';
+    const mon='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+    rest=rest.replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g,(_,y,m,d)=>{put(real(+y,+m,+d),true);return ' '});
+    rest=rest.replace(new RegExp('\\b'+wd+mon+'\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?','gi'),(_,w,m,d,y)=>{
+      put(real(y?+y:+today.slice(0,4),months.indexOf(m.slice(0,3).toLowerCase())+1,+d),!!y,w);return ' '});
+    rest=rest.replace(new RegExp('\\b'+wd+'(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d\\d))?\\b','gi'),(_,w,m,d,y)=>{
+      put(real(y?(y.length===2?2000+ +y:+y):+today.slice(0,4),+m,+d),!!y,w);
+      if(+m<=12&&+d<=12&&m!==d)doubts.push('Check the month and day order.');return ' '});
+    rest=rest.replace(/\bday after tomorrow\b/gi,()=>{out.push(plus(2));return ' '});
+    rest=rest.replace(/\btomorrow\b/gi,()=>{out.push(plus(1));return ' '});
+    rest=rest.replace(/\b(?:today|tonight)\b/gi,()=>{out.push(today);return ' '});
+    rest=rest.replace(/\b(next\s+)?(sun|mon|tues|wednes|thurs|fri|satur)day\b/gi,(_,next,w)=>{
+      const gap=(days.indexOf(w.slice(0,3).toLowerCase())-new Date(today+'T00:00:00Z').getUTCDay()+7)%7||7;
+      if(next)doubts.push('“Next” can mean two different weeks.');
+      out.push(plus(gap));return ' '});
+    if(/\b(?:next|this|end of(?: the)?)\s+(?:week|month)|\bin (?:a|\d+|two|three) (?:days?|weeks?)\b|\bsoon\b|\basap\b/i.test(rest))doubts.push('The timing is not an exact date.');
+    return {list:[...new Set(out)],doubts};
+  }
+  function clock(s){
+    const hits=[];
+    s.replace(/\b(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\b\.?/gi,(_,h,m,x)=>{if(+h>=1&&+h<=12)hits.push(String(+h%12+(/p/i.test(x)?12:0)).padStart(2,'0')+':'+(m||'00'));return ''});
+    if(/\bnoon\b/i.test(s))hits.push('12:00');
+    return [...new Set(hits)];
+  }
+  const found={visit:[],fee:[],send:[]},other=[];
+  const parts=String(text).replace(/\r/g,'').split(/\n+|(?<=[.!?])\s+(?=[A-Z"“‘'(]|I\b)/).map(s=>s.trim()).filter(Boolean);
+  for(const quote of parts){
+    // A doubt about any part of a sentence applies to all of it.
+    const doubt=[];
+    if(/\b(?:if|unless|once|assuming|provided|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.replace(/^[A-Z]/,c=>c.toLowerCase())))doubt.push('This sounds conditional, so it may not be a firm promise.');
+    if(/\b(?:not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
+    if(/\?\s*$/.test(quote))doubt.push('This is a question.');
+    let used=false;
+    for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then)\s+/i)){
+      const add=(kind,v)=>{used=true;found[kind].push({quote,...v,doubts:[...doubt,...v.doubts]})};
+      const money=[...clause.matchAll(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d\d))?(?!\d)/g)].map(m=>Number(m[1].replace(/,/g,''))*100+Number(m[2]||0));
+      if(/\bwaiv(?:e|ed|ing)\b|\bno charge\b|\b(?:remov(?:e|ed|ing)|tak(?:e|en|ing)|took|drop(?:ped|ping)?)\b.*\b(?:fee|charge)\b|\bon the house\b/i.test(clause)){
+        const list=[...new Set(money)];
+        add('fee',{cents:list.length===1?list[0]:null,doubts:list.length>1?['More than one amount is mentioned.']:list.length?[]:['No amount is mentioned.']});continue;
+      }
+      if(/\b(?:send|sent|sending|email|emailing|forward)\b/i.test(clause)&&/\b(?:invoice|bill)\b/i.test(clause)){
+        const d=dates(clause),t=clock(clause);
+        add('send',{date:d.list.length===1?d.list[0]:'',time:t.length===1?t[0]:'',
+          doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No sending date is mentioned.']),
+            ...(t.length===1?[]:['No single time is mentioned.'])]});continue;
+      }
+      if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|come (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
+        const d=dates(clause);
+        if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come)\b/i.test(clause))continue;
+        add('visit',{date:d.list.length===1?d.list[0]:'',
+          doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.'])]});
+      }
+    }
+    if(!used)other.push(quote);
+  }
+  // Several mentions of the same kind can contradict each other. Prefill nothing.
+  const pick=(kind,empty)=>{
+    const all=found[kind];
+    if(!all.length)return {on:false,sure:false,quotes:[],doubts:[],...empty};
+    const doubts=[...new Set(all.flatMap(a=>a.doubts))];
+    if(all.length>1)doubts.push('This is mentioned more than once. Check which one is final.');
+    const sure=!doubts.length,{quote,doubts:_,...value}=all[0];
+    return {on:true,sure,quotes:[...new Set(all.map(a=>a.quote))],doubts,...empty,...(all.length===1?value:{})};
+  };
+  return {visit:pick('visit',{date:''}),fee:pick('fee',{cents:null}),send:pick('send',{date:'',time:''}),other};
+}
+function buildJob(form,records){
+  const stop=m=>{throw Error(m)};
+  const flat=v=>String(v??'').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g,' ').trim();
+  const lower=v=>String(v||'').trim().toLowerCase();
+  const {visit,fee,send,zone,sentAt}=form;
+  if(records?.format!=='3rd-eye-records/1'||!Array.isArray(records.events)||!Array.isArray(records.invoices))stop('Load your calendar and invoice list first.');
+  if(!visit?.on&&!fee?.on&&!send?.on)stop('Choose at least one promise to watch.');
+  if(!/^J[A-Z0-9-]{3,40}$/.test(form.jobId||''))stop('This promise needs a job number.');
+  if(!Number.isFinite(Date.parse(sentAt))||Date.parse(sentAt)>Date.parse(form.now))stop('Enter when you sent the message. It cannot be in the future.');
+  const row=Object.fromEntries(schema().Jobs.map(k=>[k,'']));
+  const watched=[],warnings=[];
+  const one=(list,id,what)=>{const hits=list.filter(x=>x.id===id);if(hits.length!==1)stop('Choose the '+what+' from the list.');return hits[0]};
+  const money=c=>'$'+(c/100).toFixed(2).replace(/\.00$/,'');
+  const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  let invoice=null,email='';
+  if(fee?.on||send?.on){
+    invoice=one(records.invoices,form.invoiceId,'invoice');
+    email=lower(invoice.email);
+    if(!email)stop('That invoice has no customer email, so it cannot be matched safely.');
+    row.invoice_id=invoice.id;
+  }
+  if(visit?.on){
+    const event=one(records.events,visit.eventId,'appointment');
+    if(!/^\d{4}-\d\d-\d\d$/.test(visit.date||''))stop('Enter the date you promised.');
+    const guests=event.emails.map(lower);
+    if(!guests.length)stop('That appointment has no customer invited, so 3rd Eye cannot tell whose it is. Add the customer as a guest in your calendar, then load a new list.');
+    if(email&&!guests.includes(email))stop('The appointment and the invoice belong to different customers.');
+    if(!email){
+      if(guests.length>1&&!guests.includes(lower(form.email)))stop('That appointment has several guests. Choose the customer.');
+      email=guests.length===1?guests[0]:lower(form.email);
+    }
+    if(visit.date<localDate(sentAt,zone))warnings.push('The promised visit is before the day you sent the message. Check the year.');
+    if(event.date!==visit.date)warnings.push('Your calendar currently shows '+day(event.date)+', not '+day(visit.date)+'. 3rd Eye will flag this until it is fixed.');
+    Object.assign(row,{expected_date:visit.date,event_id:event.id});
+    watched.push('The appointment “'+flat(event.title)+'” is on '+day(visit.date)+'.');
+  }
+  if(fee?.on){
+    const line=one(invoice.lines,fee.lineId,'charge you waived');
+    if(!Number.isSafeInteger(fee.cents)||fee.cents<=0)stop('Enter the amount you waived.');
+    if(line.cents===0)warnings.push('That charge already shows $0.');
+    else if(line.cents!==fee.cents)stop('You promised to waive '+money(fee.cents)+', but that charge is '+money(line.cents)+'. Choose the right charge or correct the amount.');
+    Object.assign(row,{fee_cents:String(fee.cents),fee_line_id:line.id});
+    watched.push('“'+flat(line.description)+'” on invoice '+flat(invoice.number||invoice.id)+' drops from '+money(fee.cents)+' to $0.');
+  }
+  let subject='';
+  if(send?.on){
+    const due=zoned(send.date,send.time,zone);
+    if(!due)stop('Enter a clear sending date and time. Times skipped or repeated when the clocks change cannot be used.');
+    if(Date.parse(due)<=Date.parse(sentAt))stop('The sending deadline must be after the message was sent.');
+    const token='REV-'+form.jobId;
+    Object.assign(row,{deadline:due,revision_token:token});
+    subject='Revised invoice '+invoice.id+' '+token;
+    if(Date.parse(due)<Date.parse(form.now))warnings.push('That deadline has already passed.');
+    watched.push('A revised invoice is sent to '+email+' by '+new Date(due).toLocaleString('en-US',{timeZone:zone,weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'.');
+  }
+  Object.assign(row,{job_id:form.jobId,mode:'live',customer:flat(form.customer).slice(0,200),owner:flat(form.owner).slice(0,80)||'Operations',terms_revision:'1',
+    promise:flat(form.text).slice(0,1500),source:'Message sent '+new Date(sentAt).toISOString(),customer_email:email,promised_at:new Date(sentAt).toISOString()});
+  if(!row.customer)stop('Enter the customer’s name.');
+  if(!row.promise)stop('Paste the message you sent.');
+  configure(row);
+  // A leading apostrophe keeps Sheets from turning dates and long numbers into
+  // its own formats, and from running text as a formula.
+  const cell=v=>v&&(/^['=+@\-]/.test(v)||/^\d/.test(v)&&v!=='1')?"'"+v:v;
+  const tsv=schema().Jobs.map(k=>cell(row[k])).join('\t');
+  if(records.complete!==true)warnings.push('Your list was cut short, so a newer appointment or invoice may be missing from it.');
+  return {row,tsv,watched,warnings,subject};
 }
 'use strict';
 const $=id=>document.getElementById(id);
@@ -379,7 +631,7 @@ $('save').onclick=()=>{
   const link=document.createElement('a');link.href=url;link.download='Third-Eye-brief.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 };
 function recheck(){
-  if(busy||document.hidden)return;
+  if(busy||document.hidden||!$('intake').hidden)return;
   if($('dialog').open){draftValid(current);return}
   if(mode==='workspace')workspace();
   else if(mode==='report'&&current)update();
@@ -387,4 +639,116 @@ function recheck(){
 document.addEventListener('visibilitychange',recheck);
 setInterval(recheck,60000);
 if(livePage)workspace();else showDemo();
+
+// Add a promise. Reads local text and a local list. Saves and sends nothing.
+let records=null,example=false,intakeRow=null,otherLines=[];
+const zone=()=>example?'America/New_York':Intl.DateTimeFormat().resolvedOptions().timeZone;
+const nowFor=()=>example?sampleRecords.at:new Date().toISOString();
+const dollars=c=>'$'+(c/100).toFixed(2).replace(/\.00$/,'');
+const options=(rows,label)=>'<option value="">Choose…</option>'+rows.map(r=>'<option value="'+esc(r.id)+'">'+esc(label(r))+'</option>').join('');
+function clearResult(){
+  intakeRow=null;$('result').hidden=true;$('intakeError').textContent='';$('rowState').textContent='';
+}
+function setRecords(data,isExample){
+  records=data;example=isExample;$('step2').hidden=true;clearResult();
+  $('visitEvent').innerHTML=options(data.events,e=>e.date+(e.time?' '+e.time:'')+' · '+e.title+(e.emails.length?' · '+e.emails.join(', '):' · no customer invited'));
+  $('invoice').innerHTML=options(data.invoices,i=>(i.number||i.id)+' · '+(i.customer||i.email||'No name')+' · '+i.status);
+  showLines();showGuests();
+  $('recordState').textContent=(isExample?'Using a made-up calendar and invoices.':'Loaded '+data.events.length+' appointments and '+data.invoices.length+' invoices, read '+date(data.at)+'.')+
+    (data.complete===true?'':' The list was cut short, so something may be missing.');
+}
+function showLines(){
+  const bill=records?.invoices.find(i=>i.id===$('invoice').value);
+  $('feeLine').innerHTML=options(bill?.lines||[],l=>l.description+' · '+dollars(l.cents));
+}
+function showGuests(){
+  const event=records?.events.find(e=>e.id===$('visitEvent').value),many=event?.emails.length>1;
+  $('guestLabel').hidden=!many;
+  $('guest').innerHTML=many?options(event.emails.map(id=>({id})),e=>e.id):'';
+}
+function openIntake(){
+  $('layout').hidden=true;$('intake').hidden=false;
+  if(!records){
+    $('recordState').textContent='First load the list made by the “List records for a new promise” workflow, or try the made-up example.';
+    if(mode==='demo')useExample();
+  }
+  $('intake').scrollIntoView({block:'start'});
+}
+function useExample(){
+  setRecords(sampleRecords,true);
+  $('said').value=sampleMessage.text;$('sentAt').value=sampleMessage.sent;$('who').value=sampleMessage.customer;
+}
+function sentMoment(){
+  const [d,t]=$('sentAt').value.split('T');
+  return zoned(d||'',(t||'').slice(0,5),zone());
+}
+$('addPromise').onclick=openIntake;
+$('leave').onclick=()=>{$('intake').hidden=true;$('layout').hidden=!current;recheck()};
+$('tryRecords').onclick=useExample;
+$('loadRecords').onclick=()=>$('recordFile').click();
+$('recordFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(file.size>8*1024*1024)throw Error();
+    const raw=JSON.parse(await file.text()),data=Array.isArray(raw)&&raw.length===1?raw[0]:raw;
+    const text=v=>typeof v==='string';
+    if(data?.format!=='3rd-eye-records/1'||!Number.isFinite(Date.parse(data.at))||!Array.isArray(data.events)||!Array.isArray(data.invoices)||
+      !data.events.every(x=>text(x.id)&&text(x.title)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.emails)&&x.emails.every(text))||
+      !data.invoices.every(x=>text(x.id)&&Array.isArray(x.lines)&&x.lines.every(l=>text(l.id)&&Number.isSafeInteger(l.cents))))throw Error();
+    if(example){$('said').value=$('sentAt').value=$('who').value=''}
+    setRecords(data,false);
+  }catch{$('recordState').textContent='That file is not a 3rd Eye list. Nothing changed.'}
+  finally{e.target.value=''}
+};
+$('visitEvent').onchange=showGuests;$('invoice').onchange=showLines;
+// Any edit makes the earlier summary out of date.
+$('intake').addEventListener('input',clearResult);$('intake').addEventListener('change',clearResult);
+for(const id of ['said','sentAt'])$(id).addEventListener('input',()=>{$('step2').hidden=true});
+$('readIt').onclick=()=>{
+  clearResult();
+  const at=sentMoment();
+  if(!records||!$('said').value.trim()||!at){
+    $('recordState').textContent=!records?'Load your calendar and invoices first, or use the example.':'Paste the message and enter when you sent it.';
+    $('recordState').scrollIntoView({block:'center'});return;
+  }
+  const s=suggestTerms($('said').value,{sentAt:at,zone:zone()});
+  // Doubtful promises are shown with the reason and left unticked.
+  const show=(kind,v)=>{
+    $(kind+'On').checked=v.on&&v.sure;
+    $(kind+'Hint').innerHTML=v.on?v.quotes.map(q=>'<q>'+esc(q)+'</q>').join('<br>')+(v.doubts.length?'<br><b>Please check. '+esc(v.doubts.join(' '))+'</b>':''):'Not found in your message.';
+  };
+  show('visit',s.visit);show('fee',s.fee);show('send',s.send);
+  $('visitDate').value=s.visit.date;$('feeAmount').value=s.fee.cents?String(s.fee.cents/100):'';
+  $('sendDate').value=s.send.date;$('sendTime').value=s.send.time;
+  $('visitEvent').value='';$('invoice').value='';showLines();showGuests();
+  otherLines=s.other;
+  $('otherBox').innerHTML=s.other.length?'<b>3rd Eye will not watch this part:</b><br>'+s.other.map(esc).join('<br>'):'';
+  $('step2').hidden=false;$('step2').scrollIntoView({block:'start'});
+};
+$('checkIt').onclick=()=>{
+  clearResult();
+  const amount=/^\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d{1,8})(?:\.(\d\d))?\s*$/.exec($('feeAmount').value);
+  try{
+    const at=sentMoment();if(!at)throw Error('Enter when you sent the message.');
+    const id='J'+(example?'EXAMPLE':crypto.randomUUID().slice(0,8).toUpperCase());
+    const job=buildJob({jobId:id,text:$('said').value,customer:$('who').value,owner:$('handler').value,sentAt:at,zone:zone(),now:nowFor(),
+      email:$('guest').value,invoiceId:$('invoice').value,
+      visit:{on:$('visitOn').checked,date:$('visitDate').value,eventId:$('visitEvent').value},
+      fee:{on:$('feeOn').checked,cents:amount?Number(amount[1].replace(/,/g,''))*100+Number(amount[2]||0):null,lineId:$('feeLine').value},
+      send:{on:$('sendOn').checked,date:$('sendDate').value,time:$('sendTime').value}},records);
+    const skipped=[['visit','The visit date'],['fee','The waived charge'],['send','Sending the invoice']]
+      .filter(([k])=>!$(k+'On').checked&&$(k+'Hint').querySelector('q')).map(([,t])=>t+' was in your message but is not ticked.').concat(otherLines);
+    const list=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+    $('resultBody').innerHTML=list(job.watched)+(job.warnings.length?'<p><b>Check first</b></p>'+list(job.warnings):'')+
+      (skipped.length?'<p><b>Not watched</b></p>'+list(skipped):'')+
+      (job.subject?'<p>When you send the new invoice, use this subject so 3rd Eye can recognize it:<br><b>'+esc(job.subject)+'</b></p>':'')+
+      '<p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
+    intakeRow=job;$('result').hidden=false;$('result').scrollIntoView({block:'center'});
+  }catch(e){$('intakeError').textContent=e.message.replace(/^J[\w-]+ • /,'')}
+};
+$('copyRow').onclick=async()=>{
+  if(!intakeRow)return;
+  try{await navigator.clipboard.writeText(intakeRow.tsv);$('rowState').textContent='Copied. Nothing is being watched until you paste it into the workbook.'}
+  catch{$('rowState').textContent='Your browser blocked copying. Allow clipboard access and try again.'}
+};
 </script></html>

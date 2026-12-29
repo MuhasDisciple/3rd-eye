@@ -52,7 +52,7 @@ const digest=prepareDigest(scope(state.alerts),name=>scope(name==='Read notices'
 const briefing=morning(state.snapshot,new Date().toISOString());
 return [{json:{...state.snapshot,digest,briefing}}];`);
   g.note('Configure',-55,signature+'\n\n## 3rd Eye • Watch\nUse the workbook created by 01. Set Workbook and attach Sheets to the three spreadsheet requests. Use this instead of scheduling 02 and 03. Run one writer at a time.',825);
-  g.note('Evidence',810,'## Read-only provider checks\nUse Calendar, Stripe Header Auth and Gmail test credentials. Requires 1–20 complete live jobs. Other active jobs are audited without polling. Partial provider results remain unknown.',830);
+  g.note('Evidence',810,'## Read-only provider checks\nUse Calendar, Stripe Header Auth and Gmail test credentials. Requires 1–20 live jobs with an appointment or invoice. Other active jobs are audited without polling. Partial provider results remain unknown.',830);
   g.note('Review',1680,'## One batch per scan\nThe second read checks for concurrent edits. 04 records decisions and 05 searches the same workbook. 07 proposes terms for human approval. The report previews 06 with sending disabled.',830);
   g.note('Dashboard',2550,'## Inspect the outcome\nOpen briefing in Review report, or save the JSON and open it in the morning brief. Treat the file as sensitive. Refresh before acting. No invoice hold or customer email is issued.',800);
   return {...g.result(),name:'3rd Eye 08 | Watch and reconcile'};

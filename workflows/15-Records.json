@@ -1,0 +1,184 @@
+{
+  "name": "3rd Eye 15 | List records for a new promise",
+  "nodes": [
+    {
+      "id": "4d1fb23c-9f10-4a4b-86fc-a88dd74d9ae3",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1cda7fcc-d650-4dfa-8a6e-4b58453d81c9",
+      "name": "Start read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        225,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const now=new Date(); return [{json:{at:now.toISOString(),until:new Date(now.getTime()+60*86400000).toISOString()}}];"
+      }
+    },
+    {
+      "id": "4ffc1c79-6b83-45bf-8288-570ca47072ce",
+      "name": "Calendar events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        450,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&fields=nextPageToken,items(id,status,summary,start(date,dateTime),attendees(email,self,organizer,resource))&timeMin=' + encodeURIComponent($json.at) + '&timeMax=' + encodeURIComponent($json.until) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c427d028-529d-406c-8218-4b22f6f352f2",
+      "name": "Stripe invoices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        675,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.stripe.com/v1/invoices?limit=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b07c7e4d-3149-43b4-8e3d-a7227d4edfe8",
+      "name": "Records for the promise screen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function list(calendar,invoices,at){\n  const text=value=>typeof value==='string'?value.replace(/[\\x00-\\x1f\\x7f-\\x9f]/g,'').trim().slice(0,200):'';\n  const validId=id=>!!id && text(id)===id;\n  const address=value=>text(typeof value==='string'?value.toLowerCase():'');\n  const calendarError=()=>{throw Error('Could not read Google Calendar events. Check Calendar access and try again.');};\n  const stripeError=()=>{throw Error('Could not read Stripe invoices. Check Stripe access and try again.');};\n  if(calendar?.error || !Array.isArray(calendar?.items) ||\n    (calendar.nextPageToken!==undefined && !text(calendar.nextPageToken))) calendarError();\n  if(invoices?.error || !Array.isArray(invoices?.data) || typeof invoices.has_more!=='boolean' ||\n    (invoices.object!=null && invoices.object!=='list')) stripeError();\n\n  const events=[], bills=[];\n  let complete=!calendar.nextPageToken && !invoices.has_more;\n  for(const event of calendar.items){\n    if(!['confirmed','tentative','cancelled'].includes(event?.status)) calendarError();\n    if(event.status!=='confirmed') continue;\n    const start=event.start;\n    const timed=start?.dateTime!==undefined;\n    const stamp=timed?start.dateTime:start?.date;\n    // Keep the wall clock on the invitation, even across a UTC date boundary.\n    const pattern=timed?/^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|[+-]\\d\\d:\\d\\d)$/:/^\\d{4}-\\d\\d-\\d\\d$/;\n    if(!validId(event.id) || typeof stamp!=='string' || !pattern.test(stamp) ||\n      !Number.isFinite(Date.parse(stamp)) || (timed && start.date!==undefined)) calendarError();\n    const date=stamp.slice(0,10);\n    if(new Date(date).toISOString().slice(0,10)!==date) calendarError();\n    const emails=new Set();\n    if(event.attendees!==undefined && !Array.isArray(event.attendees)) calendarError();\n    for(const a of event.attendees || []){\n      if(a?.self || a?.organizer || a?.resource) continue;\n      const email=address(a?.email);\n      if(!email) calendarError();\n      emails.add(email);\n    }\n    events.push({id:event.id,title:text(event.summary),date,time:timed?stamp.slice(11,16):'',emails:[...emails]});\n  }\n  for(const bill of invoices.data){\n    if(!['draft','open','paid','void','uncollectible'].includes(bill?.status) ||\n      !text(bill.currency) || (bill.object!=null && bill.object!=='invoice')) stripeError();\n    const page=bill.lines;\n    if(page?.has_more===true) complete=false;\n    if(bill.currency!=='usd' || !['draft','open','paid'].includes(bill.status)) continue;\n    if(!validId(bill.id)) stripeError();\n    if(page?.has_more!==false || !Array.isArray(page.data) || !page.data.length ||\n      (page.total_count!=null && page.total_count!==page.data.length)) continue;\n    const lines=new Map();\n    for(const line of page.data){\n      if(!validId(line?.id) || lines.has(line.id) || !Number.isSafeInteger(line.amount) || line.amount<0 ||\n        (line.currency!=null && line.currency!=='usd') || (line.invoice!=null && line.invoice!==bill.id)) break;\n      lines.set(line.id,{id:line.id,description:text(line.description),cents:line.amount});\n    }\n    if(lines.size!==page.data.length) continue;\n    bills.push({id:bill.id,number:text(bill.number),customer:text(bill.customer_name),\n      email:address(bill.customer_email),status:bill.status,lines:[...lines.values()]});\n  }\n  return {format:'3rd-eye-records/1',at,complete,events,invoices:bills};\n}\nreturn [{json:list($('Calendar events').first().json,$input.first().json,$('Start read').first().json.at)}];"
+      }
+    },
+    {
+      "id": "4cd665ab-60d4-47e8-8a1d-b716caa6467b",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -55,
+        -312
+      ],
+      "parameters": {
+        "content": "This is GPT Astra speaking for anthony.\n\n## List available records\nConnect Google Calendar OAuth2 and Stripe Header Auth with read access to invoices. Run manually. If complete is false, some records may be missing.",
+        "width": 720,
+        "height": 244,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Start read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start read": {
+      "main": [
+        [
+          {
+            "node": "Calendar events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar events": {
+      "main": [
+        [
+          {
+            "node": "Stripe invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stripe invoices": {
+      "main": [
+        [
+          {
+            "node": "Records for the promise screen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}

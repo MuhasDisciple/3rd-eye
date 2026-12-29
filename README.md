@@ -46,10 +46,11 @@ Select **Teammate fixed it**. The recheck skips a duplicate adjustment. The deli
 | [08 Watch](workflows/08-Watch.json) | Run the combined five-minute scan instead of scheduling 02 and 03 |
 | [09 Gate](workflows/09-Gate.json) | Return a decision to another workflow with evidence and an expiration |
 | [10 Trial](workflows/10-Trial.json) | Rehearse a correction and verify each subsequent read |
+| [15 Records](workflows/15-Records.json) | List upcoming appointments and invoices for the Add a promise screen |
 
 ## Pilot boundaries
 
-All imports start inactive and without credentials. Use one trusted team per workbook. Watch polls 1–20 complete live jobs and audits up to 50 active jobs. Acknowledgement leaves the underlying issue open. AI suggestions require human confirmation. No automatic hold, charge change or customer email is implemented. A clear decision grants no authority to act.
+All imports start inactive and without credentials. Use one trusted team per workbook. Watch polls 1–20 connected live jobs and audits up to 50 active jobs. Acknowledgement leaves the underlying issue open. AI suggestions require human confirmation. No automatic hold, charge change or customer email is implemented. A clear decision grants no authority to act.
 
 Keep workbook URLs, reports, execution logs and configured workflows private. Use restricted test credentials. Review any optional external processing before enabling it. See [configuration and limitations](docs/CONNECT.md) and the [paired evaluation protocol](docs/PILOT.md).
 
@@ -63,7 +64,7 @@ node --test
 git diff --exit-code -- workflows examples 3rd-Eye.html
 ```
 
-For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all eleven workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
+For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all twelve workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
 
 The initial pilot passed the offline suite and isolated n8n 3.7.6 smoke test. A separate private test passed Google Calendar and Gmail checks using authorized snapshots and a Stripe sandbox draft check. Direct Google OAuth in n8n, delivery to external customers, production throughput and comparative performance remain unverified.
 

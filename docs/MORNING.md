@@ -13,6 +13,16 @@ Open **Third-Eye-Morning.html** in a browser. The fictional example has two veri
 
 If a billing deadline passes during review, the copy button checks the current advice and blocks the outdated draft. In the connected view it also rereads the local workspace before copying. Close the dialog to see the updated brief. A completed job still missing an invoice link moves from pending to review at 24 hours, provided the report is still fresh. Check for an invoice created after the last scan.
 
+## Add a promise without typing IDs
+
+Select **Add a promise** under the brief. The example uses made-up records. For real records, import [15 Records](../workflows/15-Records.json), attach Google Calendar and the restricted Stripe key, run it manually and download the final node's JSON. Then choose **Load my calendar and invoices**.
+
+1. Paste the message you sent, with the time you sent it. Plain rules look for a visit date, a waived charge and an invoice deadline. No AI is used. Conditional, negative or repeated wording is left unticked with the reason.
+2. Confirm each promise. Pick the appointment, invoice and charge from the lists. The promised date and amount always come from you, never from the calendar or Stripe.
+3. Read what will and will not be watched, then copy the row into the first empty row of **Jobs**. The screen does not write to the workbook. Watching starts at the next successful scan.
+
+Watch now accepts a job with only an appointment or only an invoice. A job with an event ID but no promised date stops the scan with an error. Pasting into an actual Google Sheet and reading actual accounts through 15 have not been tested.
+
 ## Use a Watch report
 
 For an isolated pilot, import [08 Watch](../workflows/08-Watch.json) into a new unpublished n8n workflow. Configure its workbook and restricted test credentials following [Connect](CONNECT.md). Avoid concurrent workbook writers. The local export is inactive. Importing a separate copy avoids overwriting existing credentials or edits.
