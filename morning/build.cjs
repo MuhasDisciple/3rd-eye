@@ -10,6 +10,6 @@ const script=['"use strict";','const ownerName='+JSON.stringify(process.env.THIR
   'const sampleRecords='+JSON.stringify(sampleRecords()).replace(/</g,'\\u003c')+', sampleMessage='+JSON.stringify(sampleMessage)+';',
   ...[morning,schema,configure,zoned,localDate,suggestTerms,buildJob].map(String),load('app.js'),load('intake.js')].join('\n');
 if(/<\/script/i.test(script))throw Error('Unexpected script terminator.');
-const {eye,mark}=require('../site/art.cjs');
-const html=load('index.html').replace('<!--MARK-->',()=>mark).replace('<!--EYE-->',()=>eye('m')).replace('/*STYLE*/',()=>load('style.css')).replace('/*APP*/',()=>script);
+const {eye,mark,font}=require('../site/art.cjs');
+const html=load('index.html').replace('<!--MARK-->',()=>mark).replace('<!--EYE-->',()=>eye('m')).replace('/*STYLE*/',()=>font+load('style.css')).replace('/*APP*/',()=>script);
 fs.writeFileSync(path.join(__dirname,'..','Third-Eye-Morning.html'),html);

@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{background:#fff;color:#0c2b2c;font:15px/1.53 "Segoe UI",system-ui,sans-serif;--ink:#0c2b2c;--muted:#48605f;--line:#d3dfdc;--paper:#fff;--spring:#e3f3ea}
+:root{background:#fff;color:#0c2b2c;font:16px/1.5 "Familjen Grotesk","Segoe UI",system-ui,sans-serif;--ink:#0c2b2c;--muted:#48605f;--line:#d3dfdc;--paper:#fff;--spring:#e3f3ea}
 body,h1,h2,h3,p{margin:0}
 .page{width:min(1120px,92%);margin:auto}
 header{background:#0b2a2c;color:#fff}
@@ -94,3 +94,15 @@ legend+*{clear:both}
 #intakeError{color:#8b3717;font-weight:600;margin-top:10px}
 #resultBody ul{padding-left:20px;margin:8px 0 14px}
 #intake .same{margin:14px 0;font-size:14px}
+
+/* When every check passes the sun clears the horizon. */
+.m-look,.m-hills{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.m-ray{transform-origin:720px 292px;transition:transform 1.4s cubic-bezier(.2,.7,.2,1) .15s}
+.clear .m-look{transform:translateY(-40px)}
+.clear .m-hills{transform:translateY(34px)}
+.clear .m-ray{transform:scale(1.045)}
+.clear article.resolved{animation:settle .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes settle{from{opacity:0;transform:translateY(10px)}}
+.new .tick{background:#176149;color:#fff;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

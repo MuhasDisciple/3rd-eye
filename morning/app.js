@@ -12,6 +12,7 @@ function update(){
   const time=stamp();
   brief=morning(current,time,ownerName);
   $('date').textContent=new Date(time).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'   /   Morning brief';
+  document.body.classList.toggle('clear',brief.quiet);
   $('greeting').textContent=brief.headline;
   $('lead').textContent=brief.lead;
   $('origin').textContent=(mode==='demo'?'Fictional demo':mode==='workspace'?(current?.historyAvailable===false?'Private test · n8n offline':'Private workspace'):'Imported snapshot')+
@@ -27,11 +28,11 @@ function update(){
     return '<article class="'+(i.rank===0?'hot':'')+'"><div class="bar"><span class="kind">'+badge+'</span><span class="meta">'+esc(i.owner)+'</span></div><h3>'+
       esc(i.title)+'</h3><p>'+esc(i.detail)+'</p><p class="next">'+esc(i.action)+'</p>'+
       (i.draft||demo?'<div class="actions">'+(i.draft?'<button class="primary" data-draft="'+n+'">Review draft →</button>':'')+
-        (demo?'<button class="secondary" id="simulate">'+(step?'Simulate linked invoice':'Simulate waiver')+'</button>':'')+'</div>':'')+
+        (demo?'<button class="secondary" id="simulate">'+(step?'Pretend it’s linked':'Pretend it’s fixed')+'</button>':'')+'</div>':'')+
       '<details class="proof"><summary>View evidence</summary><p>'+esc(i.proof)+'</p></details></article>';
   }).join('')||'<article class="resolved"><span class="tick">✓</span><h3>'+(brief.quiet?'You’re caught up.':'No action due right now.')+'</h3><p>'+
     (brief.quiet?'The latest evidence confirms every listed check.':'I’ll keep pending items separate from confirmed ones.')+'</p></article>';
-  $('done').innerHTML=brief.covered.map(c=>'<div class="done"><span class="tick">✓</span><details><summary>'+(c.newly?'Confirmed on recheck · ':'')+esc(c.title)+'</summary><p>'+esc(c.detail)+'</p><p>'+esc(c.proof)+'</p></details></div>').join('')||'<p>No checks verified in this scan.</p>';
+  $('done').innerHTML=brief.covered.map(c=>'<div class="done'+(c.newly?' new':'')+'"><span class="tick">✓</span><details><summary>'+esc(c.title)+(c.newly?' · just confirmed':'')+'</summary><p>'+esc(c.detail)+'</p><p>'+esc(c.proof)+'</p></details></div>').join('')||'<p>No checks verified in this scan.</p>';
   $('pending').hidden=!brief.waiting.length;
   $('pending').innerHTML='<h2>Still pending</h2>'+brief.waiting.map(i=>'<p><b>'+esc(i.title)+'</b> · '+esc(i.detail)+'</p>').join('');
   $('coverage').innerHTML='<small>What I checked</small>'+brief.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'<p>'+
@@ -46,6 +47,7 @@ function update(){
     $('context').textContent=mode==='demo'?'Fictional example. Check every detail before use.':entry.proof;
     $('draft').value=entry.draft;$('copyState').textContent='Draft only. Nothing sent.';
     $('dialog').showModal();
+    if(self!==top)$('dialog').scrollIntoView({block:$('dialog').offsetHeight>screen.availHeight*.8?'start':'center'});
   });
   $('layout').hidden=false;$('save').disabled=false;
 }

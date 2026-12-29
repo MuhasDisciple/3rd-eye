@@ -37,7 +37,7 @@ test('Watch publishes observations and views together and previews internal noti
   assert.equal(r.briefing.send,false);
   assert.equal(r.briefing.items.length,2);
   assert.equal(r.briefing.items[0].id,'JOB-104:fee');
-  assert.match(r.briefing.items[0].detail,/scheduled to finalize/);
+  assert.match(r.briefing.items[0].detail,/invoice becomes final/);
   assert.match(r.briefing.items[0].draft,/JOB-104/);
   assert.equal(r.briefing.covered[0].id,'JOB-104:visit');
   assert.equal(r.digest.notices.length,3);
