@@ -1,0 +1,497 @@
+{
+  "name": "3rd Eye 06 | Internal digest",
+  "nodes": [
+    {
+      "name": "Start here",
+      "id": "82a75beb-0a51-4061-8d62-95dc446c2ae9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -435
+      ],
+      "parameters": {
+        "content": "This is GPT Astra speaking for anthony.\n\n## 3rd Eye 06 / Internal digest\n1. Set spreadsheetUrl in Digest settings. Add the same Google Sheets credential to Read notices, Read alerts and Append notices. Connect Gmail to Send internal digest.\n2. Keep enableSending off. Execute manually and inspect Prepare digest. Sample rows never enter the digest.\n3. Select one authorized internal mailbox in operatorEmail and turn on enableSending only after checking the preview. Manual runs can now send email.\n4. Publish only after validating delivery. Poll every 15 minutes for new revisions. Keep Alerts fresher than 30 minutes.",
+        "width": 760,
+        "height": 345,
+        "color": 4
+      }
+    },
+    {
+      "name": "Delivery policy",
+      "id": "0730651c-898d-4e46-8844-74ba43882828",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        830,
+        -350
+      ],
+      "parameters": {
+        "content": "## One private digest per run\nOnly current live findings qualify. The workflow excludes acknowledged items, conflicting records, invalid timestamps and previously logged revisions. At most 20 findings appear, with urgent items first. The operator must investigate requests for a recheck. No customer messages are sent.",
+        "width": 640,
+        "height": 255,
+        "color": 5
+      }
+    },
+    {
+      "name": "Recovery",
+      "id": "766d429a-70fe-463f-8697-3067d0a9b691",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1570,
+        -360
+      ],
+      "parameters": {
+        "content": "## Check Sent before retrying\nRun one copy at a time. Gmail and Sheets cannot commit together. If Gmail accepts the message and the log write fails, pause the schedule and compare Sent with Notices. Restore any missing receipt rows before running again. A Gmail ID confirms acceptance, not inbox delivery.",
+        "width": 625,
+        "height": 260,
+        "color": 3
+      }
+    },
+    {
+      "name": "Run manually",
+      "id": "fd4a6091-39bb-46d7-833f-217179af93c8",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -30
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Every 15 minutes",
+      "id": "4557f398-a525-42a0-8e37-64e22d87795a",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        175
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Digest settings",
+      "id": "38d6781d-8cdc-4597-8308-b166da2b0674",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        245,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d402bbf-ca8a-483e-8a03-b4ae2db5e76b",
+              "name": "spreadsheetUrl",
+              "value": "PASTE_GOOGLE_SHEETS_URL_HERE",
+              "type": "string"
+            },
+            {
+              "id": "9c5f68bc-5784-4106-8368-1d4150582244",
+              "name": "operatorEmail",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "46dd6211-378a-4021-8e0f-89630e393e54",
+              "name": "enableSending",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "name": "Validate settings",
+      "id": "07c41d2f-7379-407d-87cd-d6d1a5347011",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        465,
+        0
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function validateSettings($input){\n  const config=$input.first().json;\n  const url=String(config.spreadsheetUrl||'').trim();\n  if(!/^https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[a-zA-Z0-9_-]{15,}(?:[/?#]|$)/.test(url))\n    throw Error('Paste the Google Sheets URL into spreadsheetUrl in Digest settings.');\n  const email=config.operatorEmail;\n  // Intentionally restrict this field to one ordinary mailbox, without display names or lists.\n  if(config.enableSending===true && (typeof email!=='string'||email.length>254||\n      /[\\s\\r\\n]/.test(email)||email.includes('..')||email.split('@')[0].length>64||\n      !/^[a-z0-9_+-](?:[a-z0-9._+-]*[a-z0-9_+-])?@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\\.[a-z]{2,63}$/i.test(email)))\n    throw Error('Sending requires one fixed internal operator email in Digest settings.');\n  return [{json:{enableSending:config.enableSending===true}}];\n})($input,$);"
+      }
+    },
+    {
+      "name": "Read notices",
+      "id": "d7ba7e1a-704a-4fe7-84d8-bc0f6f21f898",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        685,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Digest settings').first().json.spreadsheetUrl.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Notices"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "name": "Read alerts",
+      "id": "168ee628-4345-4fc6-8ae8-bfcef623b85f",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        905,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Digest settings').first().json.spreadsheetUrl.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Alerts"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "name": "Prepare digest",
+      "id": "441ad414-26b8-4abf-8f5a-3ed051003852",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1125,
+        0
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function prepareDigest($input,$){\n  const now=Date.now();\n  const text=v=>['string','number'].includes(typeof v)?String(v).trim():'';\n  const code=v=>v&&v.length<=256&&!/^[=+@-]|[\\u0000-\\u001f\\u007f]/.test(v);\n  const key=(id,rev)=>JSON.stringify([id,rev]);\n  const sent=new Set(),unique=new Map(),ambiguous=new Set();\n  const stats={sample:0,invalid:0,stale:0,acknowledged:0,notified:0,ambiguous:0,fresh:0,deferred:0};\n  const empty=row=>Object.entries(row).every(([k,v])=>k==='row_number'||v===null||v==='');\n  for(const {json:row} of $('Read notices').all()){\n    if(empty(row))continue;\n    const id=text(row.finding_id),rev=text(row.revision);\n    if(!code(id)||!code(rev)||!text(row.message_id)||!text(row.notified_at))\n      throw Error('A Notices row is incomplete. Check Gmail Sent and repair the log before sending.');\n    sent.add(key(id,rev));\n  }\n  const columns=['finding_id','revision','job_id','priority','owner','issue','next_step','observed_at','review','mode'];\n  for(const {json:source} of $input.all()){\n    if(empty(source))continue;\n    const row=Object.fromEntries(columns.map(k=>[k,text(source[k])]));\n    if(row.mode==='sample'){stats.sample++;continue;}\n    if(row.mode!=='live'||!code(row.finding_id)){stats.invalid++;continue;}\n    const old=unique.get(row.finding_id);\n    if(old&&JSON.stringify(row)!==JSON.stringify(old))ambiguous.add(row.finding_id);\n    unique.set(row.finding_id,row);\n  }\n  const available=[];\n  for(const row of unique.values()){\n    if(ambiguous.has(row.finding_id)){stats.ambiguous++;continue;}\n    const stamp=row.observed_at.replace(/([+-]\\d\\d:\\d\\d)Z$/,'$1');\n    const time=Date.parse(stamp);\n    if(!code(row.revision)||!row.job_id||!row.issue||!['urgent','review'].includes(row.priority)||\n       !['none','acknowledge','request_recheck'].includes(row.review)||\n       !/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?(Z|[+-]\\d\\d:\\d\\d)$/.test(stamp)||\n       !Number.isFinite(time)||time>now){stats.invalid++;continue;}\n    if(now-time>30*60*1000){stats.stale++;continue;}\n    stats.fresh++;\n    if(row.review==='acknowledge'){stats.acknowledged++;continue;}\n    if(sent.has(key(row.finding_id,row.revision))){stats.notified++;continue;}\n    available.push({...row,time});\n  }\n  available.sort((a,b)=>Number(b.priority==='urgent')-Number(a.priority==='urgent')||\n    a.time-b.time||a.finding_id.localeCompare(b.finding_id));\n  const top=available.slice(0,20);\n  stats.deferred=available.length-top.length;\n  const enabled=$('Validate settings').first().json.enableSending===true;\n  const send=enabled&&top.length>0;\n  let reason=send?'Ready for Gmail':'Preview only. Sending is disabled.';\n  if(!top.length)reason=stats.stale&&!stats.fresh?'Stale feed. Refresh Alerts before sending.':\n    stats.invalid||stats.ambiguous?'No eligible findings. Inspect invalid or conflicting rows.':\n    !stats.fresh?'No live records. Feed freshness is unknown.':'No new unacknowledged revisions.';\n  const line=(s,n=240)=>s.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069]+/g,' ').replace(/\\s+/g,' ').trim().slice(0,n);\n  const parts=['3rd Eye  /  Internal review','Generated '+new Date(now).toISOString(),\n    'Open the review queue to verify each item against the source records.'];\n  top.forEach((r,i)=>{\n    parts.push('',\n      (i+1)+'. '+r.priority.toUpperCase()+'  /  '+line(r.job_id,80)+(r.review==='request_recheck'?'  /  RECHECK REQUESTED':''),\n      line(r.issue),'Next step - '+line(r.next_step||'Inspect the source record.'),\n      'Owner - '+line(r.owner||'Unassigned',80),\n      'Finding - '+line(r.finding_id,256)+'  /  Revision '+line(r.revision,256),\n      'Observed '+new Date(r.time).toISOString());\n  });\n  if(stats.deferred)parts.push('',stats.deferred+' additional items remain in the review queue.');\n  if(stats.stale||stats.invalid||stats.ambiguous)\n    parts.push('', 'Excluded '+stats.stale+' stale, '+stats.invalid+' invalid and '+stats.ambiguous+' ambiguous records. Check the Alerts feed.');\n  const subject='3rd Eye | '+top.length+' new or changed '+(top.length===1?'finding':'findings');\n  const notices=top.map(({finding_id,revision})=>({finding_id,revision}));\n  return [{json:{send,reason,stats,subject,body:top.length?parts.join('\\n'):'',notices}}];\n})($input,$);"
+      }
+    },
+    {
+      "name": "Send enabled and ready?",
+      "id": "bbd2c9af-2fd2-4fe7-8b7e-9d04628939f8",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1345,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d09e8443-2dc2-4c34-88ab-afb67ad15a68",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Preview or no eligible items",
+      "id": "f282f05f-492c-469b-820a-e265e0b2f1c5",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1565,
+        230
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Send internal digest",
+      "id": "761333fd-1774-4fff-838e-72be993483bb",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1565,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Digest settings').first().json.operatorEmail }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "name": "Require Gmail receipt",
+      "id": "9f31eec3-ad3f-4f1d-8b0a-ffe53a713414",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1785,
+        0
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function requireReceipt($input,$){\n  const result=$input.all();\n  const msg=result[0]?.json;\n  const batch=$('Prepare digest').first().json;\n  if(!batch.send||!batch.notices.length||batch.notices.length>20||\n     result.length!==1||msg?.error||typeof msg?.id!=='string'||!/^[a-zA-Z0-9_-]+$/.test(msg.id))\n    throw Error('Gmail did not confirm one message ID. Inspect Sent and Notices before retrying.');\n  const notified_at=new Date().toISOString();\n  return batch.notices.map(({finding_id,revision})=>({json:{finding_id,revision,notified_at,message_id:msg.id}}));\n})($input,$);"
+      }
+    },
+    {
+      "name": "Append notices",
+      "id": "028bbd2c-d8fc-41b8-87fe-60e1c024dd67",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2005,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Digest settings').first().json.spreadsheetUrl.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Notices"
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "useAppend": true
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "finding_id": "={{ $json.finding_id }}",
+            "revision": "={{ $json.revision }}",
+            "notified_at": "={{ $json.notified_at }}",
+            "message_id": "={{ $json.message_id }}"
+          },
+          "schema": [
+            {
+              "id": "finding_id",
+              "displayName": "finding_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notified_at",
+              "displayName": "notified_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "retryOnFail": false
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Digest settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Digest settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest settings": {
+      "main": [
+        [
+          {
+            "node": "Validate settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate settings": {
+      "main": [
+        [
+          {
+            "node": "Read notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read notices": {
+      "main": [
+        [
+          {
+            "node": "Read alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read alerts": {
+      "main": [
+        [
+          {
+            "node": "Prepare digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare digest": {
+      "main": [
+        [
+          {
+            "node": "Send enabled and ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send enabled and ready?": {
+      "main": [
+        [
+          {
+            "node": "Send internal digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preview or no eligible items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send internal digest": {
+      "main": [
+        [
+          {
+            "node": "Require Gmail receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require Gmail receipt": {
+      "main": [
+        [
+          {
+            "node": "Append notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

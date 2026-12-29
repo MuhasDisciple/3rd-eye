@@ -1,0 +1,583 @@
+{
+  "name": "3rd Eye 08 | Watch and reconcile",
+  "nodes": [
+    {
+      "id": "759b5d3b-c8d1-4e0a-8164-848f7ddb992b",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2ee3acd4-b5ce-466f-8be7-662ce9ffbae8",
+      "name": "Scheduled check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        195
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "867655f1-7016-40fd-803a-b5927924b05f",
+      "name": "Workbook",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd1e2742-3964-4dc4-8db9-6be3d3fcc853",
+              "name": "spreadsheetUrl",
+              "value": "PASTE_GOOGLE_SHEETS_URL_HERE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f4ac6ee0-2f54-4fa5-8d4c-e0815e2c5378",
+      "name": "Validate workbook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        445,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst match=String($input.first().json.spreadsheetUrl||'').trim().match(/^https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/([a-zA-Z0-9_-]{15,})(?:[/?#]|$)/);\nif(!match)throw Error('In Workbook, paste the Google Sheets URL from 3rd Eye 01.');\nreturn [{json:{id:match[1]}}];"
+      }
+    },
+    {
+      "id": "4ffe4653-9347-4f3a-80b4-78a8f3ba31da",
+      "name": "Read workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        670,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $json.id + '/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&ranges=Alerts!A%3AJ&ranges=Jobs!A%3AQ&ranges=Imports!A%3AD&ranges=Findings!A%3AK&ranges=Memory!A%3AH&ranges=Reviews!A%3AF&ranges=Evidence!A%3AE&ranges=Candidates!A%3AH&ranges=Notices!A%3AD&ranges=Health!A%3AE' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "2082f5db-c74a-4e00-8117-d99a2d713103",
+      "name": "Select live jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        895,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function schema(){\n  return Object.fromEntries(Object.entries({\n    Alerts:'finding_id revision job_id priority owner issue next_step observed_at review mode',\n    Jobs:'job_id mode customer owner terms_revision promise source customer_email expected_date fee_cents deadline promised_at event_id invoice_id fee_line_id revision_token billable_completed_at',\n    Imports:'job_id source payload_json enabled',\n    Findings:'finding_id job_id customer check status detail evidence observed_at revision owner active',\n    Memory:'memory_id job_id source title detail evidence observed_at active',\n    Reviews:'finding_id revision decision reviewer reviewed_at note',\n    Evidence:'job_id terms_revision observed_at snapshot_json binding',\n    Candidates:'message_id subject quote action deadline_text owner source_link review',\n    Notices:'finding_id revision notified_at message_id',\n    Health:'last_audit_utc jobs_open alerts_open items_verified instructions'\n  }).map(([k,v])=>[k,v.split(' ')]));\n}\n\nfunction tables(raw){\n  const specs=schema(), book={};\n  const arrays=raw.valueRanges;\n  if(!Array.isArray(arrays)||arrays.length!==Object.keys(specs).length)throw Error('Incomplete workbook response. No changes were made.');\n  Object.entries(specs).forEach(([tab,cols],idx)=>{\n    const rows=arrays[idx]?.values;\n    if(!rows||!Array.isArray(rows[0])||cols.some((c,i)=>rows[0][i]!==c))throw Error('Restore the original header on '+tab+'.');\n    book[tab]=rows.slice(1).map(row=>Object.fromEntries(cols.map((c,i)=>[c,String(row[i]??'').trim()])));\n  });\n  return book;\n}\nfunction configure(row){\n  const cleanId=/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;\n  if(!cleanId.test(row.job_id)||!cleanId.test(row.terms_revision)||!row.customer||!row.owner||!row.promise||!row.source)throw Error('A job is missing a reference, customer, owner, promise, revision or source.');\n  const hasVisit=!!row.expected_date,hasFee=!!row.fee_cents,hasMail=!!row.deadline;\n  const iso=x=>/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x.slice(0,10)).toISOString().slice(0,10)===x.slice(0,10);\n  const invalid=reason=>{throw Error(row.job_id+' • Check '+reason+'.');};\n  if(!/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/.test(row.customer_email))invalid('the customer email');\n  if(hasVisit && (!/^[\\w-]{3,300}$/.test(row.event_id)||!iso(row.expected_date+'T00:00:00Z')))invalid('the appointment ID and date');\n  if(row.invoice_id && !/^in_\\w+$/.test(row.invoice_id))invalid('the invoice identifier');\n  if(hasFee && (!row.invoice_id||!/^il_\\w+$/.test(row.fee_line_id)||!/^[1-9]\\d{0,9}$/.test(row.fee_cents)))invalid('the invoice, fee line and amount in cents');\n  if(hasMail && (!row.invoice_id||!iso(row.promised_at)||!iso(row.deadline)||Date.parse(row.deadline)<=Date.parse(row.promised_at)||\n     !/^[A-Za-z0-9_-]{3,48}$/.test(row.revision_token)||row.revision_token===row.invoice_id))invalid('the invoice, revision and timestamps');\n  if(row.billable_completed_at&&!iso(row.billable_completed_at))invalid('the billable completion time');\n  if(!hasVisit&&!hasFee&&!hasMail&&!row.billable_completed_at)invalid('at least one check');\n  return {job:row.job_id,customer:row.customer,customerEmail:row.customer_email,eventId:row.event_id,invoiceId:row.invoice_id,\n    feeLineId:row.fee_line_id,expectedDate:row.expected_date,feeCents:Number(row.fee_cents),deadline:row.deadline,\n    promisedAt:row.promised_at,revisionToken:row.revision_token};\n}\n\nfunction jobs(book){\n  const ids=new Set();\n  const rows=book.Jobs.filter(row=>Object.values(row).some(Boolean)&&row.mode!=='off');\n  for(const row of rows){\n    if(!['sample','live'].includes(row.mode))throw Error('Job mode must be sample, live or off.');\n    if(ids.has(row.job_id))throw Error('Duplicate job ID. Correct the Jobs tab.');\n    ids.add(row.job_id);\n    configure(row);\n  }\n  if(rows.length>50)throw Error('This release supports up to 50 active jobs per workbook.');\n  return rows;\n}\n\nfunction requests(book){\n  const enabled=jobs(book).filter(j=>j.mode==='live'&&j.invoice_id&&j.event_id&&j.deadline&&j.fee_cents);\n  if(!enabled.length)throw Error('No live jobs with all three references were found. Run the sample audit or supply a complete test job before polling.');\n  if(enabled.length>20)throw Error('Limit each live workbook to 20 complete jobs per poll.');\n  return enabled.map(j=>({json:{cfg:configure(j),row:j}}));\n}\nconst started=new Date().toISOString(); return requests(tables($input.first().json)).map(item=>({json:{...item.json,started}}));"
+      }
+    },
+    {
+      "id": "3b1e27e8-f119-404b-8686-497a5d4b19da",
+      "name": "Check visit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent($json.cfg.eventId) + '?fields=id,kind,status,start,attendees(email)' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleCalendarOAuth2Api",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "16a414fe-7df7-49f9-8611-5d7eb9f2e5bd",
+      "name": "Check invoice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1345,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.stripe.com/v1/invoices/' + encodeURIComponent($('Select live jobs').item.json.cfg.invoiceId) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d2ff68a5-4eda-41a9-8e0a-d7e23f1c315b",
+      "name": "Find sent record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1570,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=1&fields=messages(id)&q=' + encodeURIComponent('in:sent to:' + $('Select live jobs').item.json.cfg.customerEmail + ' subject:\"' + $('Select live jobs').item.json.cfg.invoiceId + '\" subject:\"' + $('Select live jobs').item.json.cfg.revisionToken + '\" after:' + Math.floor(Date.parse($('Select live jobs').item.json.cfg.promisedAt)/1000)) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c9571e19-5c54-439a-8fb0-0372237516f9",
+      "name": "Read candidate headers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1795,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent($json.messages?.[0]?.id || 'no-candidate') + '?format=metadata&fields=id,labelIds,internalDate,payload(headers)' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "49a14015-f333-4a03-8ec1-d527e2261c64",
+      "name": "Match provider records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function schema(){\n  return Object.fromEntries(Object.entries({\n    Alerts:'finding_id revision job_id priority owner issue next_step observed_at review mode',\n    Jobs:'job_id mode customer owner terms_revision promise source customer_email expected_date fee_cents deadline promised_at event_id invoice_id fee_line_id revision_token billable_completed_at',\n    Imports:'job_id source payload_json enabled',\n    Findings:'finding_id job_id customer check status detail evidence observed_at revision owner active',\n    Memory:'memory_id job_id source title detail evidence observed_at active',\n    Reviews:'finding_id revision decision reviewer reviewed_at note',\n    Evidence:'job_id terms_revision observed_at snapshot_json binding',\n    Candidates:'message_id subject quote action deadline_text owner source_link review',\n    Notices:'finding_id revision notified_at message_id',\n    Health:'last_audit_utc jobs_open alerts_open items_verified instructions'\n  }).map(([k,v])=>[k,v.split(' ')]));\n}\n\nfunction binding(row){\n  return JSON.stringify(schema().Jobs.map(k=>String(row[k]||'').trim()));\n}\n\nfunction adapt(cfg, calendar, invoice, sent, now) {\n  function read(value, parse) {\n    try {\n      if (!value || typeof value !== 'object' || Array.isArray(value) || value.error ||\n          value.ok === false || (value.statusCode != null && value.statusCode !== 200)) return null;\n      return parse(value);\n    } catch {\n      // A malformed source must never discard independent evidence.\n      return null;\n    }\n  }\n  function customer(email) {\n    return typeof email === 'string' && email.trim() !== '' &&\n      email.trim().toLowerCase() === cfg.customerEmail.trim().toLowerCase();\n  }\n  function visit(event) {\n    if (!event.id || event.id !== cfg.eventId || event.status !== 'confirmed' ||\n        (event.kind != null && event.kind !== 'calendar#event') ||\n        !Array.isArray(event.attendees) || !event.attendees.some(a => customer(a?.email))) return null;\n    const start = event.start;\n    if (!start || (start.date != null && start.dateTime != null)) return null;\n    let date = start.date;\n    if (start.dateTime != null) {\n      const dt = start.dateTime;\n      if (typeof dt !== 'string' ||\n          !/^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-]\\d\\d:\\d\\d)?$/.test(dt) ||\n          !Number.isFinite(Date.parse(dt)) ||\n          (!/(Z|[+-]\\d\\d:\\d\\d)$/.test(dt) && !start.timeZone)) return null;\n      // Compare the date displayed at the event's own offset, not its UTC date.\n      date = dt.slice(0, 10);\n    }\n    if (typeof date !== 'string' || !/^\\d{4}-\\d\\d-\\d\\d$/.test(date) ||\n        new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date) return null;\n    return {id: event.id, date, proof: 'Google Calendar event ' + event.id + ' confirmed for ' + date};\n  }\n  function fee(bill) {\n    if (!bill.id || bill.id !== cfg.invoiceId || !customer(bill.customer_email) ||\n        bill.currency !== 'usd' || (bill.object != null && bill.object !== 'invoice') ||\n        (bill.status != null && !['open', 'draft', 'paid'].includes(bill.status)) ||\n        bill.latest_revision != null || bill.last_finalization_error) return null;\n    const list = bill.lines;\n    if (!Array.isArray(list?.data) || list.has_more !== false ||\n        (list.total_count != null && list.total_count !== list.data.length)) return null;\n    // This pilot observes one explicit fee line, not net payments or refunds.\n    // Discounts, credits, prorations and offsets require a separate reconciliation.\n    function adjusted(obj) {\n      return obj.discount != null || obj.proration === true ||\n        obj.parent?.invoice_item_details?.proration === true ||\n        obj.parent?.subscription_item_details?.proration === true ||\n        ['discounts', 'discount_amounts', 'total_discount_amounts', 'pretax_credit_amounts',\n          'total_pretax_credit_amounts', 'credit_notes', 'refunds'].some(k =>\n          obj[k] != null && (!Array.isArray(obj[k]) || obj[k].length !== 0)) ||\n        ['pre_payment_credit_notes_amount', 'post_payment_credit_notes_amount',\n          'starting_balance', 'ending_balance', 'amount_refunded', 'amount_overpaid'].some(k =>\n          obj[k] != null && obj[k] !== 0);\n    }\n    if (adjusted(bill)) return null;\n    let cents = null;\n    const ids = new Set();\n    for (const line of list.data) {\n      if (!line || typeof line.id !== 'string' || !line.id || ids.has(line.id) ||\n          (line.invoice != null && line.invoice !== bill.id) ||\n          (line.currency != null && line.currency !== 'usd') ||\n          !Number.isSafeInteger(line.amount) || line.amount < 0 || adjusted(line)) return null;\n      ids.add(line.id);\n      if (line.id === cfg.feeLineId) cents = line.amount;\n    }\n    if (cents === null) return null;\n    return {id: bill.id, cents, proof: 'Stripe invoice ' + bill.id + ', line ' + cfg.feeLineId + ', ' + cents + ' USD cents'};\n  }\n  function delivery(msg) {\n    if (typeof msg.id !== 'string' || !msg.id || !Array.isArray(msg.labelIds) ||\n        !msg.labelIds.includes('SENT') || msg.labelIds.includes('DRAFT') ||\n        !Array.isArray(msg.payload?.headers)) return null;\n    function header(name) {\n      const matches = msg.payload.headers.filter(h => h?.name?.toLowerCase() === name);\n      if (matches.length !== 1 || typeof matches[0].value !== 'string') return '';\n      return matches[0].value.replace(/\\r\\n[ \\t]+/g, ' ').trim();\n    }\n    // Accept simple mailbox lists, including quoted display names. Reject unusual\n    // address syntax rather than finding the customer inside a display name.\n    const to = header('to');\n    const address = /(?:(?:\"(?:[^\"\\\\\\r\\n]|\\\\.)*\"[ \\t]*|[^,;<>\"@()\\r\\n]*)<([^<>,\\s\"]+)>|([^<>,\\s\"]+))[ \\t]*(?:,[ \\t]*|$)/y;\n    let matched = false;\n    if (!to || to.endsWith(',')) return null;\n    while (address.lastIndex < to.length) {\n      const hit = address.exec(to);\n      if (!hit) return null;\n      if (customer(hit[1] || hit[2])) matched = true;\n    }\n    const tokens = header('subject').split(/[^\\p{L}\\p{N}_-]+/u);\n    if (!matched || !tokens.includes(cfg.invoiceId) || !tokens.includes(cfg.revisionToken)) return null;\n    const ms = Number(msg.internalDate);\n    if (!['string', 'number'].includes(typeof msg.internalDate) || !/^\\d+$/.test(String(msg.internalDate)) ||\n        !Number.isSafeInteger(ms) || !(ms > Date.parse(cfg.promisedAt) && ms <= Date.parse(now))) return null;\n    // SENT metadata is evidence of a sent-folder record, not customer receipt.\n    return {id: cfg.invoiceId, sentAt: new Date(ms).toISOString(),\n      proof: 'Gmail SENT message ' + msg.id + ' references ' + cfg.invoiceId + ' ' + cfg.revisionToken};\n  }\n  return {observedAt: now, visit: read(calendar, visit), fee: read(invoice, fee), delivery: read(sent, delivery)};\n}\n\nfunction collect(items,cal,bills,lists,messages,now){\n  // Only a matching event, customer and current terms can update the live case.\n  if([cal,bills,lists,messages].some(rs=>rs.length!==items.length))throw Error('Mismatched provider batch. No evidence was replaced.');\n  return items.map(({json:{cfg,row}},i)=>{\n    const inv=bills[i]?.json, msg=messages[i]?.json;\n    const messageId=lists[i]?.json?.messages?.[0]?.id;\n    const snap=adapt(cfg,cal[i]?.json,inv,messageId&&msg?.id===messageId?msg:null,now);\n    snap.invoiceLinked=!!(snap.fee&&['open','paid'].includes(inv?.status));\n    snap.invoiceId=cfg.invoiceId;\n    if(snap.fee&&['draft','open','paid'].includes(inv?.status)){\n      snap.stage=inv.status;\n      if(inv.status==='draft'&&inv.auto_advance===true&&Number.isSafeInteger(inv.automatically_finalizes_at))\n        snap.autoFinalizeAt=inv.automatically_finalizes_at;\n    }\n    return {job_id:cfg.job,terms_revision:row.terms_revision,observed_at:now,snapshot_json:JSON.stringify(snap),binding:binding(row)};\n  });\n}\nconst get=name=>$(name).all(), selected=get(\"Select live jobs\");\nconst rows=collect(selected,get(\"Check visit\"),get(\"Check invoice\"),get(\"Find sent record\"),$input.all(),selected[0].json.started);\nreturn [{json:{rows}}];"
+      }
+    },
+    {
+      "id": "69aafb09-aea7-4892-8a06-88a3cef54ba5",
+      "name": "Recheck workbook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2245,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Validate workbook').first().json.id + '/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&ranges=Alerts!A%3AJ&ranges=Jobs!A%3AQ&ranges=Imports!A%3AD&ranges=Findings!A%3AK&ranges=Memory!A%3AH&ranges=Reviews!A%3AF&ranges=Evidence!A%3AE&ranges=Candidates!A%3AH&ranges=Notices!A%3AD&ranges=Health!A%3AE' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "b2b5ab0b-acf6-4b77-8b83-4032a1308d3a",
+      "name": "Reconcile and audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2470,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function schema(){\n  return Object.fromEntries(Object.entries({\n    Alerts:'finding_id revision job_id priority owner issue next_step observed_at review mode',\n    Jobs:'job_id mode customer owner terms_revision promise source customer_email expected_date fee_cents deadline promised_at event_id invoice_id fee_line_id revision_token billable_completed_at',\n    Imports:'job_id source payload_json enabled',\n    Findings:'finding_id job_id customer check status detail evidence observed_at revision owner active',\n    Memory:'memory_id job_id source title detail evidence observed_at active',\n    Reviews:'finding_id revision decision reviewer reviewed_at note',\n    Evidence:'job_id terms_revision observed_at snapshot_json binding',\n    Candidates:'message_id subject quote action deadline_text owner source_link review',\n    Notices:'finding_id revision notified_at message_id',\n    Health:'last_audit_utc jobs_open alerts_open items_verified instructions'\n  }).map(([k,v])=>[k,v.split(' ')]));\n}\n\nfunction configure(row){\n  const cleanId=/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;\n  if(!cleanId.test(row.job_id)||!cleanId.test(row.terms_revision)||!row.customer||!row.owner||!row.promise||!row.source)throw Error('A job is missing a reference, customer, owner, promise, revision or source.');\n  const hasVisit=!!row.expected_date,hasFee=!!row.fee_cents,hasMail=!!row.deadline;\n  const iso=x=>/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x.slice(0,10)).toISOString().slice(0,10)===x.slice(0,10);\n  const invalid=reason=>{throw Error(row.job_id+' • Check '+reason+'.');};\n  if(!/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/.test(row.customer_email))invalid('the customer email');\n  if(hasVisit && (!/^[\\w-]{3,300}$/.test(row.event_id)||!iso(row.expected_date+'T00:00:00Z')))invalid('the appointment ID and date');\n  if(row.invoice_id && !/^in_\\w+$/.test(row.invoice_id))invalid('the invoice identifier');\n  if(hasFee && (!row.invoice_id||!/^il_\\w+$/.test(row.fee_line_id)||!/^[1-9]\\d{0,9}$/.test(row.fee_cents)))invalid('the invoice, fee line and amount in cents');\n  if(hasMail && (!row.invoice_id||!iso(row.promised_at)||!iso(row.deadline)||Date.parse(row.deadline)<=Date.parse(row.promised_at)||\n     !/^[A-Za-z0-9_-]{3,48}$/.test(row.revision_token)||row.revision_token===row.invoice_id))invalid('the invoice, revision and timestamps');\n  if(row.billable_completed_at&&!iso(row.billable_completed_at))invalid('the billable completion time');\n  if(!hasVisit&&!hasFee&&!hasMail&&!row.billable_completed_at)invalid('at least one check');\n  return {job:row.job_id,customer:row.customer,customerEmail:row.customer_email,eventId:row.event_id,invoiceId:row.invoice_id,\n    feeLineId:row.fee_line_id,expectedDate:row.expected_date,feeCents:Number(row.fee_cents),deadline:row.deadline,\n    promisedAt:row.promised_at,revisionToken:row.revision_token};\n}\n\nfunction binding(row){\n  return JSON.stringify(schema().Jobs.map(k=>String(row[k]||'').trim()));\n}\n\nfunction jobs(book){\n  const ids=new Set();\n  const rows=book.Jobs.filter(row=>Object.values(row).some(Boolean)&&row.mode!=='off');\n  for(const row of rows){\n    if(!['sample','live'].includes(row.mode))throw Error('Job mode must be sample, live or off.');\n    if(ids.has(row.job_id))throw Error('Duplicate job ID. Correct the Jobs tab.');\n    ids.add(row.job_id);\n    configure(row);\n  }\n  if(rows.length>50)throw Error('This release supports up to 50 active jobs per workbook.');\n  return rows;\n}\n\nfunction bridge(source, payload) {\n  const out = [], ids = new Set();\n  const check = (condition, label = 'payload') => {\n    if (!condition) throw new Error('Invalid bridge ' + label + '. No records imported.');\n  };\n  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);\n  check(['basebase', 'promise_ledger', 'the_machine', 'etherlabs', 'connectai'].includes(source), 'source');\n  check(obj(payload) || Array.isArray(payload));\n  // Count UTF-8 bytes without a Node Buffer dependency. Input must already be parsed JSON.\n  const encoded = JSON.stringify(payload);\n  check(encoded.length <= 1048576 && encodeURIComponent(encoded).replace(/%../g, 'x').length <= 1048576, 'size (1 MiB maximum)');\n  const rows = a => {\n    check(Array.isArray(a) && a.length <= 100 && a.every(obj), 'rows (100 maximum)');\n    return a;\n  };\n  const clean = (v, n = 160) => {\n    if (v == null) return '';\n    check(typeof v === 'string', 'text');\n    const s = v.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]/g, ' ')\n      .replace(/\\s+/g, ' ').trim().replace(/</g, '‹').replace(/>/g, '›').replace(/^[=+\\-@]/, \"'$&\");\n    return s.length > n ? s.slice(0, n - 1).replace(/[\\uD800-\\uDBFF]$/, '') + '…' : s;\n  };\n  const required = (v, n) => {\n    const s = clean(v, n);\n    check(s, 'required text');\n    return s;\n  };\n  const key = v => {\n    check(typeof v === 'string' && v.trim() && v.length <= 200 && !/[\\u0000-\\u001f\\u007f]/.test(v), 'identifier');\n    return encodeURIComponent(v);\n  };\n  function stamp(v) {\n    if (!v) return '';\n    check(typeof v === 'string', 'date');\n    // Some upstream snapshots append Z to an already explicit UTC offset.\n    const s = v.replace(/\\+00:00Z$/, 'Z');\n    if (!/^\\d{4}-\\d\\d-\\d\\d(?:T\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?(?:Z|[+-]\\d\\d:\\d\\d))?$/.test(s) ||\n        !Number.isFinite(Date.parse(s)) || new Date(s.slice(0,10)).toISOString().slice(0,10) !== s.slice(0,10)) return '';\n    return s.length === 10 ? s : new Date(s).toISOString();\n  }\n  function add(keys, customer, title, owner, detail, evidence, observed, concern = false) {\n    const id = [source, ...keys.map(key)].join(':');\n    check(out.length < 100 && !ids.has(id), 'duplicate ID or item limit');\n    ids.add(id);\n    out.push({id, customer: clean(customer), title: required(title, 200), owner: clean(owner),\n      detail: required(detail, 1200), evidence: required(evidence, 500),\n      observed_at: stamp(observed), concern});\n  }\n  const join = (...parts) => parts.filter(Boolean).join(' · ');\n  if (source === 'basebase') {\n    if (Object.hasOwn(payload, 'memories')) {\n      for (const m of rows(payload.memories)) {\n        add(['memory',m.id], '', clean(m.category) || 'Saved memory', m.created_by_user_id,\n          m.content, join('Basebase memory', m.id), m.updated_at || m.created_at);\n      }\n    } else {\n      for (const d of rows(payload.deals)) {\n        check(d.amount == null || Number.isFinite(d.amount), 'deal amount');\n        add(['deal',d.id], d.account_name, d.name, d.owner_name,\n          join('Deal', clean(d.stage), d.amount != null && 'Amount ' + d.amount,\n            d.close_date && 'Close date ' + clean(d.close_date)), 'Basebase deal ' + d.id);\n      }\n      for (const a of rows(payload.accounts)) {\n        add(['account',a.id], a.name, a.name, '', join('Account',clean(a.industry),clean(a.domain)), 'Basebase account ' + a.id);\n      }\n    }\n  } else if (source === 'promise_ledger') {\n    const backup = payload.exportedFrom === 'Promise Ledger' && payload.version === 1;\n    const packs = backup ? rows(payload.workspaces) : [payload];\n    for (const pack of packs) {\n      if (backup && pack.analysis === null) continue;\n      const a = pack.analysis;\n      check(obj(a) && obj(a.account) && ['sample','byo'].includes(a.account.kind), 'analysis');\n      check(!pack.account || pack.account.id === a.account.id, 'account');\n      const sample = a.account.kind === 'sample' || pack.syntheticData === true;\n      const account = required(a.account.name);\n      const docs = rows(a.sources);\n      for (const c of rows(a.commitments)) {\n        check(['committed','tentative'].includes(c.intent) &&\n          ['blocked','overdue','verify','on-track','verified','discussed','unknown'].includes(c.verdict), 'commitment');\n        const cites = rows(c.evidence);\n        check(cites.length && cites.length <= 6, 'citations');\n        const refs = cites.map(e => {\n          const doc = docs.find(d => d.id === e.sourceId && d.accountId === a.account.id);\n          check(doc && typeof doc.text === 'string' && typeof e.quote === 'string' && e.quote.trim() &&\n            doc.text.replace(/\\s+/g,' ').includes(e.quote.replace(/\\s+/g,' ').trim()), 'source quotation');\n          return required(e.sourceId);\n        });\n        const issue = !sample && c.intent === 'committed' && ['blocked','overdue','verify','unknown'].includes(c.verdict);\n        add([backup ? pack.id : a.account.id,c.id],account,c.title,c.owner,\n          join(sample && 'Sample', c.intent, c.verdict, c.dueDate && 'Due ' + clean(c.dueDate),\n            clean(c.reason,480),clean(c.nextAction,360)), refs.join(', ') + ' — ' + clean(cites[0].quote,360), a.asOf,issue);\n      }\n    }\n  } else if (source === 'the_machine') {\n    const list = Array.isArray(payload) ? payload : payload.promises ?? [payload];\n    for (const p of rows(list)) {\n      check(['mine','theirs'].includes(p.direction), 'promise direction');\n      const state = required(p.state);\n      const mine = p.direction === 'mine';\n      const refs = p.sources ?? [];\n      check(Array.isArray(refs) && refs.every(x => typeof x === 'string'), 'source references');\n      add([p.id], p.who, p.what, mine ? 'Account owner' : p.who,\n        join(mine ? 'Outgoing promise' : 'Incoming promise',state,p.due && 'Due ' + clean(p.due), clean(p.what,920)),\n        join(p.id, refs.slice(0,6).join(', ')), p.made_at, mine && ['open','card'].includes(state));\n    }\n  } else if (source === 'etherlabs') {\n    for (const e of rows(Array.isArray(payload) ? payload : [payload])) {\n      check(['finding','clear','blocked','grace'].includes(e.outcome) &&\n        ['none','low','medium','high'].includes(e.severity) && obj(e.evidence), 'evaluation');\n      const amounts = ['expected_value','actual_value','difference','impact_estimate'].map(k => {\n        if (e[k] == null) return '';\n        check(typeof e[k] === 'string' && /^-?\\d+(?:\\.\\d+)?$/.test(e[k]) && e[k].length < 50,'decimal');\n        return k.replaceAll('_',' ') + ' ' + e[k];\n      });\n      add([e.finding_key],required(e.customer_id),required(e.rule_id).replaceAll('_',' '),'',\n        join(e.outcome,e.severity,clean(e.currency),...amounts, clean(e.evidence.reason,350)),\n        join('Etherlabs',clean(e.rule_version),e.finding_key), '', ['finding','blocked'].includes(e.outcome));\n    }\n  } else {\n    const result = payload.result ?? payload;\n    check(obj(result) && !result.isError && !payload.error, 'MCP response');\n    const data = result.structuredContent ?? result;\n    for (const p of rows(data.passages)) {\n      const type = required(p.sourceType);\n      add([p.chunkId], '', 'Search passage · ' + type, '', p.text,\n        join(type,clean(p.breadcrumb?.externalId),p.chunkId),p.occurredAt);\n    }\n  }\n  return out;\n}\n\nfunction verify(cfg,snap,now) {\n  const stamp = Date.parse(now);\n  const age = stamp - Date.parse(snap?.observedAt);\n  const fresh = Number.isFinite(age) && age >= 0 && age <= 30*60*1000;\n  const money = n => '$'+(n/100).toFixed(2);\n  const output=[];\n  function check(key,title,system,item,expectedId,decide) {\n    const base={key,title,system};\n    const unknown = detail => ({...base,status:'unknown',detail,evidence:'New evidence required'});\n    if (!fresh) return output.push(unknown('The last check is missing or out of date. Refresh before deciding.'));\n    if (!item || item.id!==expectedId || typeof item.proof!=='string' || !item.proof.trim()) {\n      return output.push(unknown(key==='delivery' && stamp>Date.parse(cfg.deadline) ?\n        'The deadline passed. No matching sent record was verified. Check the outbox before resending.' :\n        'No reliable match for this record. Check access and source IDs.'));\n    }\n    const result=decide(item);\n    output.push(result ? {...base,evidence:item.proof,status:result[0],detail:result[1]} :\n      unknown('The record is ambiguous. Review the original source.'));\n  }\n  check('visit','Visit moved to '+cfg.expectedDate,'Google Calendar',snap?.visit,cfg.eventId,item=>{\n    if (!/^\\d{4}-\\d\\d-\\d\\d$/.test(item.date) || !Number.isFinite(Date.parse(item.date)) ||\n        new Date(item.date).toISOString().slice(0,10)!==item.date) return null;\n    return item.date===cfg.expectedDate ? ['verified','The confirmed visit matches the promised date.'] :\n      ['mismatch','Calendar shows '+item.date+' instead of '+cfg.expectedDate+'.'];\n  });\n  check('fee',money(cfg.feeCents)+' fee waived','Stripe',snap?.fee,cfg.invoiceId,item=>{\n    if(!Number.isSafeInteger(item.cents)||item.cents<0) return null;\n    return item.cents===0 ? ['verified','The tracked invoice line is now $0.00.'] :\n      ['mismatch',money(item.cents)+' remains on the invoice. Review before it goes out.'];\n  });\n  check('delivery','Revised invoice sent','Gmail',snap?.delivery,cfg.invoiceId,item=>{\n    const sent=Date.parse(item.sentAt), due=Date.parse(cfg.deadline);\n    if(Number.isFinite(sent) && sent>=Date.parse(cfg.promisedAt) && sent<=Date.parse(snap.observedAt)){\n      return ['verified','A matching sent record was found'+(sent>due?' after the deadline.':'.')+' Receipt is unconfirmed.'];\n    }\n    // A missing search hit is never sufficient negative evidence. Only the\n    // complete simulated outbox can make this assertion in the starter.\n    if(item.complete===true && item.sentAt===null) return stamp>due ?\n      ['overdue','The deadline passed and the complete demo log has no revised invoice.'] :\n      ['pending','No sent record yet. The deadline has not passed.'];\n    return null;\n  });\n  return output;\n}\n\nfunction audit(book,at){\n  const list=jobs(book), out={Findings:[],Alerts:[],Memory:[],Health:[]};\n  const prev=new Map(),current=new Set(),seen=new Set();\n  for(const row of book.Findings||[]){\n    if(!row.finding_id)continue;\n    if(prev.has(row.finding_id))throw Error('Duplicate finding detected. Restore the Findings tab.');\n    prev.set(row.finding_id,row);\n  }\n  const clean=v=>String(v||'').trim().replace(/[\\u0000-\\u001f]/g,' ').replace(/^[=+@-]/,\"'$&\").slice(0,1600);\n  function remember(job,source,id,title,detail,evidence,time) {\n    const memory_id=job.job_id+':'+id;\n    if(seen.has(memory_id))throw Error('Duplicate imported evidence. Remove duplicate exports for '+job.job_id+'.');\n    seen.add(memory_id);\n    out.Memory.push({memory_id,job_id:job.job_id,source,title:clean(title),detail:clean(detail),evidence:clean(evidence),observed_at:time||'',active:'yes'});\n  }\n  function add(job,key,status,detail,evidence,time,next,urgent=false,suffix=''){\n    const finding_id=job.job_id+':'+key+suffix, prior=prev.get(finding_id);\n    if(current.has(finding_id))throw Error('Duplicate finding key.');\n    current.add(finding_id);\n    const row={finding_id,job_id:job.job_id,check:key,customer:clean(job.customer),status,detail:clean(detail),\n      evidence:clean('Terms '+job.terms_revision+' / '+job.mode+' / '+evidence),observed_at:time||'',owner:clean(job.owner),active:'yes'};\n    const same=prior&&Object.keys(row).every(k=>k==='observed_at'||prior[k]===row[k]);\n    // A stable revision suppresses duplicate notices. Retired identifiers get a new revision on re-entry.\n    row.revision=same&&prior.revision?String(prior.revision):'r'+Date.parse(at);\n    if(!same&&prior&&row.revision===prior.revision)row.revision+='a';\n    out.Findings.push(row);\n    if(status==='verified'||status==='pending')return;\n    const last=(book.Reviews||[]).filter(v=>v.finding_id===finding_id&&String(v.revision)===row.revision&&\n      ['acknowledge','request_recheck'].includes(v.decision)).at(-1);\n    out.Alerts.push({finding_id,revision:row.revision,job_id:row.job_id,priority:urgent?'urgent':'review',\n      owner:row.owner,issue:row.detail,next_step:clean(next),observed_at:at,review:last?.decision||'none',mode:job.mode});\n  }\n  for(const j of list){\n    const c=configure(j),sample=j.mode==='sample',now=sample?example().now:at;\n    const records=(book.Evidence||[]).filter(r=>r.job_id===j.job_id&&r.terms_revision===j.terms_revision&&\n      r.binding===(sample?'sample':binding(j)));\n    let snap={};\n    if(records.length===1) {\n      try {\n        const s=JSON.parse(records[0].snapshot_json);\n        if(typeof s?.observedAt==='string' && s.observedAt===records[0].observed_at) snap=s;\n      }catch{}\n    }\n    if(!sample&&snap.delivery)delete snap.delivery.complete;\n    const age=Date.parse(now)-Date.parse(snap.observedAt);\n    const fresh=age>=0&&age<=1800000;\n    remember(j,'terms','promise','Approved commitment',j.promise,j.source,j.promised_at);\n    const checks=verify(c,snap,now);\n    const blocked=c.feeCents>0&&checks[1].status!=='verified';\n    const nowMs=Date.parse(now);\n    for(const check of checks){\n      const {key,status,evidence}=check;\n      if((key==='visit'&&!c.expectedDate)||(key==='fee'&&!c.feeCents)||(key==='delivery'&&!c.deadline))continue;\n      let detail=check.detail;\n      let urgent=false,next='Obtain a fresh source record and rerun verification.';\n      if(key==='visit'&&status==='mismatch'){\n        next='Confirm the visit date with dispatch before a reminder is sent.';urgent=true;\n      }\n      if(key==='fee'&&status==='mismatch'){\n        urgent=true;\n        if(snap.stage==='draft'){\n          const finalizes=Number(snap.autoFinalizeAt);\n          detail='Draft invoice risk. '+detail+(finalizes>0&&Number.isFinite(new Date(finalizes*1000).getTime())?\n            ' Scheduled finalization '+new Date(finalizes*1000).toISOString()+'.':'');\n          next='Ask billing to hold this draft, review the tracked fee and recheck Stripe. No hold has been applied.';\n        }else next='Review the posted line with billing. Confirm any adjustment before sending another invoice.';\n      }\n      if(key==='delivery'&&status!=='verified'){\n        if(blocked&&fresh){\n          detail='Billing is unresolved. '+detail;\n          next='Confirm the waiver first. Check the outbox before contacting the customer.';\n          urgent=true;\n        }else if(nowMs>=Date.parse(c.deadline)-2*3600000){\n          urgent=true;next='Review the sent folder and invoice revision before the next contact.';\n        }\n      }\n      add(j,key,status,detail,evidence,snap.observedAt,next,urgent);\n    }\n    // A deadline crossing must resurface even when somebody acknowledged the fee.\n    if(c.feeCents && fresh && snap.stage==='draft' && snap.fee?.id===c.invoiceId &&\n       Number.isSafeInteger(snap.autoFinalizeAt) && snap.autoFinalizeAt>0 &&\n       snap.autoFinalizeAt<253402300800 && checks[1].status==='mismatch'){\n      const target=snap.autoFinalizeAt*1000;\n      const passed=target<=nowMs, soon=target-nowMs<=30*60000;\n      const title=passed?'Finalization time reached. Actual invoice state is unknown.':\n        soon?'Automatic finalization within 30 minutes.':'Automatic finalization scheduled.';\n      add(j,'finalization',passed?'unknown':'mismatch',title+' The disputed fee may be billed. Scheduled '+new Date(target).toISOString()+'.',\n        'Stripe draft '+c.invoiceId+' / '+snap.fee.proof,snap.observedAt,\n        passed?'Read the latest invoice status before deciding on a remedy.':\n        'Request a billing hold and verify the invoice again. No hold has been applied.',soon);\n    }\n    if(j.billable_completed_at){\n      const ms=nowMs-Date.parse(j.billable_completed_at);\n      const status=!j.invoice_id?(ms>=86400000?'overdue':'pending'):\n        fresh&&snap.invoiceLinked===true&&snap.invoiceId===j.invoice_id?'verified':'unknown';\n      const detail=status==='verified'?'The completed job has a matching invoice record. Payment remains a separate check.':\n        j.invoice_id?'The invoice link could not be confirmed.':\n        status==='overdue'?'Completed billable work has no linked invoice after 24 hours.':'The job is inside the 24-hour billing window.';\n      add(j,'unbilled',status,detail,j.invoice_id||'Job record / completed '+j.billable_completed_at,\n        j.invoice_id?snap.observedAt:j.billable_completed_at,'Check for an existing, bundled or exempt invoice before creating one.',status==='overdue');\n    }\n    for(const [i,r] of (book.Imports||[]).entries()){\n      if(r.enabled!=='yes'||r.job_id!==j.job_id)continue;\n      let items;\n      try{\n        if(r.payload_json.length>45000)throw Error('Split this export into smaller records.');\n        items=bridge(r.source,JSON.parse(r.payload_json));\n      }catch{\n        add(j,'external','unknown','One external record could not be read. Independent checks continued.',\n          'Imports row '+(i+2),at,'Check the export format and job assignment.',false,':invalid:'+(i+2));\n        continue;\n      }\n      for(const item of items){\n        const detail=(item.customer?'Source account '+item.customer+' / ':'')+item.detail;\n        remember(j,r.source,item.id,item.title,detail,item.evidence,item.observed_at);\n        if(item.concern)add(j,'external','unknown','Review imported evidence. '+item.title+' / '+detail,\n          item.evidence,item.observed_at,'Verify the source account, age and actual outcome independently.',false,':'+item.id);\n      }\n    }\n  }\n  for(const r of book.Imports||[])if(r.enabled==='yes'&&!list.some(j=>j.job_id===r.job_id))\n    throw Error('An enabled import has no active job. Correct or disable it.');\n  out.Alerts.sort((a,b)=>Number(b.priority==='urgent')-Number(a.priority==='urgent')||a.finding_id.localeCompare(b.finding_id));\n  out.Health=[{last_audit_utc:at,jobs_open:String(list.length),alerts_open:String(out.Alerts.length),\n    items_verified:String(out.Findings.filter(r=>r.status==='verified').length),\n    instructions:'Check the last successful audit time. Treat old results as unavailable after 30 minutes.'}];\n  return out;\n}\n\nfunction example() {\n  const cfg = {\n    customer:'John Rivera', job:'JOB-104', customerEmail:'john@example.com',\n    quote:'I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow.',\n    source:'Sent email · June 9, 2026 · M-81', promisedAt:'2026-06-09T15:00:00.000Z',\n    deadline:'2026-06-10T21:00:00.000Z', expectedDate:'2026-06-12',\n    eventId:'evt104', invoiceId:'in_104', feeLineId:'il_104', feeCents:15000, revisionToken:'REV-2'\n  };\n  const now='2026-06-11T13:00:00.000Z';\n  const snapshot={\n    observedAt:now,\n    visit:{id:'evt104',date:'2026-06-12',proof:'Calendar · evt104 · confirmed for June 12'},\n    fee:{id:'in_104',cents:15000,proof:'Invoice in_104 · installation line il_104 · v1'},\n    delivery:{id:'in_104',sentAt:null,complete:true,proof:'Demo outbox · in_104 · REV-2 absent in complete log'}\n  };\n  return {cfg,now,snapshot};\n}\nfunction tables(raw){\n  const specs=schema(), book={};\n  const arrays=raw.valueRanges;\n  if(!Array.isArray(arrays)||arrays.length!==Object.keys(specs).length)throw Error('Incomplete workbook response. No changes were made.');\n  Object.entries(specs).forEach(([tab,cols],idx)=>{\n    const rows=arrays[idx]?.values;\n    if(!rows||!Array.isArray(rows[0])||cols.some((c,i)=>rows[0][i]!==c))throw Error('Restore the original header on '+tab+'.');\n    book[tab]=rows.slice(1).map(row=>Object.fromEntries(cols.map((c,i)=>[c,String(row[i]??'').trim()])));\n  });\n  return book;\n}\n\nfunction combineEvidence(book,rows){\n  const latest=new Map(rows.map(r=>[r.job_id,r]));\n  const existing=(book.Evidence||[]).filter(r=>r.job_id&&!latest.has(r.job_id));\n  return {Evidence:existing.concat(rows)};\n}\n\nfunction values(tab,rows) {\n  return rows.map(r=>schema()[tab].map(c=>String(r[c]??'')));\n}\n\nfunction changes(old,updated){\n  const data=[];\n  for(const [tab,rows] of Object.entries(updated)){\n    if(!['Findings','Alerts','Memory','Evidence','Health'].includes(tab))throw Error('Write denied.');\n    const count=Math.max(rows.length,(old[tab]||[]).length);\n    if(!count)continue;\n    if(count>999)throw Error('More than 999 '+tab+' records. Split the workbook before continuing.');\n    const empty=Array(count-rows.length).fill({});\n    const cols=schema()[tab];\n    data.push({range:tab+'!A2:'+String.fromCharCode(64+cols.length)+(count+1),majorDimension:'ROWS',values:values(tab,rows.concat(empty))});\n  }\n  return {valueInputOption:'RAW',data};\n}\n\nfunction compare(before,after) {\n  const previous=new Map(),events=[];\n  for(const row of before||[]){\n    if(!row.finding_id||row.active!=='yes')continue;\n    if(previous.has(row.finding_id))throw Error('Ambiguous prior finding.');\n    previous.set(row.finding_id,row);\n  }\n  const terms=r=>r.evidence?.match(/^Terms ([A-Za-z0-9_-]+) \\/ (live|sample) \\/ /)?.[0];\n  function add(kind,old,current) {\n    const row=current||old;\n    events.push({kind,job:row.job_id,customer:row.customer,owner:row.owner,id:row.finding_id,\n      from:old?.status||'',to:current?.status||'',before:old?.evidence||'',after:current?.evidence||'',\n      observedAt:current?.observed_at||'',priorAt:old?.observed_at||''});\n  }\n  for(const row of after){\n    const old=previous.get(row.finding_id);\n    previous.delete(row.finding_id);\n    if(!old){add('added',null,row);continue}\n    if(!terms(old)||terms(old)!==terms(row)||old.customer!==row.customer||old.job_id!==row.job_id||old.check!==row.check){\n      add('replaced',old,row);continue;\n    }\n    if(row.status===old.status&&old.revision===row.revision)continue;\n    if(row.status===old.status){add('updated',old,row);continue}\n    if(row.status==='unknown'){add('uncertain',old,row);continue}\n    if(row.status==='verified'){\n      const newer=Number.isFinite(Date.parse(row.observed_at))&&\n        (!old.observed_at||Date.parse(row.observed_at)>Date.parse(old.observed_at));\n      add(newer?'verified':'updated',old,row);continue;\n    }\n    add(old.status==='verified'?'reopened':'updated',old,row);\n  }\n  for(const old of previous.values())add('absent',old,null);\n  return events;\n}\n\nfunction report(book,results,at) {\n  const cases=book.Jobs.filter(j=>['sample','live'].includes(j.mode)).map(j=>{\n    const findings=results.Findings.filter(f=>f.job_id===j.job_id).map(f=>{\n      const a=results.Alerts.find(a=>a.finding_id===f.finding_id);\n      return {...f,priority:a?.priority||'',next:a?.next_step||'',review:a?.review||'none'};\n    });\n    const fee=findings.find(f=>f.check==='fee');\n    return {id:j.job_id,mode:j.mode,customer:j.customer,owner:j.owner,promise:j.promise,source:j.source,\n      findings,memory:results.Memory.filter(m=>m.job_id===j.job_id&&m.source!=='terms'),\n      exposure:fee?.status==='mismatch'?Number(j.fee_cents):0};\n  });\n  return {format:'3rd-eye/1',at,cases,events:compare(book.Findings,results.Findings)};\n}\n\nconst before=tables($(\"Read workbook\").first().json);\nconst book=tables($input.first().json);\nfor(const tab of ['Jobs','Evidence','Findings','Alerts','Memory','Health']){\n  if(JSON.stringify(before[tab])!==JSON.stringify(book[tab]))\n    throw Error('Workbook changed during collection. No audit written. Rerun Watch.');\n}\nconst update=combineEvidence(book,$('Match provider records').first().json.rows);\nconst at=new Date().toISOString();\nconst results=audit({...book,...update},at);\nreturn [{json:{batch:changes(book,{...update,...results}),snapshot:report(book,results,at),alerts:results.Alerts,notices:book.Notices}}];"
+      }
+    },
+    {
+      "id": "0d24a6fb-680d-4bc6-8ea3-d0bbc1200400",
+      "name": "Prepare batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2695,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{json:$input.first().json.batch}];"
+      }
+    },
+    {
+      "id": "17672388-f0fa-4635-8012-64ef76265b35",
+      "name": "Publish observations and findings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2920,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Validate workbook').first().json.id + '/values:batchUpdate' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "6a185197-0253-4525-8123-a553f5b07191",
+      "name": "Review report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3145,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function prepareDigest($input,$){\n  const now=Date.now();\n  const text=v=>['string','number'].includes(typeof v)?String(v).trim():'';\n  const code=v=>v&&v.length<=256&&!/^[=+@-]|[\\u0000-\\u001f\\u007f]/.test(v);\n  const key=(id,rev)=>JSON.stringify([id,rev]);\n  const sent=new Set(),unique=new Map(),ambiguous=new Set();\n  const stats={sample:0,invalid:0,stale:0,acknowledged:0,notified:0,ambiguous:0,fresh:0,deferred:0};\n  const empty=row=>Object.entries(row).every(([k,v])=>k==='row_number'||v===null||v==='');\n  for(const {json:row} of $('Read notices').all()){\n    if(empty(row))continue;\n    const id=text(row.finding_id),rev=text(row.revision);\n    if(!code(id)||!code(rev)||!text(row.message_id)||!text(row.notified_at))\n      throw Error('A Notices row is incomplete. Check Gmail Sent and repair the log before sending.');\n    sent.add(key(id,rev));\n  }\n  const columns=['finding_id','revision','job_id','priority','owner','issue','next_step','observed_at','review','mode'];\n  for(const {json:source} of $input.all()){\n    if(empty(source))continue;\n    const row=Object.fromEntries(columns.map(k=>[k,text(source[k])]));\n    if(row.mode==='sample'){stats.sample++;continue;}\n    if(row.mode!=='live'||!code(row.finding_id)){stats.invalid++;continue;}\n    const old=unique.get(row.finding_id);\n    if(old&&JSON.stringify(row)!==JSON.stringify(old))ambiguous.add(row.finding_id);\n    unique.set(row.finding_id,row);\n  }\n  const available=[];\n  for(const row of unique.values()){\n    if(ambiguous.has(row.finding_id)){stats.ambiguous++;continue;}\n    const stamp=row.observed_at.replace(/([+-]\\d\\d:\\d\\d)Z$/,'$1');\n    const time=Date.parse(stamp);\n    if(!code(row.revision)||!row.job_id||!row.issue||!['urgent','review'].includes(row.priority)||\n       !['none','acknowledge','request_recheck'].includes(row.review)||\n       !/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?(Z|[+-]\\d\\d:\\d\\d)$/.test(stamp)||\n       !Number.isFinite(time)||time>now){stats.invalid++;continue;}\n    if(now-time>30*60*1000){stats.stale++;continue;}\n    stats.fresh++;\n    if(row.review==='acknowledge'){stats.acknowledged++;continue;}\n    if(sent.has(key(row.finding_id,row.revision))){stats.notified++;continue;}\n    available.push({...row,time});\n  }\n  available.sort((a,b)=>Number(b.priority==='urgent')-Number(a.priority==='urgent')||\n    a.time-b.time||a.finding_id.localeCompare(b.finding_id));\n  const top=available.slice(0,20);\n  stats.deferred=available.length-top.length;\n  const enabled=$('Validate settings').first().json.enableSending===true;\n  const send=enabled&&top.length>0;\n  let reason=send?'Ready for Gmail':'Preview only. Sending is disabled.';\n  if(!top.length)reason=stats.stale&&!stats.fresh?'Stale feed. Refresh Alerts before sending.':\n    stats.invalid||stats.ambiguous?'No eligible findings. Inspect invalid or conflicting rows.':\n    !stats.fresh?'No live records. Feed freshness is unknown.':'No new unacknowledged revisions.';\n  const line=(s,n=240)=>s.replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069]+/g,' ').replace(/\\s+/g,' ').trim().slice(0,n);\n  const parts=['3rd Eye  /  Internal review','Generated '+new Date(now).toISOString(),\n    'Open the review queue to verify each item against the source records.'];\n  top.forEach((r,i)=>{\n    parts.push('',\n      (i+1)+'. '+r.priority.toUpperCase()+'  /  '+line(r.job_id,80)+(r.review==='request_recheck'?'  /  RECHECK REQUESTED':''),\n      line(r.issue),'Next step - '+line(r.next_step||'Inspect the source record.'),\n      'Owner - '+line(r.owner||'Unassigned',80),\n      'Finding - '+line(r.finding_id,256)+'  /  Revision '+line(r.revision,256),\n      'Observed '+new Date(r.time).toISOString());\n  });\n  if(stats.deferred)parts.push('',stats.deferred+' additional items remain in the review queue.');\n  if(stats.stale||stats.invalid||stats.ambiguous)\n    parts.push('', 'Excluded '+stats.stale+' stale, '+stats.invalid+' invalid and '+stats.ambiguous+' ambiguous records. Check the Alerts feed.');\n  const subject='3rd Eye | '+top.length+' new or changed '+(top.length===1?'finding':'findings');\n  const notices=top.map(({finding_id,revision})=>({finding_id,revision}));\n  return [{json:{send,reason,stats,subject,body:top.length?parts.join('\\n'):'',notices}}];\n}\n\nconst state=$('Reconcile and audit').first().json;\nconst written=$input.first().json;\nif(written.spreadsheetId!==$('Validate workbook').first().json.id ||\n   written.responses?.length!==state.batch.data.length || !written.totalUpdatedCells)\n  throw Error('Unconfirmed write. Inspect the workbook before retrying.');\nconst scope=rows=>({all:()=>rows.map(json=>({json})),first:()=>({json:rows[0]})});\nconst digest=prepareDigest(scope(state.alerts),name=>scope(name==='Read notices'?state.notices:[{enableSending:false}]))[0].json;\nreturn [{json:{...state.snapshot,digest}}];"
+      }
+    },
+    {
+      "id": "def50ecc-f194-45c2-86ff-c2be47abe8c8",
+      "name": "Configure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -55,
+        -312
+      ],
+      "parameters": {
+        "content": "This is GPT Astra speaking for anthony.\n\n## 3rd Eye • Watch\nUse the workbook created by 01. Set Workbook and attach Sheets to the three spreadsheet requests. Use this instead of scheduling 02 and 03. Run one writer at a time.",
+        "width": 825,
+        "height": 244,
+        "color": 4
+      }
+    },
+    {
+      "id": "1fdef6ad-70dd-4fe7-8a96-2d4425349e17",
+      "name": "Evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        810,
+        -312
+      ],
+      "parameters": {
+        "content": "## Read-only provider checks\nUse Calendar, Stripe Header Auth and Gmail test credentials. Requires 1–20 complete live jobs. Other active jobs are audited without polling. Partial provider results remain unknown.",
+        "width": 830,
+        "height": 244,
+        "color": 5
+      }
+    },
+    {
+      "id": "bf30d981-191f-427f-8d95-0c4248b1a915",
+      "name": "Review",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        -312
+      ],
+      "parameters": {
+        "content": "## One batch per scan\nThe second read checks for concurrent edits. 04 records decisions and 05 searches the same workbook. 07 proposes terms for human approval. The report previews 06 with sending disabled.",
+        "width": 830,
+        "height": 244,
+        "color": 5
+      }
+    },
+    {
+      "id": "01934f4d-a0e4-489c-897f-ccf3ee523a4c",
+      "name": "Dashboard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2550,
+        -312
+      ],
+      "parameters": {
+        "content": "## Inspect the outcome\nSave the Review report JSON locally and open it in 3rd Eye. Treat the file as sensitive. Refresh before acting. No invoice hold or customer email is issued.",
+        "width": 800,
+        "height": 244,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduled check": {
+      "main": [
+        [
+          {
+            "node": "Workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workbook": {
+      "main": [
+        [
+          {
+            "node": "Validate workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate workbook": {
+      "main": [
+        [
+          {
+            "node": "Read workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read workbook": {
+      "main": [
+        [
+          {
+            "node": "Select live jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select live jobs": {
+      "main": [
+        [
+          {
+            "node": "Check visit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check visit": {
+      "main": [
+        [
+          {
+            "node": "Check invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check invoice": {
+      "main": [
+        [
+          {
+            "node": "Find sent record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find sent record": {
+      "main": [
+        [
+          {
+            "node": "Read candidate headers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read candidate headers": {
+      "main": [
+        [
+          {
+            "node": "Match provider records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match provider records": {
+      "main": [
+        [
+          {
+            "node": "Recheck workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck workbook": {
+      "main": [
+        [
+          {
+            "node": "Reconcile and audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile and audit": {
+      "main": [
+        [
+          {
+            "node": "Prepare batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare batch": {
+      "main": [
+        [
+          {
+            "node": "Publish observations and findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish observations and findings": {
+      "main": [
+        [
+          {
+            "node": "Review report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}

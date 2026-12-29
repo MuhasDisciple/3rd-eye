@@ -1,0 +1,14 @@
+.env
+.env.*
+.kept/
+*.sqlite*
+*.log
+*.pem
+*.key
+.n8n/
+node_modules/
+private/
+credentials*.json
+*.zip
+.DS_Store
+Thumbs.db

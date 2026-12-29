@@ -1,0 +1,9 @@
+{
+  "name": "3rd-eye",
+  "version": "0.1.0",
+  "description": "Operational risk detection and customer commitment verification in n8n",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "build": "node build.cjs", "test": "node --test", "connect": "node scripts/connect.cjs" }
+}

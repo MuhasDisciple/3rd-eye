@@ -1,0 +1,251 @@
+{
+  "name": "3rd Eye 10 | Rehearse a connected workflow",
+  "nodes": [
+    {
+      "id": "566f5920-c769-4ebe-86f5-18e687ba273e",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1492a6a3-12f4-435f-8620-49b06f70ad1c",
+      "name": "Read fictional systems",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        225,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function scenario(now) {\n  const caseId='JOB-104', revision='2';\n  const checks=[\n    {key:'visit',source:'Calendar',record:'evt104',expected:'2026-06-12',maxAgeSeconds:900},\n    {key:'fee',source:'Stripe',record:'in_104/il_104',expected:0,maxAgeSeconds:120},\n    {key:'delivery',source:'Gmail',record:'in_104/REV-2',expected:true,maxAgeSeconds:300},\n    {key:'finalization',source:'Billing',record:'in_104',expected:false,maxAgeSeconds:120}\n  ];\n  const observations=checks.flatMap(({key,source,record,expected})=>key==='delivery'?[]:[\n    {caseId,revision,key,source,record,observedAt:now,ok:true,proofId:'demo-'+key,\n      actual:key==='fee'?15000:key==='finalization'?true:expected}\n  ]);\n  return {caseId,revision,checks,observations};\n}\nreturn [{json:scenario(new Date().toISOString())}];"
+      }
+    },
+    {
+      "id": "4ab5113d-c12a-4b60-8b39-893e2790d20c",
+      "name": "Check before action",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "source": "parameter",
+        "workflowJson": "{\"name\":\"3rd Eye 09 | Check evidence from any workflow\",\"nodes\":[{\"id\":\"c9a063c4-9796-4fc5-8f1d-00028137ba72\",\"name\":\"From another workflow\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.1,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"4b0518ec-e19c-4171-8925-cfe84e0b5b30\",\"name\":\"Decide route\",\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[340,0],\"parameters\":{\"mode\":\"runOnceForAllItems\",\"language\":\"javaScript\",\"jsCode\":\"function evaluate(input, now) {\\n  const {caseId, revision, checks, observations} = input || {};\\n  const id = v => typeof v === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,159}$/.test(v);\\n  const scalar = v => typeof v === 'boolean' || Number.isSafeInteger(v) ||\\n    (typeof v === 'string' && v.length <= 512 && v.trim() !== '');\\n  const time = v => {\\n    if (typeof v !== 'string' || !/^\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d(?:\\\\.\\\\d{1,3})?Z$/.test(v)) return NaN;\\n    const ms = Date.parse(v);\\n    return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(v.slice(0,19)) ? ms : NaN;\\n  };\\n  const ms = time(now);\\n  if (!id(caseId) || !id(revision) || !Number.isFinite(ms) || !Array.isArray(checks) ||\\n      !checks.length || checks.length > 100 || !Array.isArray(observations) || observations.length > 200)\\n    throw Error('Expected caseId, revision, 1–100 checks and up to 200 observations.');\\n  const keys = new Set();\\n  for (const c of checks) {\\n    if (!c || ![c.key,c.source,c.record].every(id) || keys.has(c.key) || !scalar(c.expected) ||\\n        !Number.isInteger(c.maxAgeSeconds) || c.maxAgeSeconds < 1 || c.maxAgeSeconds > 86400)\\n      throw Error('Invalid or duplicate check. Specify key, source, record, expected and maxAgeSeconds.');\\n    keys.add(c.key);\\n  }\\n  if (observations.some(o => !o || !keys.has(o.key))) throw Error('Unexpected evidence key.');\\n  const results = checks.map(c => {\\n    const hits = observations.filter(o => o.key === c.key);\\n    const unknown = reason => ({key:c.key,source:c.source,record:c.record,status:'unknown',reason});\\n    if (hits.length !== 1) return unknown(hits.length ? 'Conflicting records' : 'Missing record');\\n    const o = hits[0];\\n    if (o.source !== c.source || o.record !== c.record || o.caseId !== caseId || o.revision !== revision)\\n      return unknown('Wrong source, record, case or revision');\\n    if (o.error != null || o.ok !== true || !id(o.proofId) || !scalar(o.actual) || typeof o.actual !== typeof c.expected)\\n      return unknown('Incomplete or invalid evidence');\\n    const age = ms - time(o.observedAt);\\n    if (!(age >= 0 && age <= c.maxAgeSeconds * 1000)) return unknown('Expired or invalid observation time');\\n    return {key:c.key,source:c.source,record:c.record,proofId:o.proofId,observedAt:o.observedAt,\\n      expiresAt:new Date(time(o.observedAt)+c.maxAgeSeconds*1000).toISOString(),\\n      expected:c.expected,actual:o.actual,status:o.actual === c.expected ? 'verified' : 'mismatch'};\\n  });\\n  const clear = results.every(r => r.status === 'verified');\\n  return {caseId,revision,checkedAt:now,route:clear?'clear':'review',\\n    validUntil:clear ? results.map(r=>r.expiresAt).sort()[0] : null,results};\\n}\\nconst now=new Date().toISOString();\\nreturn $input.all().map(({json},i)=>({json:evaluate(json,now),pairedItem:{item:i}}));\"}},{\"id\":\"1cc36e03-cef9-4996-8504-c9494fbfb589\",\"name\":\"Instructions\",\"type\":\"n8n-nodes-base.stickyNote\",\"typeVersion\":1,\"position\":[-55,-312],\"parameters\":{\"content\":\"This is GPT Astra speaking for anthony.\\n\\n## Called by a trusted parent\\nUse Execute Sub-workflow and wait for completion. Pass independent observations and trusted rules. See docs/CONNECT.md. Run 10 to try this without credentials.\",\"width\":680,\"height\":244,\"color\":4}}],\"connections\":{\"From another workflow\":{\"main\":[[{\"node\":\"Decide route\",\"type\":\"main\",\"index\":0}]]}},\"active\":false,\"settings\":{\"executionOrder\":\"v1\",\"saveDataErrorExecution\":\"none\",\"saveDataSuccessExecution\":\"none\",\"saveManualExecutions\":false,\"saveExecutionProgress\":false},\"pinData\":{},\"tags\":[]}",
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "6474f860-9c70-460c-846a-b4268a2c81a9",
+      "name": "Simulate a billing correction",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst first=$input.first().json;\nif(first.route!=='review')throw Error('Unexpected initial decision');\nconst input=$('Read fictional systems').first().json;\nconst observations=input.observations.map(o=>o.key==='visit'?o:{\n  ...o,proofId:'recheck-'+o.key,actual:o.key==='fee'?0:false,observedAt:new Date().toISOString()\n});\nreturn [{json:{...input,observations}}];"
+      }
+    },
+    {
+      "id": "29eb82a8-b5d9-4f1f-89ad-b5a06579de15",
+      "name": "Verify billing again",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "source": "parameter",
+        "workflowJson": "{\"name\":\"3rd Eye 09 | Check evidence from any workflow\",\"nodes\":[{\"id\":\"c9a063c4-9796-4fc5-8f1d-00028137ba72\",\"name\":\"From another workflow\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.1,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"4b0518ec-e19c-4171-8925-cfe84e0b5b30\",\"name\":\"Decide route\",\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[340,0],\"parameters\":{\"mode\":\"runOnceForAllItems\",\"language\":\"javaScript\",\"jsCode\":\"function evaluate(input, now) {\\n  const {caseId, revision, checks, observations} = input || {};\\n  const id = v => typeof v === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,159}$/.test(v);\\n  const scalar = v => typeof v === 'boolean' || Number.isSafeInteger(v) ||\\n    (typeof v === 'string' && v.length <= 512 && v.trim() !== '');\\n  const time = v => {\\n    if (typeof v !== 'string' || !/^\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d(?:\\\\.\\\\d{1,3})?Z$/.test(v)) return NaN;\\n    const ms = Date.parse(v);\\n    return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(v.slice(0,19)) ? ms : NaN;\\n  };\\n  const ms = time(now);\\n  if (!id(caseId) || !id(revision) || !Number.isFinite(ms) || !Array.isArray(checks) ||\\n      !checks.length || checks.length > 100 || !Array.isArray(observations) || observations.length > 200)\\n    throw Error('Expected caseId, revision, 1–100 checks and up to 200 observations.');\\n  const keys = new Set();\\n  for (const c of checks) {\\n    if (!c || ![c.key,c.source,c.record].every(id) || keys.has(c.key) || !scalar(c.expected) ||\\n        !Number.isInteger(c.maxAgeSeconds) || c.maxAgeSeconds < 1 || c.maxAgeSeconds > 86400)\\n      throw Error('Invalid or duplicate check. Specify key, source, record, expected and maxAgeSeconds.');\\n    keys.add(c.key);\\n  }\\n  if (observations.some(o => !o || !keys.has(o.key))) throw Error('Unexpected evidence key.');\\n  const results = checks.map(c => {\\n    const hits = observations.filter(o => o.key === c.key);\\n    const unknown = reason => ({key:c.key,source:c.source,record:c.record,status:'unknown',reason});\\n    if (hits.length !== 1) return unknown(hits.length ? 'Conflicting records' : 'Missing record');\\n    const o = hits[0];\\n    if (o.source !== c.source || o.record !== c.record || o.caseId !== caseId || o.revision !== revision)\\n      return unknown('Wrong source, record, case or revision');\\n    if (o.error != null || o.ok !== true || !id(o.proofId) || !scalar(o.actual) || typeof o.actual !== typeof c.expected)\\n      return unknown('Incomplete or invalid evidence');\\n    const age = ms - time(o.observedAt);\\n    if (!(age >= 0 && age <= c.maxAgeSeconds * 1000)) return unknown('Expired or invalid observation time');\\n    return {key:c.key,source:c.source,record:c.record,proofId:o.proofId,observedAt:o.observedAt,\\n      expiresAt:new Date(time(o.observedAt)+c.maxAgeSeconds*1000).toISOString(),\\n      expected:c.expected,actual:o.actual,status:o.actual === c.expected ? 'verified' : 'mismatch'};\\n  });\\n  const clear = results.every(r => r.status === 'verified');\\n  return {caseId,revision,checkedAt:now,route:clear?'clear':'review',\\n    validUntil:clear ? results.map(r=>r.expiresAt).sort()[0] : null,results};\\n}\\nconst now=new Date().toISOString();\\nreturn $input.all().map(({json},i)=>({json:evaluate(json,now),pairedItem:{item:i}}));\"}},{\"id\":\"1cc36e03-cef9-4996-8504-c9494fbfb589\",\"name\":\"Instructions\",\"type\":\"n8n-nodes-base.stickyNote\",\"typeVersion\":1,\"position\":[-55,-312],\"parameters\":{\"content\":\"This is GPT Astra speaking for anthony.\\n\\n## Called by a trusted parent\\nUse Execute Sub-workflow and wait for completion. Pass independent observations and trusted rules. See docs/CONNECT.md. Run 10 to try this without credentials.\",\"width\":680,\"height\":244,\"color\":4}}],\"connections\":{\"From another workflow\":{\"main\":[[{\"node\":\"Decide route\",\"type\":\"main\",\"index\":0}]]}},\"active\":false,\"settings\":{\"executionOrder\":\"v1\",\"saveDataErrorExecution\":\"none\",\"saveDataSuccessExecution\":\"none\",\"saveManualExecutions\":false,\"saveExecutionProgress\":false},\"pinData\":{},\"tags\":[]}",
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "5beb846e-2083-4633-8133-bd32bfe2fc17",
+      "name": "Simulate sent evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst second=$input.first().json;\nif(second.route!=='review'||second.results.find(r=>r.key==='delivery').status!=='unknown')\n  throw Error('The send must stay unverified');\nconst input=$('Simulate a billing correction').first().json;\nconst {caseId,revision}=input;\nreturn [{json:{...input,observations:[...input.observations,{\n  caseId,revision,source:'Gmail',key:'delivery',record:'in_104/REV-2',ok:true,actual:true,\n  proofId:'demo-message',observedAt:new Date().toISOString()\n}]}}];"
+      }
+    },
+    {
+      "id": "a532f157-28c3-4783-8d19-386f272d95a0",
+      "name": "Verify all four checks",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1450,
+        0
+      ],
+      "parameters": {
+        "source": "parameter",
+        "workflowJson": "{\"name\":\"3rd Eye 09 | Check evidence from any workflow\",\"nodes\":[{\"id\":\"c9a063c4-9796-4fc5-8f1d-00028137ba72\",\"name\":\"From another workflow\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.1,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"4b0518ec-e19c-4171-8925-cfe84e0b5b30\",\"name\":\"Decide route\",\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2,\"position\":[340,0],\"parameters\":{\"mode\":\"runOnceForAllItems\",\"language\":\"javaScript\",\"jsCode\":\"function evaluate(input, now) {\\n  const {caseId, revision, checks, observations} = input || {};\\n  const id = v => typeof v === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,159}$/.test(v);\\n  const scalar = v => typeof v === 'boolean' || Number.isSafeInteger(v) ||\\n    (typeof v === 'string' && v.length <= 512 && v.trim() !== '');\\n  const time = v => {\\n    if (typeof v !== 'string' || !/^\\\\d{4}-\\\\d\\\\d-\\\\d\\\\dT(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d(?:\\\\.\\\\d{1,3})?Z$/.test(v)) return NaN;\\n    const ms = Date.parse(v);\\n    return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(v.slice(0,19)) ? ms : NaN;\\n  };\\n  const ms = time(now);\\n  if (!id(caseId) || !id(revision) || !Number.isFinite(ms) || !Array.isArray(checks) ||\\n      !checks.length || checks.length > 100 || !Array.isArray(observations) || observations.length > 200)\\n    throw Error('Expected caseId, revision, 1–100 checks and up to 200 observations.');\\n  const keys = new Set();\\n  for (const c of checks) {\\n    if (!c || ![c.key,c.source,c.record].every(id) || keys.has(c.key) || !scalar(c.expected) ||\\n        !Number.isInteger(c.maxAgeSeconds) || c.maxAgeSeconds < 1 || c.maxAgeSeconds > 86400)\\n      throw Error('Invalid or duplicate check. Specify key, source, record, expected and maxAgeSeconds.');\\n    keys.add(c.key);\\n  }\\n  if (observations.some(o => !o || !keys.has(o.key))) throw Error('Unexpected evidence key.');\\n  const results = checks.map(c => {\\n    const hits = observations.filter(o => o.key === c.key);\\n    const unknown = reason => ({key:c.key,source:c.source,record:c.record,status:'unknown',reason});\\n    if (hits.length !== 1) return unknown(hits.length ? 'Conflicting records' : 'Missing record');\\n    const o = hits[0];\\n    if (o.source !== c.source || o.record !== c.record || o.caseId !== caseId || o.revision !== revision)\\n      return unknown('Wrong source, record, case or revision');\\n    if (o.error != null || o.ok !== true || !id(o.proofId) || !scalar(o.actual) || typeof o.actual !== typeof c.expected)\\n      return unknown('Incomplete or invalid evidence');\\n    const age = ms - time(o.observedAt);\\n    if (!(age >= 0 && age <= c.maxAgeSeconds * 1000)) return unknown('Expired or invalid observation time');\\n    return {key:c.key,source:c.source,record:c.record,proofId:o.proofId,observedAt:o.observedAt,\\n      expiresAt:new Date(time(o.observedAt)+c.maxAgeSeconds*1000).toISOString(),\\n      expected:c.expected,actual:o.actual,status:o.actual === c.expected ? 'verified' : 'mismatch'};\\n  });\\n  const clear = results.every(r => r.status === 'verified');\\n  return {caseId,revision,checkedAt:now,route:clear?'clear':'review',\\n    validUntil:clear ? results.map(r=>r.expiresAt).sort()[0] : null,results};\\n}\\nconst now=new Date().toISOString();\\nreturn $input.all().map(({json},i)=>({json:evaluate(json,now),pairedItem:{item:i}}));\"}},{\"id\":\"1cc36e03-cef9-4996-8504-c9494fbfb589\",\"name\":\"Instructions\",\"type\":\"n8n-nodes-base.stickyNote\",\"typeVersion\":1,\"position\":[-55,-312],\"parameters\":{\"content\":\"This is GPT Astra speaking for anthony.\\n\\n## Called by a trusted parent\\nUse Execute Sub-workflow and wait for completion. Pass independent observations and trusted rules. See docs/CONNECT.md. Run 10 to try this without credentials.\",\"width\":680,\"height\":244,\"color\":4}}],\"connections\":{\"From another workflow\":{\"main\":[[{\"node\":\"Decide route\",\"type\":\"main\",\"index\":0}]]}},\"active\":false,\"settings\":{\"executionOrder\":\"v1\",\"saveDataErrorExecution\":\"none\",\"saveDataSuccessExecution\":\"none\",\"saveManualExecutions\":false,\"saveExecutionProgress\":false},\"pinData\":{},\"tags\":[]}",
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "f90d4089-16a3-4d32-8c2c-fe6380ddf38b",
+      "name": "Inspect decisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1690,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst stages=[$('Check before action').first().json,$('Verify billing again').first().json,$input.first().json];\nif(stages[2].route!=='clear')throw Error('Expected complete fictional evidence');\nreturn [{json:{simulation:true,providerWrites:0,routes:stages.map(s=>s.route),stages}}];"
+      }
+    },
+    {
+      "id": "5247560b-c086-4b4d-8266-9ed82c8f0e3b",
+      "name": "Run this example",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -55,
+        -312
+      ],
+      "parameters": {
+        "content": "This is GPT Astra speaking for anthony.\n\n## Execute workflow • fictional records only\nEach sub-workflow call embeds workflow 09. No credentials required. Open Inspect decisions to compare evidence across three reads.",
+        "width": 790,
+        "height": 244,
+        "color": 4
+      }
+    },
+    {
+      "id": "7cebec61-ab72-4257-8d7d-0a9829c47a2c",
+      "name": "Expected outcome",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -312
+      ],
+      "parameters": {
+        "content": "## Review → review → clear\nFixing the draft leaves delivery unknown. Only a separate sent record clears that check. The gate makes no external change. Connect your own reads following docs/CONNECT.md.",
+        "width": 950,
+        "height": 244,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Read fictional systems",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read fictional systems": {
+      "main": [
+        [
+          {
+            "node": "Check before action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check before action": {
+      "main": [
+        [
+          {
+            "node": "Simulate a billing correction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate a billing correction": {
+      "main": [
+        [
+          {
+            "node": "Verify billing again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify billing again": {
+      "main": [
+        [
+          {
+            "node": "Simulate sent evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate sent evidence": {
+      "main": [
+        [
+          {
+            "node": "Verify all four checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify all four checks": {
+      "main": [
+        [
+          {
+            "node": "Inspect decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}

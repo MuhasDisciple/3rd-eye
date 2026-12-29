@@ -1,0 +1,655 @@
+{
+  "name": "3rd Eye 04 | Review queue",
+  "nodes": [
+    {
+      "id": "c3cf5a60-770e-4ec8-8415-164c3958eacc",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -90,
+        -375
+      ],
+      "parameters": {
+        "content": "This is GPT Astra speaking for anthony.\n\n## 3rd Eye / Reviewer setup\n1. Use an n8n version that offers Form Trigger 2.6 and Form 2.6. Keep n8n User Auth, workflow execution permission and user output enabled.\n2. Set spreadsheetUrl in Workbook. Connect the same Google Sheets credential to Read findings, Refresh findings and Append review.\n3. Test with sample records first. Share the production form URL only with authorized reviewers after publishing. All reviewers can see every active finding in this workbook.",
+        "width": 690,
+        "height": 320,
+        "color": 4
+      }
+    },
+    {
+      "id": "770c504b-5e3a-4513-89b7-9bf034ce919a",
+      "name": "Scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1330,
+        -325
+      ],
+      "parameters": {
+        "content": "## Review policy\nA reviewer can acknowledge a finding or request a recheck. A request is a log entry for the operator. This workflow does not start a new audit, close a finding, send mail or change billing.\n\nThe queue shows up to 25 results. Reopen the form with an exact finding ID to locate a particular record.",
+        "width": 590,
+        "height": 260,
+        "color": 5
+      }
+    },
+    {
+      "id": "f33a1e5c-9c83-4d4d-8921-cd7189afc963",
+      "name": "Protect the review log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -325
+      ],
+      "parameters": {
+        "content": "## Check before recording\nThe current record must still match the displayed snapshot. Decisions expire after 30 minutes. Only the Reviews tab receives writes.\n\nGoogle Sheets cannot guarantee an atomic read and append. Compare the recorded revision with Findings before following up. Check Reviews before resubmitting after a connection failure.",
+        "width": 650,
+        "height": 255,
+        "color": 3
+      }
+    },
+    {
+      "id": "b80899d3-9541-444b-8b33-c061a8c89ec0",
+      "name": "Review queue",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "requireExecuteAccess": true,
+        "formTitle": "3rd Eye | Review queue",
+        "formDescription": "Review active findings. Leave the search blank to see the first 25 results.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Search",
+              "fieldName": "Search",
+              "fieldType": "text",
+              "placeholder": "Customer, job, owner or finding ID"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "includeUserInOutput": true,
+          "buttonLabel": "Open queue",
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "273daa1a-d7b2-4f00-8d06-fd290ca00eae"
+    },
+    {
+      "id": "c552ba32-3676-4d9a-8bfd-e6e24583ecc9",
+      "name": "Workbook",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "867be54f-6ca5-42c1-824e-30abb98b8dd2",
+              "name": "spreadsheetUrl",
+              "value": "PASTE_GOOGLE_SHEETS_URL_HERE",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "1cc5cefb-3069-4254-8dc7-189550e93641",
+      "name": "Check access",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return (function checkAccess($input,$) {\n  const form = $('Review queue').first().json;\n  const url = String($input.first().json.spreadsheetUrl || '').trim();\n  if (!form.user?.id || !form.user?.email)\n    throw Error('Sign in to n8n with workflow execution permission. Keep Include User in Output enabled.');\n  if (!/^https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[a-zA-Z0-9_-]{15,}(?:[/?#]|$)/.test(url))\n    throw Error('Set spreadsheetUrl in Workbook to the Google Sheets URL and try again.');\n  if (['Finding','Decision','Note'].some(k=>Object.prototype.hasOwnProperty.call(form.formQueryParameters||{},k)))\n    throw Error('Open the original form URL without preselected review fields.');\n  return [{json:{authenticated:true}}];\n})($input,$);"
+      }
+    },
+    {
+      "id": "773a4c18-08e8-4f32-8be2-269aa6270518",
+      "name": "Read findings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Workbook').first().json.spreadsheetUrl.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Findings"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3a2db9ab-adb7-4946-8323-7c5fb10db3be",
+      "name": "Build queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return (function buildQueue($input,$) {\n  const rows=$input.all().map(i=>i.json);\n  const search=String($('Review queue').first().json.Search||'').trim().toLowerCase();\n  const priority=['mismatch','overdue','unknown','pending'];\n  const columns=['finding_id','revision','check','status','active','job_id','customer','detail','evidence','owner','observed_at'];\n  const clean=r=>Object.fromEntries(columns.map(k=>[k,String(r[k]??'').trim()]));\n  const data=rows.map(clean);\n  const count=new Map();\n  for(const r of data)count.set(r.finding_id,(count.get(r.finding_id)||0)+1);\n  const choices=[];\n  let blocked=0;\n  for(const row of data){\n    if(columns.every(k=>!row[k])||row.active==='no'||row.status==='verified')continue;\n    if(!row.finding_id||!row.revision||!row.job_id||count.get(row.finding_id)!==1||\n       row.active!=='yes'||!priority.includes(row.status)||\n       !['fee','visit','delivery','external','unbilled','finalization'].includes(row.check)||\n       [row.finding_id,row.revision].some(x=>/^[=+@-]|[\\x00-\\x1F]/.test(x))){\n      blocked++;\n      continue;\n    }\n    if([row.job_id,row.customer,row.finding_id,row.owner].some(x=>x.toLowerCase().includes(search)))\n      choices.push(row);\n  }\n  const rank=(r)=>search&&r.finding_id.toLowerCase()===search?-1:priority.indexOf(r.status);\n  choices.sort((a,b)=>rank(a)-rank(b)||a.observed_at.localeCompare(b.observed_at)||a.finding_id.localeCompare(b.finding_id));\n  // Dropdown text contains only bounded, inert names. Match it against this execution's snapshot.\n  const label=x=>x.replace(/[^\\p{L}\\p{M}\\p{N} ._-]/gu,' ').replace(/\\s+/g,' ').trim().slice(0,45);\n  const options=choices.slice(0,25).map((record,n)=>({\n    option:[String(n+1),record.status.toUpperCase(),label(record.job_id),record.check,label(record.customer)].filter(Boolean).join(' / '),\n    record\n  }));\n  let summary='Showing '+options.length+' of '+choices.length+' matching active findings. Search by finding ID to reach a specific record.';\n  if(blocked)summary+=' Excluded '+blocked+' incomplete or ambiguous records. Check the Findings tab.';\n  const fields=[{fieldType:'html',html:'<p>'+summary+'</p>'},\n    {fieldType:'dropdown',fieldLabel:'Finding',requiredField:true,\n      fieldOptions:{values:options.map(x=>({option:x.option}))}}];\n  return [{json:{ok:options.length>0,blocked,options,fields,opened:Date.now(),\n    message:blocked?'Some records are incomplete or ambiguous. Inspect the Findings tab.':'No matching active findings. Start a new search to check another job.'}}];\n})($input,$);"
+      }
+    },
+    {
+      "id": "e6ed9086-a770-4618-881d-d174205ca9ec",
+      "name": "Any matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "85827530-b05d-43f0-857b-a00d800bea01",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "30d97594-2a9e-4302-84fb-ac0990b3736f",
+      "name": "No selection",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        230
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "No matching records",
+        "completionMessage": "={{ $('Build queue').first().json.message }}",
+        "options": {}
+      },
+      "webhookId": "c07e5f6d-9851-4e46-84fc-a411991c7226"
+    },
+    {
+      "id": "fb86228a-4ed4-4c4a-87e3-cc826799d5a0",
+      "name": "Select a finding",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "page",
+        "defineForm": "json",
+        "jsonOutput": "={{ $('Build queue').first().json.fields }}",
+        "options": {
+          "formTitle": "3rd Eye | Active findings",
+          "formDescription": "Choose a record to inspect the evidence before recording a decision.",
+          "buttonLabel": "View evidence"
+        }
+      },
+      "webhookId": "02afc358-e22c-4b61-8e7a-bafdfbecbf17"
+    },
+    {
+      "id": "346fac61-6575-49e4-8193-91bf4e88ba4d",
+      "name": "Prepare review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return (function prepareReview($input,$){\n  const page=$input.first().json;\n  const user=$('Review queue').first().json.user;\n  const queue=$('Build queue').first().json;\n  if(!user?.id||page.user?.id!==user.id)throw Error('The reviewer changed. Restart the review.');\n  const row=queue.options.find(x=>x.option===page.Finding)?.record;\n  if(!row)throw Error('The selection was invalid. Restart the review.');\n  const escape=x=>x.replace(/[&<>\"'{}$]/g,c=>'&#'+c.charCodeAt(0)+';');\n  const lines=[['Customer',row.customer],['Job',row.job_id],['Check',row.check],['Status',row.status],\n    ['Detail',row.detail],['Evidence',row.evidence],['Owner',row.owner],['Observed',row.observed_at],\n    ['Finding',row.finding_id],['Revision',row.revision]];\n  const html=lines.map(([k,v])=>'<p><strong>'+k+'</strong><br>'+escape(v||'Unavailable')+'</p>').join('');\n  const fields=[{fieldType:'html',html},\n    {fieldType:'radio',fieldLabel:'Decision',requiredField:true,\n      fieldOptions:{values:[{option:'Acknowledge'},{option:'Request recheck'}]}},\n    {fieldType:'textarea',fieldLabel:'Note',placeholder:'Optional. Up to 500 characters. Do not include confidential details.'}];\n  return [{json:{row,fields}}];\n})($input,$);"
+      }
+    },
+    {
+      "id": "1bd5d38b-0dc7-4303-8bfb-f7298396743b",
+      "name": "Review a finding",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "operation": "page",
+        "defineForm": "json",
+        "jsonOutput": "={{ $('Prepare review').first().json.fields }}",
+        "options": {
+          "formTitle": "3rd Eye | Review evidence",
+          "formDescription": "Both actions only record a decision. A recheck request requires operator follow-up.",
+          "buttonLabel": "Record decision"
+        }
+      },
+      "webhookId": "46db6a1c-d8f4-4f6b-8f1f-a34b49b0da55"
+    },
+    {
+      "id": "b2a21b40-f920-458d-85b9-6b67b13d14d2",
+      "name": "Refresh findings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Workbook').first().json.spreadsheetUrl.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Findings"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5875ef57-3ec0-47b1-8908-cc87a26d508e",
+      "name": "Compare snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return (function revalidate($input,$){\n  const original=$('Prepare review').first().json.row;\n  const input=$('Review a finding').first().json;\n  const actor=$('Review queue').first().json.user;\n  const opened=$('Build queue').first().json.opened;\n  const reject=message=>[{json:{ok:false,message}}];\n  if(!actor?.id||!actor.email||input.user?.id!==actor.id||input.user?.email!==actor.email)\n    return reject('The signed-in reviewer changed. Reopen the review queue.');\n  if(!Number.isFinite(opened)||Date.now()-opened>1800000)\n    return reject('The review window expired. Reopen the queue to see current evidence.');\n  const decision=input.Decision==='Acknowledge'?'acknowledge':input.Decision==='Request recheck'?'request_recheck':'';\n  const note=input.Note??'';\n  if(!decision||typeof note!=='string'||note.length>500)\n    return reject('Choose a valid decision and limit the note to 500 characters.');\n  const rows=$input.all().map(i=>i.json).filter(r=>String(r.finding_id??'').trim()===original.finding_id);\n  if(rows.length!==1||rows[0].active!=='yes'||rows[0].status==='verified'||\n     Object.keys(original).some(k=>String(rows[0][k]??'').trim()!==original[k]))\n    return reject('The finding changed, closed or became ambiguous. Reopen the queue to review fresh evidence.');\n  // The sheet is append-only. Retain the revision even if a subsequent sync updates Findings.\n  const text=s=>/^[\\s\\u0000-\\u001f]*[=+@-]/.test(s)?\"'\"+s:s;\n  return [{json:{ok:true,review:{finding_id:original.finding_id,revision:original.revision,\n    decision,reviewer:text(actor.email),reviewed_at:new Date().toISOString(),note:text(note.trim())}}}];\n})($input,$);"
+      }
+    },
+    {
+      "id": "1b8d8626-cb3e-4fea-8d7c-0cb09baec7f8",
+      "name": "Still current?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "575ca72e-f314-46ec-880a-5475aa3bf4df",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f674d4c4-793c-4b03-8fcf-ee2864baf895",
+      "name": "Review declined",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2640,
+        230
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "No decision recorded",
+        "completionMessage": "={{ $('Compare snapshot').first().json.message }}",
+        "options": {}
+      },
+      "webhookId": "495fb8cd-3df0-4306-823e-83edccf0f801"
+    },
+    {
+      "id": "12a82839-bf67-4c96-8d33-f3193b1b4097",
+      "name": "Append review",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Workbook').first().json.spreadsheetUrl.trim() }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Reviews"
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "useAppend": true
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "finding_id": "={{ $json.review.finding_id }}",
+            "revision": "={{ $json.review.revision }}",
+            "decision": "={{ $json.review.decision }}",
+            "reviewer": "={{ $json.review.reviewer }}",
+            "reviewed_at": "={{ $json.review.reviewed_at }}",
+            "note": "={{ $json.review.note }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "finding_id",
+              "displayName": "finding_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revision",
+              "displayName": "revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewer",
+              "displayName": "reviewer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "7a220044-629a-427c-8b8c-3cebdb402571",
+      "name": "Review receipt",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Decision recorded",
+        "completionMessage": "Your entry is in Reviews. The finding remains open. Reopen the original form to review another item.",
+        "options": {}
+      },
+      "webhookId": "ed673a19-207b-4333-8127-cacad439ce6c"
+    }
+  ],
+  "connections": {
+    "Review queue": {
+      "main": [
+        [
+          {
+            "node": "Workbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workbook": {
+      "main": [
+        [
+          {
+            "node": "Check access",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check access": {
+      "main": [
+        [
+          {
+            "node": "Read findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read findings": {
+      "main": [
+        [
+          {
+            "node": "Build queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build queue": {
+      "main": [
+        [
+          {
+            "node": "Any matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any matches?": {
+      "main": [
+        [
+          {
+            "node": "Select a finding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No selection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select a finding": {
+      "main": [
+        [
+          {
+            "node": "Prepare review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare review": {
+      "main": [
+        [
+          {
+            "node": "Review a finding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review a finding": {
+      "main": [
+        [
+          {
+            "node": "Refresh findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh findings": {
+      "main": [
+        [
+          {
+            "node": "Compare snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare snapshot": {
+      "main": [
+        [
+          {
+            "node": "Still current?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still current?": {
+      "main": [
+        [
+          {
+            "node": "Append review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review declined",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append review": {
+      "main": [
+        [
+          {
+            "node": "Review receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

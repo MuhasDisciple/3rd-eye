@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>3rd Eye • Operations</title>
+<style>/*CSS*/</style>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="39" height="36" viewBox="0 0 40 36" aria-hidden="true"><path d="M2 21Q20 -6 38 21Q20 44 2 21Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="#97ead2"/><circle cx="20" cy="20" r="3" fill="#10283a"/><path d="M20 0v6M7 4l4 5M33 4l-4 5" stroke="#97ead2" stroke-width="2.5"/></svg>3rd Eye</div>
+  <nav><button data-tab="inbox">Review queue</button><button data-tab="changes">Changes</button><button data-tab="gate">Test a rule</button><button data-tab="setup">Workflows</button></nav>
+  <button id="open">↑ &nbsp; Open report</button><input hidden type="file" accept=".json" id="upload">
+</div></header>
+<main class="wrap">
+  <div role="alert" id="error" hidden></div>
+  <section id="inbox">
+    <div class="top"><div><div class="label" id="mode"></div><h1>Promise review</h1></div><div class="actions"><button id="reset">Reset demo</button><button id="save">↓ &nbsp; Export report</button></div></div>
+    <div id="warning" hidden></div>
+    <div id="stats"></div>
+    <div class="split"><aside><div class="filters"><input type="search" placeholder="Search cases or evidence" aria-label="Search cases" id="search"><select id="filter" aria-label="Filter cases"><option value="all">All cases</option><option value="urgent">Urgent</option><option value="open">Open</option><option value="clear">Verified</option></select></div><div id="list"></div></aside>
+    <div id="case" aria-live="polite"></div></div>
+  </section>
+  <section id="changes" hidden>
+    <div class="top"><div><div class="label">Previous scan → Current scan</div><h1>What changed</h1></div></div>
+    <p id="comparison"></p>
+    <div id="events" class="box"></div>
+  </section>
+  <section id="gate" hidden>
+    <div class="top"><div><div class="label">Workflow 09 &nbsp; / &nbsp; Sandbox</div><h1>Test a rule</h1></div><button id="fresh">Reload example</button></div>
+    <p>Edit the checks and observations, then evaluate them locally. Use fixed rules from a trusted workflow and evidence from independent reads. A clear result grants no permission to act.</p>
+    <div class="tester"><div><textarea id="payload" spellcheck="false" aria-label="Rule JSON"></textarea><button class="primary" id="run">Evaluate evidence →</button></div><div id="result" aria-live="polite"></div></div>
+  </section>
+  <section id="setup" hidden>
+    <div class="top"><div><div class="label">n8n &nbsp; / &nbsp; Local setup</div><h1>Connect workflows</h1></div></div>
+    <div class="box"><h2>One workbook for the team</h2><p>Run 01 once in n8n. Paste its private Sheets URL here to configure downloads 02–08. Attach credentials inside n8n. All imports start inactive. Keep configured files private.</p>
+    <div class="config"><input id="url" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Workbook URL"><button class="primary" id="apply">Configure downloads</button></div><p id="configured" role="status"></p></div>
+    <div id="workflowList"></div>
+  </section>
+  <footer>3rd Eye &nbsp; / &nbsp; Offline workspace &nbsp; · &nbsp; Files stay in this browser tab. Refresh to discard changes.</footer>
+</main>
+<script>/*APP*/</script></body></html>

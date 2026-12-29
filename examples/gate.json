@@ -1,0 +1,69 @@
+{
+  "caseId": "JOB-104",
+  "revision": "2",
+  "checks": [
+    {
+      "key": "visit",
+      "source": "Calendar",
+      "record": "evt104",
+      "expected": "2026-06-12",
+      "maxAgeSeconds": 900
+    },
+    {
+      "key": "fee",
+      "source": "Stripe",
+      "record": "in_104/il_104",
+      "expected": 0,
+      "maxAgeSeconds": 120
+    },
+    {
+      "key": "delivery",
+      "source": "Gmail",
+      "record": "in_104/REV-2",
+      "expected": true,
+      "maxAgeSeconds": 300
+    },
+    {
+      "key": "finalization",
+      "source": "Billing",
+      "record": "in_104",
+      "expected": false,
+      "maxAgeSeconds": 120
+    }
+  ],
+  "observations": [
+    {
+      "caseId": "JOB-104",
+      "revision": "2",
+      "key": "visit",
+      "source": "Calendar",
+      "record": "evt104",
+      "observedAt": "2026-06-11T13:00:00.000Z",
+      "ok": true,
+      "proofId": "demo-visit",
+      "actual": "2026-06-12"
+    },
+    {
+      "caseId": "JOB-104",
+      "revision": "2",
+      "key": "fee",
+      "source": "Stripe",
+      "record": "in_104/il_104",
+      "observedAt": "2026-06-11T13:00:00.000Z",
+      "ok": true,
+      "proofId": "demo-fee",
+      "actual": 15000
+    },
+    {
+      "caseId": "JOB-104",
+      "revision": "2",
+      "key": "finalization",
+      "source": "Billing",
+      "record": "in_104",
+      "observedAt": "2026-06-11T13:00:00.000Z",
+      "ok": true,
+      "proofId": "demo-finalization",
+      "actual": true
+    }
+  ]
+}

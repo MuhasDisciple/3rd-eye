@@ -1,0 +1,90 @@
+{
+  "Jobs": [
+    {
+      "job_id": "JOB-104",
+      "mode": "sample",
+      "customer": "John Rivera",
+      "owner": "Operations",
+      "terms_revision": "1",
+      "promise": "I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow.",
+      "source": "Sent email · June 9, 2026 · M-81",
+      "customer_email": "john@example.com",
+      "expected_date": "2026-06-12",
+      "fee_cents": "15000",
+      "deadline": "2026-06-10T21:00:00.000Z",
+      "promised_at": "2026-06-09T15:00:00.000Z",
+      "event_id": "evt104",
+      "invoice_id": "in_104",
+      "fee_line_id": "il_104",
+      "revision_token": "REV-2",
+      "billable_completed_at": ""
+    },
+    {
+      "job_id": "JOB-105",
+      "mode": "sample",
+      "customer": "Morgan Lee",
+      "owner": "Billing",
+      "terms_revision": "1",
+      "promise": "Bill the completed service.",
+      "source": "Work order 105",
+      "customer_email": "morgan@example.com",
+      "expected_date": "",
+      "fee_cents": "",
+      "deadline": "",
+      "promised_at": "2026-06-09T15:00:00.000Z",
+      "event_id": "",
+      "invoice_id": "",
+      "fee_line_id": "",
+      "revision_token": "",
+      "billable_completed_at": "2026-06-07T15:00:00Z"
+    }
+  ],
+  "Evidence": [
+    {
+      "job_id": "JOB-104",
+      "terms_revision": "1",
+      "observed_at": "2026-06-11T13:00:00.000Z",
+      "snapshot_json": "{\"observedAt\":\"2026-06-11T13:00:00.000Z\",\"visit\":{\"id\":\"evt104\",\"date\":\"2026-06-12\",\"proof\":\"Calendar · evt104 · confirmed for June 12\"},\"fee\":{\"id\":\"in_104\",\"cents\":15000,\"proof\":\"Invoice in_104 · installation line il_104 · v1\"},\"delivery\":{\"id\":\"in_104\",\"sentAt\":null,\"complete\":true,\"proof\":\"Demo outbox · in_104 · REV-2 absent in complete log\"},\"stage\":\"draft\"}",
+      "binding": "sample"
+    }
+  ],
+  "Imports": [
+    {
+      "job_id": "JOB-104",
+      "source": "basebase",
+      "payload_json": "{\"memories\":[{\"id\":\"m1\",\"category\":\"Service\",\"content\":\"The office agreed to waive installation.\",\"updated_at\":\"2026-06-09T15:00:00.000Z\"}]}",
+      "enabled": "yes"
+    },
+    {
+      "job_id": "JOB-104",
+      "source": "the_machine",
+      "payload_json": "{\"id\":\"p1\",\"direction\":\"mine\",\"what\":\"Confirm the new appointment by telephone.\",\"who\":\"John Rivera\",\"due\":\"2026-06-10\",\"state\":\"open\",\"made_at\":\"2026-06-09T15:00:00.000Z\",\"sources\":[\"M-81\"]}",
+      "enabled": "yes"
+    },
+    {
+      "job_id": "JOB-104",
+      "source": "promise_ledger",
+      "payload_json": "{\"analysis\":{\"account\":{\"kind\":\"sample\",\"name\":\"John Rivera\",\"id\":\"acct1\"},\"asOf\":\"2026-06-11T13:00:00.000Z\",\"sources\":[{\"id\":\"a\",\"accountId\":\"acct1\",\"text\":\"I moved your visit to Friday, June 12 and waived the $150 installation fee. I’ll send the revised invoice by 5 pm tomorrow.\"}],\"commitments\":[{\"id\":\"pl1\",\"title\":\"Waiver\",\"intent\":\"committed\",\"verdict\":\"verify\",\"evidence\":[{\"sourceId\":\"a\",\"quote\":\"waived the $150 installation fee\"}]}]}}",
+      "enabled": "yes"
+    },
+    {
+      "job_id": "JOB-104",
+      "source": "etherlabs",
+      "payload_json": "{\"finding_key\":\"ex1\",\"customer_id\":\"example01\",\"rule_id\":\"unit_rate\",\"outcome\":\"finding\",\"severity\":\"high\",\"currency\":\"USD\",\"expected_value\":\"80.00\",\"actual_value\":\"60.00\",\"difference\":\"20.00\",\"evidence\":{\"reason\":\"Sample rate difference to investigate.\"}}",
+      "enabled": "yes"
+    },
+    {
+      "job_id": "JOB-104",
+      "source": "connectai",
+      "payload_json": "{\"structuredContent\":{\"passages\":[{\"chunkId\":\"a1\",\"text\":\"Service call confirmed by dispatch.\",\"score\":0.85,\"sourceType\":\"note\",\"occurredAt\":\"2026-06-09T15:00:00.000Z\",\"breadcrumb\":\"Service notes\"}]}}",
+      "enabled": "yes"
+    }
+  ],
+  "Health": [
+    {
+      "last_audit_utc": "2026-06-11T13:00:00.000Z",
+      "jobs_open": "2",
+      "instructions": "Sample records only. Run 3rd Eye 02 to refresh the audit."
+    }
+  ]
+}
