@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {read}=require('../scripts/connect.cjs');
-const sources=['book','core','bridge','audit','gate','connect','compare'].flatMap(name=>Object.values(require('../src/'+name+'.cjs')));
+const sources=['book','core','bridge','audit','gate','connect','compare','brief'].flatMap(name=>Object.values(require('../src/'+name+'.cjs')));
 sources.push(require('../src/hub.cjs').report);
 const load=file=>fs.readFileSync(path.join(__dirname,file),'utf8').replace(/\r\n/g,'\n');
 const app=['"use strict";','const templates='+JSON.stringify(read()).replace(/</g,'\\u003c')+';',

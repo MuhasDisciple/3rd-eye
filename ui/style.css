@@ -78,3 +78,44 @@ textarea{width:100%;min-height:440px;resize:vertical}
 .empty{padding:20px}
 @media(max-width:910px){.wrap{padding:0 17px}.bar{gap:15px}nav{gap:7px}.split{grid-template-columns:290px minmax(0,1fr);gap:12px}.metric{padding:0 13px}#case{padding:17px}}
 @media(max-width:745px){.bar,.top,.config{flex-wrap:wrap}.bar{height:auto;padding-top:13px;gap:9px}nav{order:3;width:100%;height:46px;justify-content:space-between}nav button{font-size:13px}.top{margin:17px 0}.split,.tester{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr;row-gap:14px;margin-bottom:13px}.metric b{font-size:23px}.metric:nth-child(3){border:0}.job{padding:10px 15px}.job p{margin:0}.filters{padding:11px}#list{max-height:210px;overflow:auto}.config input{flex-basis:100%}.name{flex-wrap:wrap}.box,#result{padding:16px}h1{font-size:29px}.summary{gap:4px}.tag{font-size:11px;padding:4px 7px}blockquote{font-size:15px}.row button{font-size:12px;padding:8px}.actions{gap:6px}.actions button{font-size:13px}}
+.sunrise{background:#e0f2ef;border-radius:17px;position:relative;overflow:hidden;isolation:isolate}
+.sunrise svg{position:absolute;right:0;bottom:0;height:100%;width:47%;z-index:-1}
+.intro{padding:32px;width:63%}
+.intro h2{font-size:clamp(24px,3vw,34px);letter-spacing:-1.2px;line-height:1.24;color:#103d40}
+.intro p{margin-top:8px;font-size:15px;color:#30565c;font-weight:500}
+.columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:26px}
+.columns h3{margin:24px 0 12px}
+.paper{background:white;border:1px solid var(--line);border-radius:15px;overflow-wrap:anywhere;overflow:hidden;box-shadow:0 3px 5px #12283a03}
+.task,.quiet{padding:23px 25px;margin-bottom:15px}
+.jobline,.practice,.checkrow{display:flex;align-items:center;gap:10px}
+.jobline,.practice,.draft{font-size:13px;color:var(--muted);font-weight:550}
+.jobline,.task .actions,.practice{flex-wrap:wrap}
+.task h2{margin:13px 0 4px;line-height:1.25;font-size:23px;letter-spacing:-.7px}
+.task p{font-size:15px}
+.advice{padding-left:14px;border-left:3px solid #65b9a5;margin:16px 0 20px}
+.practice,#gone{display:flex;justify-content:space-between;align-items:center;margin:18px -25px -23px;padding:10px 25px;background:#f5faf9;border-top:1px solid #e1efeb}
+.practice button,#gone button{border:none;padding:5px 0;background:transparent;color:#006c61;font-size:13px}
+.practice button:hover,#gone button:hover{text-decoration:underline}
+.draft{margin-top:16px}
+.draft textarea{min-height:125px;font-family:inherit;font-size:14px;resize:vertical;display:block;margin:6px 0;color:#142e40}
+.checkrow{width:100%;font-weight:400;text-align:left;align-items:flex-start;padding:18px 20px;border:none;border-radius:0}
+.checkrow:focus-visible{outline-offset:-4px}
+.checkrow+.checkrow{border-top:1px solid var(--line)}
+.checkrow>span:nth-child(2){min-width:0;flex:1}
+.checkrow b{font-size:15px}
+.checkrow em{font-style:normal;color:#006c61;font-size:12px;display:inline-block;margin-left:4px}
+.round{display:grid;place-items:center;border-radius:50%;background:#def5ed;color:#006c61;width:25px;height:25px;font-weight:bold}
+.checkrow span span,.explain p{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.checkrow>span:last-child{font-size:20px;color:#758e96}
+.explain{padding:20px 10px;color:#496372;font-size:13px}
+#gone,#caution{margin:14px 0 0;color:#754519;background:#fff2dc;border:1px solid #edd7b3;padding:12px 15px;font-size:14px;border-radius:12px;gap:8px;flex-wrap:wrap}
+#caution{margin:0 0 14px}
+#gone[hidden]{display:none}
+@media(max-width:1040px){.bar{gap:16px}nav{gap:8px}.columns{gap:16px}.intro{padding:25px}.sunrise svg{width:42%}}
+@media(max-width:850px){.bar{flex-wrap:wrap;height:auto;gap:6px;padding-top:12px}nav{order:3;width:100%;height:46px;justify-content:space-between}.columns{grid-template-columns:minmax(0,1fr);gap:0}.intro{width:72%;padding:22px}.sunrise svg{width:34%;opacity:.7;mask-image:linear-gradient(to right,transparent,#000 50%)}}
+@media(max-width:600px){.top{gap:12px}#brief .top{align-items:start;flex-direction:column}#brief .actions button{min-height:39px}.intro{width:75%;padding:19px 0 19px 17px}.intro h2{font-size:23px;letter-spacing:-.8px}.intro p{font-size:13px}.sunrise svg{width:39%;height:85px}.task,.quiet{padding:17px}.task h2{font-size:21px}.task p,.advice{font-size:14px}.practice{margin:17px -17px -17px;padding:9px 17px}.columns h3{margin:18px 0 9px}.jobline{font-size:12px;gap:7px}.checkrow{padding:15px}.draft textarea{min-height:190px}.label{letter-spacing:1px}nav button{padding:0 3px}.bar nav{gap:3px}}
+@media(max-width:385px){.bar nav button{font-size:11px;padding:0 1px}.wrap{padding-left:12px;padding-right:12px}.intro{width:83%}.sunrise svg{width:28%}.actions{flex-wrap:wrap}.task .actions button{padding:8px}.bar .brand{gap:6px;font-size:20px}}
+
+#wins{margin-top:14px;font-size:14px;overflow-wrap:anywhere}
+#priorities .draft textarea{line-height:1.5}
+@media(max-width:600px){.sunrise svg{mask-image:linear-gradient(to right,transparent,#000 68%),linear-gradient(transparent,#000 18%);mask-composite:intersect}.intro{width:79%}.bar nav button{white-space:nowrap}.bar nav{overflow-x:auto}.practice button{min-height:36px}}

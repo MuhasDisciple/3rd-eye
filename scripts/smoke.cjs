@@ -46,13 +46,13 @@ try{
     {encoding:'utf8',maxBuffer:32*1024*1024});
   if(result.error)throw result.error;
   if(result.status!==0)throw Error((result.stdout+result.stderr).slice(-2200));
-  assert.ok(result.stdout.includes('Successfully imported 13 workflows'));
+  assert.ok(result.stdout.includes('Successfully imported 14 workflows'));
   assert.ok(/"briefing":\s*\{/.test(result.stdout));
   assert.ok(/"duplicate_adjustments":\s*0/.test(result.stdout));
   assert.ok(/"routes":\s*\[\s*"review",\s*"review",\s*"clear"\s*\]/.test(result.stdout));
   assert.ok(/"format":\s*"3rd-eye\/1"/.test(result.stdout));
   assert.ok(/"finding_id":\s*"JOB-104:finalization"/.test(result.stdout));
-  console.log('Imported 12 inactive workflows and a test copy. Demo, connected trial and simulated Watch passed.');
+  console.log('Imported 13 inactive workflows and a test copy. Demo, connected trial and simulated Watch passed.');
 }finally{
   fs.rmSync(dir,{recursive:true,force:true});
 }

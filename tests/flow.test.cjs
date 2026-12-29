@@ -13,9 +13,9 @@ const execute=(w,label,arr,history={})=>{
   const scope=x=>({first:()=>({json:x[0]}),all:()=>x.map(json=>({json}))});
   return new Function('$input','$',code)(scope(arr),key=>scope(history[key])).map(r=>r.json);
 };
-test('All twelve exports are inactive, reachable and free of credential bindings',()=>{
+test('All thirteen exports are inactive, reachable and free of credential bindings',()=>{
   const items=fs.readdirSync(dir).filter(n=>n.endsWith('.json'));
-  assert.equal(items.length,12);
+  assert.equal(items.length,13);
   for(const file of items){
     const w=read(file), names=new Set(w.nodes.map(n=>n.name));
     assert.equal(names.size,w.nodes.length);

@@ -1,6 +1,6 @@
-# Third Eye morning brief
+# 3rd Eye morning brief
 
-This local update adds a personal review screen, prepared internal messages and a briefing in the output of 08 Watch. The screen never delivers a message, changes an invoice, calls a model or activates a schedule.
+The morning brief adds a personal review screen, prepared internal messages and a briefing in the output of 08 Watch. The screen never delivers a message, changes an invoice, calls a model or activates a schedule.
 
 ## Try the offline version
 

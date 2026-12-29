@@ -7,12 +7,40 @@
 <body>
 <header><div class="wrap bar">
   <div class="brand"><svg width="39" height="36" viewBox="0 0 40 36" aria-hidden="true"><path d="M2 21Q20 -6 38 21Q20 44 2 21Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="#97ead2"/><circle cx="20" cy="20" r="3" fill="#10283a"/><path d="M20 0v6M7 4l4 5M33 4l-4 5" stroke="#97ead2" stroke-width="2.5"/></svg>3rd Eye</div>
-  <nav><button data-tab="inbox">Review queue</button><button data-tab="changes">Changes</button><button data-tab="gate">Test a rule</button><button data-tab="setup">Workflows</button></nav>
+  <nav><button data-tab="brief">Morning brief</button><button data-tab="inbox">Review</button><button data-tab="changes">Changes</button><button data-tab="gate">Rules</button><button data-tab="setup">Workflows</button></nav>
   <button id="open">↑ &nbsp; Open report</button><input hidden type="file" accept=".json" id="upload">
 </div></header>
 <main class="wrap">
   <div role="alert" id="error" hidden></div>
-  <section id="inbox">
+  <section id="brief">
+    <div class="top">
+      <div><div class="label" id="briefMode"></div><h1>Morning brief</h1></div>
+      <div class="actions"><button id="restart">Reset demo</button><button id="reviewAll">All jobs →</button></div>
+    </div>
+    <div role="status" id="caution" hidden></div>
+    <div class="sunrise">
+      <div class="intro"><h2 id="headline"></h2><p id="subhead"></p></div>
+      <svg viewBox="0 0 460 160" aria-hidden="true" preserveAspectRatio="xMaxYMax slice">
+        <defs><linearGradient id="sky"><stop stop-color="#e0f2ef"/><stop offset="1" stop-color="#fbe9c4"/></linearGradient>
+        <linearGradient id="fade"><stop stop-color="#e0f2ef"/><stop offset=".5" stop-color="#e0f2ef" stop-opacity="0"/></linearGradient></defs>
+        <path d="M0 0H460V160H0Z" fill="url(#sky)"/>
+        <circle cx="310" cy="89" r="72" fill="#fff9d8" opacity=".52"/><circle cx="310" cy="89" r="51" fill="#ffb858"/>
+        <path d="M0 103 Q133 33 259 102 T476 57 V160H0Z" fill="#98c9bd"/>
+        <path d="M0 135 Q147 88 236 122 C340 121 367 74 460 73 V160H0Z" fill="#478e87"/>
+        <path d="M0 116 C165 85 280 175 460 106 V160H0Z" fill="#226061"/>
+        <path d="M200 44q8 -2 13 5q3 -8 12 -10 M164 65q6 -2 10 3q3 -6 10 -7 M375 34q6 -2 10 3q3 -6 10 -7" fill="none" stroke="#185255" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M0 0H460V160H0Z" fill="url(#fade)"/>
+      </svg>
+    </div>
+    <div class="done" role="status" id="wins" hidden></div>
+    <div id="gone" hidden></div>
+    <div class="columns">
+      <div><h3 id="priorityTitle">Where to start</h3><div id="priorities"></div><button hidden id="expandJobs" aria-controls="priorities"></button></div>
+      <div><h3>Already verified</h3><div id="proved" class="paper"></div>
+      <div id="watching"></div><div class="explain"><b>How jobs are prioritized</b><p>Urgent jobs come first, then the nearest billing deadline. Related checks stay together. Open a job to review the supporting records.</p></div></div>
+    </div>
+  </section>
+  <section id="inbox" hidden>
     <div class="top"><div><div class="label" id="mode"></div><h1>Promise review</h1></div><div class="actions"><button id="reset">Reset demo</button><button id="save">↓ &nbsp; Export report</button></div></div>
     <div id="warning" hidden></div>
     <div id="stats"></div>
@@ -31,7 +59,7 @@
   </section>
   <section id="setup" hidden>
     <div class="top"><div><div class="label">n8n &nbsp; / &nbsp; Local setup</div><h1>Connect workflows</h1></div></div>
-    <div class="box"><h2>One workbook for the team</h2><p>Run 01 once in n8n. Paste its private Sheets URL here to configure downloads 02–08. Attach credentials inside n8n. All imports start inactive. Keep configured files private.</p>
+    <div class="box"><h2>One workbook for the team</h2><p>For automatic capture, use 12 with a private spreadsheet and a blank Autopilot tab. For provider checks, run 01 once. Paste the Sheets URL here to configure downloads 02–08 and 12. Attach credentials inside n8n. All imports start inactive. Keep configured files private.</p>
     <div class="config"><input id="url" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Workbook URL"><button class="primary" id="apply">Configure downloads</button></div><p id="configured" role="status"></p></div>
     <div id="workflowList"></div>
   </section>

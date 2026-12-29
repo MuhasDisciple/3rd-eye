@@ -84,3 +84,13 @@ test('Timer escalates inside 30 minutes and reopens at the deadline even after a
   const due=review(40);assert.equal(due.review,'none');assert.match(due.issue,/unknown/);
   snap.fee.cents=0;assert.equal(review(41),undefined);
 });
+test('Scheduled Watch writes the same concise brief into Health E2 and the confirmed report',()=>{
+  const {book,run}=scan();
+  const state=run('Reconcile and audit',[raw(book)]);
+  const [batch]=run('Prepare batch',state);
+  const cell=batch.data.find(d=>d.range.startsWith('Health!')).values[0][4];
+  const [r]=run('Review report',[{spreadsheetId:'fixture',responses:Array(5).fill({}),totalUpdatedCells:128}]);
+  assert.equal(cell,r.brief);assert.match(cell,/1 job needs review/);
+  assert.match(cell,/\$150 remains on the draft/);assert.equal(r.digest.send,false);
+  assert.doesNotMatch(cell,/john@example|customer_email/);
+});

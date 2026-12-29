@@ -37,7 +37,7 @@ return {json: {
 }};
 ```
 
-Open **Test a rule** in the [dashboard](../3rd-Eye.html) for a four-check input with current fictional timestamps. [gate.json](../examples/gate.json) uses a fixed historical clock and expires by design.
+Open the **Rules** tab in the [dashboard](../3rd-Eye.html) for a four-check input with current fictional timestamps. [gate.json](../examples/gate.json) uses a fixed historical clock and expires by design.
 
 | Input | Interpretation |
 | --- | --- |
@@ -47,6 +47,10 @@ Open **Test a rule** in the [dashboard](../3rd-Eye.html) for a four-check input 
 | expected and actual | Same type. Use booleans, safe integers such as USD cents, or nonblank strings up to 512 characters. Exact equality only. |
 | route | clear only when all checks verify. A reliable contradiction produces mismatch. Missing, duplicated, expired or malformed evidence produces unknown. Either requires review. Bad policy or unexpected keys stop execution. |
 | validUntil | Earliest evidence expiration for a clear decision. Null for review. Each decision is stateless. |
+
+## Automatic promise capture
+
+[12 Autopilot](AUTOPILOT.md) runs independently of 07 and 08. It writes summaries and timers in its own Autopilot tab without requiring anyone to type promises into Jobs. Use 08 separately for checks against confirmed provider references.
 
 ## Use the shared workbook
 

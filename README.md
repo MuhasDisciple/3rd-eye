@@ -36,13 +36,13 @@ The brief puts the $150 at the top, with a message to billing already written.
 - **No false calm.** You only see “Nothing needs your attention” when every check in the brief has passed on records less than 30 minutes old.
 - **No brushing off.** Marking a problem as seen leaves it open. Only a fresh look at the record closes it.
 - **No surprises.** The brief writes drafts for you to copy. It never emails a customer, changes an invoice or moves an appointment.
-- **No AI needed.** The checks are plain rules you can read in [`src/`](src).
+- **No AI in the checks.** They are plain rules you can read in [`src/`](src). AI is optional, and only for finding promises in your sent mail.
 
 ## Start here
 
 **Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Simulate waiver** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up, and any records you open stay in your browser.
 
-**Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with **test accounts**. Every workflow arrives switched off, so you run each one by hand.
+**Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with **test accounts**. Every workflow arrives switched off, so nothing runs until you say so.
 
 1. Import [`01 Setup`](workflows/01-Setup.json) into n8n. Attach your Google Sheets sign-in and run it once. It makes a private Google Sheet for your promises.
 2. Import [`15 Records`](workflows/15-Records.json). Attach Google Calendar and a read-only Stripe test key, run it, and download the last step’s JSON. That is your list of appointments and invoices, so you never type an ID.
@@ -52,10 +52,12 @@ The brief puts the $150 at the top, with a message to billing already written.
 
 Copying a promise into a real Google Sheet and running 15 on real accounts haven’t been tested yet. If a step fails, please [tell us](https://github.com/anthonymosher07-crypto/3rd-eye/issues/new). The [setup guide](docs/SETUP.md) has the details, and the [brief guide](docs/MORNING.md) explains each screen.
 
+**Don’t want to type promises in?** [`12 Autopilot`](workflows/12-Autopilot.json) uses AI to find promises in sent mail you approve. It lists them in a private Google Sheet every 15 minutes, warns when a deadline is close and writes a brief each morning. It sends the text of those emails to OpenAI, so read the [Autopilot guide](docs/AUTOPILOT.md) first. It can miss or misread a promise, and it doesn’t check whether you kept it. That is what 08 Watch is for.
+
 **Already have n8n workflows?** [`09 Gate`](workflows/09-Gate.json) lets any workflow ask “has this really been done?” before it continues. [`10 Trial`](workflows/10-Trial.json) shows it running with made-up records and no accounts.
 
 <details>
-<summary><b>All twelve workflows</b></summary>
+<summary><b>All thirteen workflows</b></summary>
 
 | Workflow | What it does |
 | --- | --- |
@@ -70,6 +72,7 @@ Copying a promise into a real Google Sheet and running 15 on real accounts haven
 | [08 Watch](workflows/08-Watch.json) | Reads, checks and reports in one run |
 | [09 Gate](workflows/09-Gate.json) | Answers another workflow with a decision and its evidence |
 | [10 Trial](workflows/10-Trial.json) | Rehearses the gate with made-up records |
+| [12 Autopilot](workflows/12-Autopilot.json) | Finds promises in approved sent mail and writes a morning brief. Uses AI only if you turn it on |
 | [15 Records](workflows/15-Records.json) | Lists appointments and invoices for **Add a promise** |
 
 Every workflow arrives switched off and contains no passwords or keys.
@@ -84,7 +87,7 @@ Every workflow arrives switched off and contains no passwords or keys.
 | --- | --- |
 | **Works** | The demo, the checking rules and **Add a promise**. More than 100 automated tests cover them with made-up records. The workflows import into a sealed copy of n8n, where 00, 10 and a simulated 08 run correctly. |
 | **Tried privately** | One real calendar event, one real email and one Stripe test invoice. |
-| **Not proven yet** | The full workflow signed in to real accounts, daily use with real customers, and large workloads. |
+| **Not proven yet** | The full workflow signed in to real accounts, Autopilot on a real mailbox, daily use with real customers, and large workloads. |
 
 You choose which promises to watch. It can check a visit date, a waived charge, a promised invoice and finished work that was never billed. It checks on a schedule, so it can miss a close deadline.
 
