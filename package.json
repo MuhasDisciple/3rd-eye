@@ -6,5 +6,6 @@
   "private": true,
   "engines": { "node": ">=22" },
   "scripts": { "build": "node build.cjs", "test": "node --test", "connect": "node scripts/connect.cjs",
-    "workspace:init": "node workspace/init.cjs", "workspace": "node workspace/server.cjs" }
+    "workspace:init": "node workspace/init.cjs", "workspace": "node workspace/server.cjs",
+    "workspace:google": "node workspace/google.cjs" }
 }

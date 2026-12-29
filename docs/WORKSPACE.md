@@ -50,6 +50,19 @@ Set `THIRD_EYE_STRIPE_CONFIG` to the path of a protected, single-profile Stripe 
 
 The connector allows GET for one fixed invoice and rejects redirects and live-mode responses. It stores the invoice locally in `private/stripe.json`. A failed refresh invalidates the old observation. The browser reads the local snapshot. The connector cannot send, finalize or adjust an invoice. Verify a separate sandbox correction with a fresh scan.
 
+## Optional manual Google refresh
+
+This option refreshes the private self-test after the initial observations expire. It uses saved n8n credentials. Connecting a Google account in a separate app does not automatically connect it to n8n.
+
+1. Set the approved test terms in `private/google.json`. Run `npm run workspace:google -- prepare`. The resulting `private/14-Google.json` contains the fixed test identifiers. Keep the file private.
+2. Import that file as a new manual workflow. In the editor, attach the intended **Google Calendar OAuth2 API** credential to **Read private appointment**. Attach the same **Gmail OAuth2 API** credential to both mail nodes. Use credentials for the test mailbox only. Save without publishing. Leave the node settings, requests and connections unchanged.
+3. Copy the workflow ID from its local n8n URL. Run `npm run workspace:google -- read WORKFLOW_ID` at the repository root. The command invokes the saved workflow once. Running the editor alone does not refresh the dashboard.
+4. Look for **3 of 3 Google checks verified**. Run 13 manually with the workspace server running to include a Stripe recheck and workflow history. The dashboard reads the updated observations. No schedule, message or appointment is created.
+
+The reader calls [Calendar events.get](https://developers.google.com/workspace/calendar/api/v3/reference/events/get), [Gmail messages.list](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) and [Gmail messages.get](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get). It requests one event, up to two matching message IDs, and selected headers and labels for the approved message. Gmail search requires a permission that supports the query. Google lists `gmail.readonly` and excludes the metadata-only scope for this search. Review the permissions presented by your credential provider.
+
+The command checks the saved requests before execution. A rejected template leaves the old timestamp unchanged. A failed run retires old evidence. Ambiguous matches and unavailable sources remain unverified. Avoid editing the reader while it runs. To change test records, keep the earlier export separately and prepare a new private reader. Use `node scripts/smoke-google.cjs` for an isolated test with fictional responses and Docker networking disabled. This test does not exercise OAuth.
+
 ## Stop
 
 Stop the local server, unpublish the new Gate and retire only the generated workflows. Apply your retention policy to local records and revoke unused test credentials. The originals need no rollback.
