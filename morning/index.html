@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>3rd Eye · Morning brief</title>
+<style>/*STYLE*/</style>
+<header><div class="page bar">
+  <div class="brand"><svg aria-hidden="true" width="40" height="34" viewBox="0 0 40 34"><!--MARK--></svg>3rd Eye</div>
+  <div class="actions"><button id="mode">Reset demo</button><button id="import">Open report</button><input id="upload" type="file" accept=".json" hidden><a href="/" id="back" hidden>Workspace ↗</a></div>
+</div></header>
+<main>
+  <div class="top"><div class="page hero">
+    <div class="intro"><div id="date" class="eyebrow"></div><h1 id="greeting">Good morning.</h1><p id="lead" role="status"></p></div>
+    <svg id="sky" viewBox="60 -10 1320 500" aria-hidden="true"><!--EYE--></svg>
+  </div></div>
+  <div class="page">
+  <div class="bar status"><span id="origin"></span><button id="refresh">Recheck</button></div>
+  <div id="error" role="alert" hidden></div>
+  <div id="layout">
+    <section aria-label="Review items"><div class="bar heading"><h2>Needs you</h2><span class="count" id="openCount"></span></div><div id="open"></div><div class="add"><p>Made a promise to a customer?</p><button class="primary" id="addPromise">Add a promise</button></div></section>
+    <aside>
+      <section class="panel"><div class="bar heading"><h2>Already handled</h2><span class="count" id="doneCount"></span></div><div id="done"></div></section>
+      <section id="pending" hidden></section>
+      <section id="coverage"></section>
+    </aside>
+  </div>
+  <section id="intake" aria-label="Add a promise" hidden>
+    <div class="bar heading"><h2>Add a promise</h2><button id="leave">← Back to brief</button></div>
+    <p id="recordState"></p>
+    <div class="actions pickers"><button class="secondary" id="loadRecords">Load my calendar and invoices</button><button id="tryRecords">Use the example</button><input id="recordFile" type="file" accept=".json" hidden></div>
+    <article><h3>1. What did you tell the customer?</h3>
+      <label>Paste the message you sent<textarea id="said" rows="4"></textarea></label>
+      <div class="fields"><label>When did you send it?<input type="datetime-local" id="sentAt"></label><label>Customer’s name<input id="who" autocomplete="off"></label><label>Who handles it?<input id="handler" value="Billing" autocomplete="off"></label></div>
+      <button class="primary" id="readIt">Find the promises</button></article>
+    <div id="step2" hidden>
+      <article><h3>2. Is this right?</h3><p>I filled in what I could read. Tick each promise that is right. Nothing is ticked or saved for you.</p>
+        <fieldset id="visitBox"><legend><label><input type="checkbox" id="visitOn"> A visit date</label></legend><div class="hint" id="visitHint"></div>
+          <div class="fields"><label>Date you promised<input type="date" id="visitDate"></label><label>Which appointment?<select id="visitEvent"></select></label><label id="guestLabel" hidden>Which guest is the customer?<select id="guest"></select></label></div></fieldset>
+        <label id="invoiceLabel">Which invoice?<select id="invoice"></select></label>
+        <fieldset id="feeBox"><legend><label><input type="checkbox" id="feeOn"> A charge you waived</label></legend><div class="hint" id="feeHint"></div>
+          <div class="fields"><label>Amount you waived ($)<input id="feeAmount" inputmode="decimal"></label><label>Which charge?<select id="feeLine"></select></label></div></fieldset>
+        <fieldset id="sendBox"><legend><label><input type="checkbox" id="sendOn"> A new invoice to send</label></legend><div class="hint" id="sendHint"></div>
+          <div class="fields"><label>Promised by<input type="date" id="sendDate"></label><label><span id="zoneLabel">Time</span><input type="time" id="sendTime"></label></div></fieldset>
+        <div id="otherBox" class="hint"></div>
+        <button class="primary" id="checkIt">Check it</button><p id="intakeError" role="alert"></p></article>
+      <article id="result" hidden><h3>3. 3rd Eye will watch</h3><div id="resultBody"></div>
+        <label class="same"><input type="checkbox" id="same"> <span id="sameText"></span></label>
+        <button class="primary" id="copyRow">Copy for my workbook</button><p id="rowState" role="status"></p></article>
+    </div>
+  </section>
+  <footer><span>3rd Eye · Someone’s looking out for you.</span><button id="save">Save brief ↓</button></footer>
+</div></main>
+<dialog id="dialog" aria-labelledby="draftTitle"><form method="dialog"><div class="bar"><small>Prepared for review</small><button aria-label="Close" class="close">×</button></div></form>
+<h2 id="draftTitle"></h2><p id="context"></p>
+<textarea rows="7" id="draft" aria-label="Editable draft"></textarea>
+<div class="bar"><p id="copyState" role="status">Draft only. Nothing sent.</p><button class="primary" id="copy">Copy message</button></div></dialog>
+<script>/*APP*/</script></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3rd Eye, a morning brief for promises you made to customers</title>
+<meta name="description" content="3rd Eye compares what you told customers with your calendar, invoices and sent mail, then gives you one short morning brief. Free and open source.">
+<meta name="theme-color" content="#0b2a2c">
+<meta property="og:title" content="3rd Eye, a morning brief for promises you made to customers">
+<meta property="og:description" content="You waived $150. Their invoice still says $150. 3rd Eye shows you what doesn’t match. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://anthonymosher07-crypto.github.io/3rd-eye/share.png">
+<link rel="icon" href="data:image/svg+xml,/*ICON*/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+<div class="night">
+  <header class="wrap"><a class="brand" href="#top" aria-label="3rd Eye, top of page"><svg viewBox="0 0 40 34" aria-hidden="true"><!--MARK--></svg>3rd Eye</a>
+    <nav aria-label="Main"><a class="hide" href="#promise">How it checks</a><a class="hide" href="#limits">What it won’t do</a><a href="https://github.com/anthonymosher07-crypto/3rd-eye">GitHub</a></nav></header>
+  <main id="top">
+  <section class="hero">
+    <div class="wrap"><h1>You waived $150.<br> Their invoice still says $150.</h1>
+      <p>3rd Eye is a morning brief for small businesses. It compares what you told customers with your calendar, invoices and sent mail, and shows you what doesn’t match.</p>
+      <div class="buttons"><a class="button" href="#demo">Try the demo</a><a class="button ghost" href="https://github.com/anthonymosher07-crypto/3rd-eye">Get the free code</a></div></div>
+    <svg class="eye" viewBox="60 -10 1320 500" aria-hidden="true"><!--EYE--></svg>
+  </section>
+  </main>
+</div>
+<section id="demo"><div class="wrap">
+  <div class="head"><h2>Catch the $150 mistake</h2><p>It’s 9:00 and a $150 fee you waived is about to be locked into an invoice in 15 minutes. Press “Simulate waiver” and watch the brief check again. Scroll inside the box for the rest. The customers are made up.</p></div>
+  <div class="frame"><iframe title="Working demo of the 3rd Eye morning brief" srcdoc="/*DEMO*/"></iframe></div>
+</div></section>
+<section id="promise"><div class="wrap">
+  <h2>One message, three promises, three checks</h2>
+  <blockquote>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
+  <ol class="checks">
+    <li id="visit" class="ok"><span class="where">Google Calendar</span><strong>Kept</strong><p>The visit is on Friday, June 12, with the right customer invited.</p></li>
+    <li id="fee" class="bad"><span class="where">Stripe</span><strong>Slipped</strong><p>The draft invoice still charges $150. It becomes final in 15 minutes.</p></li>
+    <li id="mail" class="unsure"><span class="where">Gmail</span><strong>Can’t tell yet</strong><p>No matching sent email was found, so 3rd Eye says so. It never guesses “done”.</p></li>
+  </ol>
+</div></section>
+<section id="limits"><div class="wrap two">
+  <div><h2>It looks. You decide.</h2><p>You choose which promises to watch. It can check a visit date, a waived charge and a new invoice you said you’d send. </p><p>3rd Eye reads records and writes drafts. The brief never emails a customer, changes an invoice or moves an appointment.</p>
+    <p>If a check is missing or more than 30 minutes old, you won’t get an all-clear. Pressing “seen it” doesn’t close a problem either. Only a fresh look at the record does.</p></div>
+  <div class="status"><h3>Where the project is</h3>
+    <dl><div><dt>Works now</dt><dd>The demo, the checking rules and the “Add a promise” screen. More than 100 automated tests cover them, using made-up records.</dd></div>
+    <div><dt>Tried privately</dt><dd>One real calendar event, one real email and one Stripe test invoice.</dd></div>
+    <div><dt>Not proven yet</dt><dd>The full setup signed in to real accounts, or daily use with real customers. It checks on a schedule, so it can miss a close deadline. Treat it as an early pilot.</dd></div></dl></div>
+</div></section>
+<section id="start"><div class="wrap">
+  <h2>Run 3rd Eye on your own computer</h2>
+  <ol class="steps"><li><h3>Try it with nothing installed</h3><p>The demo above runs inside your browser. Save this page and it works offline too, with no account.</p></li>
+    <li><h3>Connect it to n8n</h3><p>n8n is a free tool that links apps together. Import the 3rd Eye workflows and sign in to your test accounts there.</p></li>
+    <li><h3>Add your first promise</h3><p>Paste a message you sent, then pick the appointment and invoice from a list.</p></li></ol>
+  <a class="button" href="https://github.com/anthonymosher07-crypto/3rd-eye#start-here">Read the setup guide</a>
+</div></section>
+<footer><div class="wrap"><p>3rd Eye is free under the MIT license. Made by Anthony with GPT Astra and Claude.</p><p>Google Calendar, Gmail, Stripe and n8n belong to their owners, who don’t endorse this project.</p></div></footer>
+<script>
+for(const b of document.querySelectorAll('[data-check]')){
+  const mark=on=>document.getElementById(b.dataset.check).classList.toggle('lit',on);
+  b.onmouseenter=b.onfocus=()=>mark(true);b.onmouseleave=b.onblur=()=>mark(false);
+}
+</script>
+</body></html>

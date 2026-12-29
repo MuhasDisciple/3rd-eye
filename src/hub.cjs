@@ -4,6 +4,7 @@ const {adapt}=require('./adapter.cjs');
 const {collect,combineEvidence}=require('./sync.cjs');
 const {prepareDigest}=require('./digest.cjs');
 const {briefing}=require('./brief.cjs');
+const {morning}=require('./morning.cjs');
 const {compare}=require('./compare.cjs');
 const {scenario,evaluate}=require('./gate.cjs');
 
@@ -44,7 +45,7 @@ results.Health[0].instructions=brief.text;
 return [{json:{batch:changes(book,{...update,...results}),snapshot:{...snapshot,brief:brief.text},alerts:results.Alerts,notices:book.Notices}}];`);
   g.code('Prepare batch',2695,'return [{json:$input.first().json.batch}];');
   g.update('Publish observations and findings',2920);
-  g.code('Review report',3145,serial(prepareDigest)+`
+  g.code('Review report',3145,serial(prepareDigest,morning)+`
 const state=$('Reconcile and audit').first().json;
 const written=$input.first().json;
 if(written.spreadsheetId!==$('Validate workbook').first().json.id ||
@@ -52,11 +53,12 @@ if(written.spreadsheetId!==$('Validate workbook').first().json.id ||
   throw Error('Unconfirmed write. Inspect the workbook before retrying.');
 const scope=rows=>({all:()=>rows.map(json=>({json})),first:()=>({json:rows[0]})});
 const digest=prepareDigest(scope(state.alerts),name=>scope(name==='Read notices'?state.notices:[{enableSending:false}]))[0].json;
-return [{json:{...state.snapshot,digest}}];`);
+const briefing=morning(state.snapshot,new Date().toISOString());
+return [{json:{...state.snapshot,digest,briefing}}];`);
   g.note('Configure',-55,signature+'\n\n## 3rd Eye • Watch\nUse the workbook created by 01. Set Workbook and attach Sheets to the three spreadsheet requests. Use this instead of scheduling 02 and 03. Run one writer at a time.',825);
-  g.note('Evidence',810,'## Read-only provider checks\nUse Calendar, Stripe Header Auth and Gmail test credentials. Requires 1–20 complete live jobs. Other active jobs are audited without polling. Partial provider results remain unknown.',830);
+  g.note('Evidence',810,'## Read-only provider checks\nUse Calendar, Stripe Header Auth and Gmail test credentials. Requires 1–20 live jobs with an appointment or invoice. Other active jobs are audited without polling. Partial provider results remain unknown.',830);
   g.note('Review',1680,'## One batch per scan\nThe second read checks for concurrent edits. 04 records decisions and 05 searches the same workbook. 07 proposes terms for human approval. The report previews 06 with sending disabled.',830);
-  g.note('Dashboard',2550,'## Inspect the outcome\nRead the live brief in Health E2. Open the Review report JSON locally in 3rd Eye for evidence. Treat the file as sensitive. Refresh before acting. No invoice hold or customer email is issued.',800);
+  g.note('Dashboard',2550,'## Inspect the outcome\nRead the live brief in Health E2. For evidence, save the Review report JSON and open it in the morning brief or 3rd Eye. Treat the file as sensitive. Refresh before acting. No invoice hold or customer email is issued.',800);
   return {...g.result(),name:'3rd Eye 08 | Watch and reconcile'};
 }
 

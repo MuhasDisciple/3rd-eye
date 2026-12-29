@@ -37,7 +37,7 @@ test('The offline script opens on a grouped brief and supports independent demo 
   assert.equal(get('headline').textContent,'1 job needs review.');
   assert.match(get('priorities').innerHTML,/No invoice has been linked/);
   get('recheck').click();
-  assert.match(get('headline').textContent,/All listed checks were verified/);
+  assert.match(get('headline').textContent,/1 promise was kept late/);
   assert.match(get('wins').textContent,/Invoice link/);
   assert.match(get('proved').innerHTML,/Payment remains a separate check/);
   assert.doesNotMatch(get('priorities').innerHTML,/Team note/);

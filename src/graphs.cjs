@@ -110,9 +110,9 @@ function buildSync(combined=false){
   g.scheduled(combined?5:15);
   g.code('Select live jobs',895,read+serial(configure,jobs,requests)+'const started=new Date().toISOString(); return requests(tables($input.first().json)).map(item=>({json:{...item.json,started}}));');
   const cfg="$('Select live jobs').item.json.cfg";
-  g.http('Check visit',1120,"={{ 'https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent($json.cfg.eventId) + '?fields=id,kind,status,start,attendees(email)' }}",'googleCalendarOAuth2Api','',true);
-  g.http('Check invoice',1345,"={{ 'https://api.stripe.com/v1/invoices/' + encodeURIComponent("+cfg+".invoiceId) }}",'header','',true);
-  g.http('Find sent record',1570,"={{ 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=1&fields=messages(id)&q=' + encodeURIComponent('in:sent to:' + "+cfg+".customerEmail + ' subject:\"' + "+cfg+".invoiceId + '\" subject:\"' + "+cfg+".revisionToken + '\" after:' + Math.floor(Date.parse("+cfg+".promisedAt)/1000)) }}",'gmailOAuth2','',true);
+  g.http('Check visit',1120,"={{ 'https://www.googleapis.com/calendar/v3/calendars/primary/events/' + encodeURIComponent($json.cfg.eventId || 'not-tracked') + '?fields=id,kind,status,start,attendees(email)' }}",'googleCalendarOAuth2Api','',true);
+  g.http('Check invoice',1345,"={{ 'https://api.stripe.com/v1/invoices/' + encodeURIComponent("+cfg+".invoiceId || 'not-tracked') }}",'header','',true);
+  g.http('Find sent record',1570,"={{ 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=1&fields=messages(id)&q=' + encodeURIComponent('in:sent to:' + "+cfg+".customerEmail + ' subject:\"' + ("+cfg+".invoiceId || 'not-tracked') + '\" subject:\"' + ("+cfg+".revisionToken || 'not-tracked') + '\" after:' + Math.floor((Date.parse("+cfg+".promisedAt) || 0)/1000)) }}",'gmailOAuth2','',true);
   g.http('Read candidate headers',1795,"={{ 'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent($json.messages?.[0]?.id || 'no-candidate') + '?format=metadata&fields=id,labelIds,internalDate,payload(headers)' }}",'gmailOAuth2','',true);
   if(combined) return require('./hub.cjs').extend(g,{read,rules,serial,base:g.base,signature});
   g.code('Compare exact references',2020,read+serial(adapt,binding,collect,combineEvidence,values,changes)+
@@ -120,7 +120,7 @@ function buildSync(combined=false){
     'const rows=collect(get("Select live jobs"),get("Check visit"),get("Check invoice"),get("Find sent record"),$input.all(),get("Select live jobs")[0].json.started);\n'+
     'const book=tables($("Read workbook").first().json);\nreturn [{json:changes(book,combineEvidence(book,rows))}];');
   g.update('Store observations',2245);
-  g.note('Setup',-55,signature+'\n\n## Optional read-only polling\nSet **Workbook** to the URL from 3rd Eye 01. Connect **Google Sheets OAuth2** on both spreadsheet requests. Start with a complete, authorized test job in live mode. Only full three-check jobs are polled.',750);
+  g.note('Setup',-55,signature+'\n\n## Optional read-only polling\nSet **Workbook** to the URL from 3rd Eye 01. Connect **Google Sheets OAuth2** on both spreadsheet requests. Start with a complete, authorized test job in live mode. Live jobs with an appointment or invoice are polled.',750);
   g.note('Access',725,'## Separate credentials\nUse Google Calendar OAuth2, a restricted Stripe test key in Header Auth and Gmail OAuth2 for both mail requests. Activity is limited to reading provider records and updating the Evidence tab.',760);
   g.note('Interpretation',1520,'## Verify the references\nA missing Gmail candidate can return a handled lookup error. Incomplete or mismatched records produce unknown results. Execute 3rd Eye 02 after this workflow to refresh the report.',900);
   return g.result();

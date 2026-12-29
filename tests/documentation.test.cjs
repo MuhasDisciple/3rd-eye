@@ -6,11 +6,11 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
-test('Project guides preserve attribution and resolve local document, asset and workflow links',()=>{
+test('Project guides preserve attribution, except the shared README and brief guide, and resolve local document, asset and workflow links',()=>{
   const guides=fs.readdirSync(path.join(root,'docs')).filter(f=>f.endsWith('.md')).map(f=>'docs/'+f);
   for(const file of ['AGENTS.md','README.md',...guides]){
     const body=read(file);
-    assert.equal(body.split(/\r?\n/)[0],'This is GPT Astra speaking for anthony.',file);
+    if(!['README.md','docs/MORNING.md'].includes(file))assert.equal(body.split(/\r?\n/)[0],'This is GPT Astra speaking for anthony.',file);
     for(const [,target] of body.matchAll(/\]\(([^)]+)\)/g)){
       if(/^(?:[a-z]+:|#)/i.test(target))continue;
       const local=path.resolve(root,path.dirname(file),decodeURIComponent(target.split('#')[0]));

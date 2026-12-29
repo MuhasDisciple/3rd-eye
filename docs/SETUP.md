@@ -37,7 +37,7 @@ Run 02. For a completion more than 24 hours ago, the operator should see **Compl
 
 ## 3. Connect test accounts for a full check
 
-[03-Collect.json](../workflows/03-Collect.json) polls only live jobs with all three commitments. Use separate test accounts and a restricted Stripe test key. Put secrets in n8n credentials. Do not paste keys into nodes, the workbook or Git.
+[03-Collect.json](../workflows/03-Collect.json) polls live jobs that have an appointment or an invoice. Use separate test accounts and a restricted Stripe test key. Put secrets in n8n credentials. Do not paste keys into nodes, the workbook or Git.
 
 | Node | Connection | Required data |
 | --- | --- | --- |
@@ -79,6 +79,6 @@ Optional AI requests can incur charges. Review n8n execution retention, account 
 
 After controlled tests, publish only the workflows you intend to run. The default intervals are 15 minutes for 03, five minutes for 02 and 15 minutes for 06. These are independent schedules. A provider update may wait for the next poll, audit and digest. An imminent charge requires direct intervention.
 
-Keep one writer per workflow and avoid overlapping runs. Sheets and Gmail cannot guarantee an atomic send and log. One workbook supports up to 50 active jobs, 20 complete live jobs per poll and 999 rows in each generated view. Archive older logs outside the active workbook according to the company's retention policy.
+Keep one writer per workflow and avoid overlapping runs. Sheets and Gmail cannot guarantee an atomic send and log. One workbook supports up to 50 active jobs, 20 connected live jobs per poll and 999 rows in each generated view. Archive older logs outside the active workbook according to the company's retention policy.
 
 If **Health** is over 30 minutes old, treat the queue as unavailable. Inspect the failed execution, credentials and headers. Correct conflicting IDs and malformed inputs. Rerun 03 for connected jobs, then 02. To retire a job, disable its imports, change its mode to `off` and rerun 02. Historical reviews, notices, candidates and evidence require separate retention management. Unpublish schedules and forms to stop the pilot.

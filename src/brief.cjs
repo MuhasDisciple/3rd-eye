@@ -86,9 +86,11 @@ function briefing(snapshot) {
   const removed=events.filter(e=>e.kind==='absent'&&
     (sample||/^Terms [A-Za-z0-9_-]+ \/ live \/ /.test(e.before))).length;
   const n=attention.length;
+  const late=confirmed.filter(r=>/ after the deadline\./.test(r.detail)).length;
   const summary=!included.length?'No jobs to assess.':n?n+(n===1?' job needs':' jobs need')+' review.':
     watching.length?'No immediate issues flagged. Some checks are still pending.':
-    removed?'Review checks missing from the latest scan.':'All listed checks were verified at this scan.';
+    removed?'Review checks missing from the latest scan.':
+    late?'No open issues. '+late+(late===1?' promise was':' promises were')+' kept late.':'All listed checks were verified at this scan.';
   const lines=[(sample?'Sample':'Live')+' brief · '+snapshot.at+' · Refresh after 30 minutes or before acting.',
     summary+' '+confirmed.length+' of '+checks+' checks verified. '+unknown+' unverified. '+watching.length+' pending.'];
   if(omitted)lines.push(omitted+(omitted===1?' sample job':' sample jobs')+' excluded from this brief.');

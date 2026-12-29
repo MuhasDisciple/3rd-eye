@@ -12,7 +12,7 @@ async function init(dir,ids,lookup=history){
   if(rows.length!==ids.length||rows.some((row,i)=>row.missing||row.isArchived||row.id!==ids[i]))
     throw Error('Missing or archived workflow. No files changed.');
   const links=rows.map(({id,name,versionId})=>({id,name,versionId,expectedFailure:false}));
-  const local=Object.fromEntries(['gate','desk','trial'].map(name=>[name,'Eye'+crypto.randomBytes(9).toString('hex')]));
+  const local=Object.fromEntries(['gate','desk','trial','morning'].map(name=>[name,'Eye'+crypto.randomBytes(9).toString('hex')]));
   fs.mkdirSync(dir,{recursive:true,mode:0o700});
   const save=(name,data)=>fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600});
   save('ids',local);
