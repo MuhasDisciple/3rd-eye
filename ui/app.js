@@ -258,6 +258,7 @@ $('apply').onclick=()=>{
 };
 $('url').oninput=()=>{pack=templates;$('configured').textContent='Templates reset. Apply this URL before downloading.'};
 const guide=[
+  ['Capture promises automatically',[11]],
   ['Start without credentials',[10,0]],
   ['Set up a workbook and monitor it',[1,8,4,5,6,7]],
   ['Call from any existing workflow',[9]],

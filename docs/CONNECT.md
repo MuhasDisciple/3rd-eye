@@ -48,6 +48,10 @@ Open **Test a rule** in the [dashboard](../3rd-Eye.html) for a four-check input 
 | route | clear only when all checks verify. A reliable contradiction produces mismatch. Missing, duplicated, expired or malformed evidence produces unknown. Either requires review. Bad policy or unexpected keys stop execution. |
 | validUntil | Earliest evidence expiration for a clear decision. Null for review. Each decision is stateless. |
 
+## Automatic promise capture
+
+[12 Autopilot](AUTOPILOT.md) runs independently of 07 and 08. It writes summaries and timers in its own Autopilot tab without requiring anyone to type promises into Jobs. Use 08 separately for checks against confirmed provider references.
+
 ## Use the shared workbook
 
 1. Follow [Setup](SETUP.md) for 01 and 02. For offline configuration open **Workflows** in the dashboard or run `npm run connect` after cloning. Enter the private workbook URL once. The command writes a new ignored folder under `private/`. Only the workbook ID is retained. Import the configured files you need and bind credentials inside n8n.

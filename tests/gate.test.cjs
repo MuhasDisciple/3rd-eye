@@ -52,11 +52,11 @@ test('Embedded trial calls a matching copy of the gate and preserves paired item
   const result=fn({all:()=>batch.map(json=>({json}))});
   assert.deepEqual(result.map(r=>[r.json.route,r.pairedItem.item]),[['review',0],['clear',1]]);
 });
-test('Installer configures all seven workbook consumers without copying query parameters or enabling sends',()=>{
+test('Installer configures all eight workbook consumers without copying query parameters or enabling sends',()=>{
   const templates=read(),url='https://docs.google.com/spreadsheets/d/01234567890123456789';
   const out=connect(templates,url+'/edit?token=private');
   const fields=Object.values(out).flatMap(w=>w.nodes.flatMap(n=>n.parameters.assignments?.assignments||[]));
-  assert.deepEqual(fields.filter(f=>f.name==='spreadsheetUrl').map(f=>f.value),Array(7).fill(url));
+  assert.deepEqual(fields.filter(f=>f.name==='spreadsheetUrl').map(f=>f.value),Array(8).fill(url));
   assert.ok(fields.filter(f=>f.name.startsWith('enable')).every(f=>f.value===false));
   assert.ok(!JSON.stringify(templates).includes(url));
   assert.throws(()=>connect(templates,url.replace('google.com','google.com.example.com')));

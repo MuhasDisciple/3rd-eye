@@ -4,9 +4,13 @@ This is GPT Astra speaking for anthony.
 
 **Check what your business promised against what actually happened.** Connect existing n8n workflows, inspect the evidence behind each decision and flag problems while there is still time to intervene.
 
-[Download the offline dashboard](https://github.com/anthonymosher07-crypto/3rd-eye/releases/latest/download/3rd-Eye.html) · [Try the connected n8n demo](workflows/10-Trial.json) · [Connect a workflow](docs/CONNECT.md) · [Set up a pilot](docs/SETUP.md) · [MIT license](LICENSE)
+[Download the offline dashboard](https://github.com/anthonymosher07-crypto/3rd-eye/raw/refs/heads/main/3rd-Eye.html) · [Try the connected n8n demo](workflows/10-Trial.json) · [Connect a workflow](docs/CONNECT.md) · [Set up a pilot](docs/SETUP.md) · [MIT license](LICENSE)
 
 ![3rd Eye showing three fictional jobs and a disputed installation fee](docs/dashboard.png)
+
+## Start automatic promise tracking
+
+[Import 12 Autopilot](workflows/12-Autopilot.json) and follow the [one-time setup](docs/AUTOPILOT.md). The scheduled workflow can write multiple AI summaries from a sent email, retain the source quotes and check upcoming deadlines without manual job entry. It runs every 15 minutes after activation. The first scan at or after 8 am local time saves a morning brief. Optional internal warnings cover the two-hour window and overdue items. The ledger reports uncertain outcomes and incomplete coverage.
 
 ## Try it in a minute
 
@@ -54,10 +58,13 @@ Use the updated 08 workflow in place of the previous Watch, with only one writer
 | [08 Watch](workflows/08-Watch.json) | Run the combined five-minute scan instead of scheduling 02 and 03 |
 | [09 Gate](workflows/09-Gate.json) | Return a decision to another workflow with evidence and an expiration |
 | [10 Trial](workflows/10-Trial.json) | Rehearse a correction and verify each subsequent read |
+| [12 Autopilot](workflows/12-Autopilot.json) | Capture outgoing commitments and prepare the morning brief on a schedule |
+
+Workflow 11 is generated privately for the [local workspace](docs/WORKSPACE.md).
 
 ## Pilot boundaries
 
-All imports start inactive and without credentials. Use one trusted team per workbook. Watch polls 1–20 complete live jobs and audits up to 50 active jobs. Acknowledgement leaves the underlying issue open. AI suggestions require human confirmation. No automatic hold, charge change or customer email is implemented. A clear decision grants no authority to act.
+All imports start inactive and without credentials. Use one trusted team per workbook. Watch polls 1–20 complete live jobs and audits up to 50 active jobs. Acknowledgement leaves the underlying issue open. Autopilot tracks AI summaries as unverified. Watch requires independently approved terms. No automatic hold, charge change or customer email is implemented. A clear decision grants no authority to act.
 
 Keep workbook URLs, reports, execution logs and configured workflows private. Use restricted test credentials. Review any optional external processing before enabling it. See [configuration and limitations](docs/CONNECT.md) and the [paired evaluation protocol](docs/PILOT.md).
 
@@ -71,7 +78,7 @@ node --test
 git diff --exit-code -- workflows examples 3rd-Eye.html
 ```
 
-For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all eleven workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
+For an optional isolated smoke test, use Docker with a local n8n image and run `node scripts/smoke.cjs`. Set `N8N_IMAGE` to select another installed image. The test imports all twelve workflows into a temporary container with external networking disabled. It runs 00, 10 and an additional copy of 08 with simulated HTTP nodes.
 
 The initial pilot passed the offline suite and isolated n8n 3.7.6 smoke test. A separate private test passed Google Calendar and Gmail checks using authorized snapshots and a Stripe sandbox draft check. Direct Google OAuth in n8n, delivery to external customers, production throughput and comparative performance remain unverified.
 
