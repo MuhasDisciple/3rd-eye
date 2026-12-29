@@ -56,45 +56,48 @@ function suggestTerms(text,{sentAt,zone}){
     rest=rest.replace(/\bday after tomorrow\b/gi,()=>{out.push(plus(2));return ' '});
     rest=rest.replace(/\btomorrow\b/gi,()=>{out.push(plus(1));return ' '});
     rest=rest.replace(/\b(?:today|tonight)\b/gi,()=>{out.push(today);return ' '});
-    rest=rest.replace(/\b(next\s+)?(sun|mon|tues|wednes|thurs|fri|satur)day\b/gi,(_,next,w)=>{
+    rest=rest.replace(/\b(next\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thurs?|fri|sat)\b/gi,(_,next,w)=>{
       const gap=(days.indexOf(w.slice(0,3).toLowerCase())-new Date(today+'T00:00:00Z').getUTCDay()+7)%7||7;
+      if(gap===7)doubts.push('That weekday is also the day you sent the message.');
       if(next)doubts.push('“Next” can mean two different weeks.');
       out.push(plus(gap));return ' '});
     // Anything left over that could shift or widen the date means it was not fully understood.
-    rest=rest.replace(/\b\d{1,2}(?::[0-5]\d)?\s*[ap]\.?m\b/gi,' ').replace(/#\w+/g,' ');
+    rest=rest.replace(/\b\d{1,2}(?::[0-5]\d)?\s*[ap]\.?m\b/gi,' ').replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g,' ').replace(/#\w+/g,' ');
     if(/\d|\b(?:after|before|from|following|last|previous|or|between|through|thru|until|next|week|weekend|month|days?|soon|asap)\b/i.test(rest))doubts.push('The timing may be a range or a different day.');
     return {list:[...new Set(out)],doubts};
   }
   function clock(s){
     const hits=[];
     s.replace(/\b(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\b\.?/gi,(_,h,m,x)=>{if(+h>=1&&+h<=12)hits.push(String(+h%12+(/p/i.test(x)?12:0)).padStart(2,'0')+':'+(m||'00'));return ''});
+    s.replace(/\b(1[3-9]|2[0-3]):([0-5]\d)\b/g,(_,h,m)=>{hits.push(h+':'+m);return ''});
     if(/\bnoon\b/i.test(s))hits.push('12:00');
     return [...new Set(hits)];
   }
   const found={visit:[],fee:[],send:[]},other=[];
-  const parts=String(text).replace(/\r/g,'').split(/\n+|(?<=[.!?])\s+(?=[A-Z"“‘'(]|I\b)/).map(s=>s.trim()).filter(Boolean);
+  const parts=String(text).replace(/\r/g,'').split(/\n+|(?<=[.!?])(?<!\b[ap]\.m\.)\s+(?=[A-Z"“‘'(]|I\b)/).map(s=>s.trim()).filter(Boolean);
   for(const quote of parts){
     // A doubt about any part of a sentence applies to all of it.
     const doubt=[];
-    if(/\b(?:if|unless|once|when|until|assuming|provided|providing|subject to|pending|depending|depends|as long as|approv\w*|please|want|need|asked|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.toLowerCase()))doubt.push('This sounds conditional, so it may not be a firm promise.');
-    if(/\b(?:not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
+    if(/\b(?:if|unless|once|when|until|assuming|provided|providing|subject to|pending|depending|depends|as long as|approv\w*|forgot|meant|tried|please|want|need|asked|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.toLowerCase()))doubt.push('This sounds conditional, so it may not be a firm promise.');
+    if(/\b(?:no|not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
     if(/\?\s*$/.test(quote))doubt.push('This is a question.');
     const ours=/\b(?:I|we)\b/i.test(quote),mine=[],rest=[];
-    for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then|also|plus)\s+|,\s+(?=(?:I|we|you|your|will)\b)/i)){
+    for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then|also|plus|&)\s+|,\s+(?=(?:I|we|you|your|will)\b)/i)){
       const add=(kind,v)=>{const item={quote,...v,doubts:[...doubt,...v.doubts]};mine.push(item);found[kind].push(item)};
       // Read each amount whole. An amount written in an unfamiliar way is a doubt, not a guess.
       const money=(clause.match(/\$\s?\d[\w.,]*/g)||[]).map(raw=>{
         const m=/^\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(raw.replace(/[.,]+$/,''));
         return m?Number(m[1].replace(/,/g,''))*100+Number((m[2]||'0').padEnd(2,'0')):null;
       });
-      if(/\bwaiv(?:e|ed|ing)\b|\bno charge\b|\b(?:remov(?:e|ed|ing)|tak(?:e|en|ing)|took|drop(?:ped|ping)?)\b.*\b(?:fee|charge)\b|\bon the house\b/i.test(clause)){
+      if(/\bwaiv(?:e|ed|ing)\b|\bno charge\b|\b(?:remov(?:e|ed|ing)|(?:tak(?:e|en|ing)|took)\s+(?:off|out)|drop(?:ped|ping)?)\b.*\b(?:fee|charge)\b|\bon the house\b/i.test(clause)){
         const list=[...new Set(money)];
         const why=[];
         if(list.length!==1)why.push(list.length?'More than one amount is mentioned.':'No amount is mentioned.');
         if(list.includes(null))why.push('The amount could not be read.');
         if(/\b(?:half|part|partial\w*|up to|off|percent|down to)\b|%/i.test(clause))why.push('This may be only part of the charge.');
+        if(/\b(?:fee|charge)\b.*\$/i.test(clause))why.push('The amount may belong to something else.');
         if(dates(clause.replace(/\$\s?\d[\w.,]*/g,' ')).list.length)why.push('This sentence also mentions a date.');
-        if(!ours&&!/\b(?:is|was|are|were|been|be|being)\s+(?:waived|removed|dropped)\b/i.test(clause))why.push('It is not clear that you made this promise.');
+        if(!ours&&!/^waived\b|\b(?:is|was|are|were|been|be|being)\s+(?:waived|removed|dropped)\b/i.test(clause))why.push('It is not clear that you made this promise.');
         add('fee',{cents:list.length===1?list[0]:null,doubts:why});continue;
       }
       if(/\b(?:send|sent|sending|email|emailing|forward)\b/i.test(clause)&&/\b(?:invoice|bill)\b/i.test(clause)){
@@ -102,14 +105,15 @@ function suggestTerms(text,{sentAt,zone}){
         add('send',{date:d.list.length===1?d.list[0]:'',time:t.length===1?t[0]:'',
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No sending date is mentioned.']),
             ...(t.length===1?[]:['No single time is mentioned.']),
-            ...(/\b(?:[ECMP][SD]?T|UTC|GMT)\b/.test(clause)||/\b(?:eastern|central|mountain|pacific|(?:your|our|my|local) time)\b/i.test(clause)?['A time zone is mentioned. Enter the time in your own zone.']:[]),
+            ...(/\b(?:[ECMP][SD]?T|UTC|GMT)\b/.test(clause)||/[ap]\.?m\.?\s+[ecmp][sd]?t\b/i.test(clause)||/\b(?:eastern|central|mountain|pacific|(?:your|our|my|local) time)\b/i.test(clause)?['A time zone is mentioned. Enter the time in your own zone.']:[]),
             ...(ours?[]:['It is not clear that you made this promise.'])]});continue;
       }
-      if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|come (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
+      if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|(?:come|stop|drop|swing) (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
         const d=dates(clause);
-        if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come)\b/i.test(clause)){rest.push(clause);continue}
+        if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come|stop|drop|swing|booked)\b/i.test(clause)){rest.push(clause);continue}
         add('visit',{date:d.list.length===1?d.list[0]:'',
-          doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.'])]});continue;
+          doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.']),
+            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[])]});continue;
       }
       rest.push(clause);
     }
@@ -202,6 +206,6 @@ function buildJob(form,records){
   const cell=v=>v&&(/^['=+@\-]/.test(v)||/^\d/.test(v)&&v!=='1')?"'"+v:v;
   const tsv=schema().Jobs.map(k=>cell(row[k])).join('\t');
   if(records.complete!==true)warnings.push('Your list was cut short, so a newer appointment or invoice may be missing from it.');
-  return {row,tsv,watched,warnings,subject};
+  return {row,tsv,watched,warnings,subject,email};
 }
 module.exports={zoned,localDate,suggestTerms,buildJob};

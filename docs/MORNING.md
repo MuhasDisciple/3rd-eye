@@ -17,9 +17,9 @@ If a billing deadline passes during review, the copy button checks the current a
 
 Select **Add a promise** under the brief. The example uses made-up records. For real records, import [15 Records](../workflows/15-Records.json), attach Google Calendar and the restricted Stripe key, run it manually and download the final node's JSON. Then choose **Load my calendar and invoices**.
 
-1. Paste the message you sent, with the time you sent it. Plain rules look for a visit date, a waived charge and an invoice deadline. No AI is used. Conditional, negative or repeated wording is left unticked with the reason.
+1. Paste the message you sent, with the time you sent it. Plain rules look for a visit date, a waived charge and an invoice deadline. No AI is used. Conditional, negative or repeated wording is shown with the reason. Rules cannot judge intent, so nothing is ticked for you.
 2. Confirm each promise. Pick the appointment, invoice and charge from the lists. The promised date and amount always come from you, never from the calendar or Stripe.
-3. Read what will and will not be watched, then copy the row into the first empty row of **Jobs**. The screen does not write to the workbook. Watching starts at the next successful scan.
+3. Read what will and will not be watched, confirm that the email belongs to that customer, then copy the row into the first empty row of **Jobs**. The screen does not write to the workbook. Watching starts at the next successful scan.
 
 Watch now accepts a job with only an appointment or only an invoice. A job with an event ID but no promised date stops the scan with an error. Pasting into an actual Google Sheet and reading actual accounts through 15 have not been tested.
 

@@ -39,6 +39,12 @@ test('Every wording Astra broke in review stays unticked or reads correctly',()=
   assert.equal(read('I waived the $1,250.75 fee.').fee.cents,125075);
   for(const t of ['Your visit is the Friday after next.','Your visit is June 12-14.','Your visit is June 12 or 13.','Your visit is June 12 and 13.','Your visit is a week from Friday.'])assert.equal(read(t).visit.sure,false,t);
   assert.equal(read('I will send the invoice tomorrow by 5:30 pm PT.').send.sure,false);
+  for(const t of ['I took payment for the $85 service fee.','I forgot to waive the $50 booking fee.','I will waive the call-out fee on the $300 repair.'])assert.equal(read(t).fee.sure,false,t);
+  for(const t of ['No appointment available Friday.','I’ll call about your appointment tomorrow.','I’ll see you this Tuesday at 4 pm.'])assert.equal(read(t).visit.sure,false,t);
+  assert.equal(read('I will send the invoice tomorrow by 5 p.m. PT.').send.sure,false);
+  assert.deepEqual(read('I’ll be there Friday & call ahead.').other,['call ahead.']);
+  for(const t of ['I’ll stop by Friday.','You’re booked for Fri at 2pm.','I’ll be there Friday at 10:30.'])assert.deepEqual([read(t).visit.sure,read(t).visit.date],[true,'2026-06-12'],t);
+  assert.ok(read('Waived the $50 call-out fee.').fee.sure);assert.equal(read('I’ll send the invoice by 17:00 tomorrow.').send.time,'17:00');
   const call=read('I waived the $50 fee and will call you Thursday.');
   assert.ok(call.fee.sure);assert.deepEqual(call.other,['will call you Thursday.']);
   assert.deepEqual(read('I will waive the $50 fee and the $80 fee.').other,['the $80 fee.']);

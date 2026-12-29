@@ -43,7 +43,7 @@
       <div class="fields"><label>When did you send it?<input type="datetime-local" id="sentAt"></label><label>Customer’s name<input id="who" autocomplete="off"></label><label>Who handles it?<input id="handler" value="Billing" autocomplete="off"></label></div>
       <button class="primary" id="readIt">Find the promises</button></article>
     <div id="step2" hidden>
-      <article><h3>2. Is this right?</h3><p>Tick only what you want watched. Nothing is saved yet.</p>
+      <article><h3>2. Is this right?</h3><p>I filled in what I could read. Tick each promise that is right. Nothing is ticked or saved for you.</p>
         <fieldset id="visitBox"><legend><label><input type="checkbox" id="visitOn"> A visit date</label></legend><div class="hint" id="visitHint"></div>
           <div class="fields"><label>Date you promised<input type="date" id="visitDate"></label><label>Which appointment?<select id="visitEvent"></select></label><label id="guestLabel" hidden>Which guest is the customer?<select id="guest"></select></label></div></fieldset>
         <label id="invoiceLabel">Which invoice?<select id="invoice"></select></label>
@@ -54,6 +54,7 @@
         <div id="otherBox" class="hint"></div>
         <button class="primary" id="checkIt">Check it</button><p id="intakeError" role="alert"></p></article>
       <article id="result" hidden><h3>3. 3rd Eye will watch</h3><div id="resultBody"></div>
+        <label class="same"><input type="checkbox" id="same"> <span id="sameText"></span></label>
         <button class="primary" id="copyRow">Copy for my workbook</button><p id="rowState" role="status"></p></article>
     </div>
   </section>

@@ -60,7 +60,7 @@ $('recordFile').onchange=async e=>{
 };
 $('visitEvent').onchange=showGuests;$('invoice').onchange=showLines;
 // Any edit makes the earlier summary out of date.
-$('intake').addEventListener('input',clearResult);$('intake').addEventListener('change',clearResult);
+for(const kind of ['input','change'])$('intake').addEventListener(kind,e=>{if(e.target.id!=='same')clearResult()});
 for(const id of ['said','sentAt'])$(id).addEventListener('input',()=>{$('step2').hidden=true});
 $('readIt').onclick=()=>{
   clearResult();
@@ -70,9 +70,9 @@ $('readIt').onclick=()=>{
     $('recordState').scrollIntoView({block:'center'});return;
   }
   const s=suggestTerms($('said').value,{sentAt:at,zone:zone()});
-  // Doubtful promises are shown with the reason and left unticked.
+  // Wording rules cannot judge intent, so the owner ticks every promise.
   const show=(kind,v)=>{
-    $(kind+'On').checked=v.on&&v.sure;
+    $(kind+'On').checked=false;
     $(kind+'Hint').innerHTML=v.on?v.quotes.map(q=>'<q>'+esc(q)+'</q>').join('<br>')+(v.doubts.length?'<br><b>Please check. '+esc(v.doubts.join(' '))+'</b>':''):'Not found in your message.';
   };
   show('visit',s.visit);show('fee',s.fee);show('send',s.send);
@@ -102,11 +102,13 @@ $('checkIt').onclick=()=>{
       (skipped.length?'<p><b>Not watched</b></p>'+list(skipped):'')+
       (job.subject?'<p>When you send the new invoice, use this subject so 3rd Eye can recognize it:<br><b>'+esc(job.subject)+'</b></p>':'')+
       '<p>Only the promises in the first list are watched. Read your message once more before you copy.</p><p>'+(example?'This is the made-up example. Do not paste it into a real workbook.':'Paste this into the first empty row of the Jobs tab. Watching starts at the next scan, not now.')+'</p>';
+    $('same').checked=false;$('copyRow').disabled=true;$('sameText').textContent='Yes, '+job.row.customer+' is '+job.email+'.';
     intakeRow=job;$('result').hidden=false;$('result').scrollIntoView({block:'center'});
   }catch(e){$('intakeError').textContent=e.message.replace(/^J[\w-]+ • /,'')}
 };
+$('same').onchange=()=>{$('copyRow').disabled=!$('same').checked};
 $('copyRow').onclick=async()=>{
-  if(!intakeRow)return;
+  if(!intakeRow||!$('same').checked)return;
   try{await navigator.clipboard.writeText(intakeRow.tsv);$('rowState').textContent='Copied. Nothing is being watched until you paste it into the workbook.'}
   catch{$('rowState').textContent='Your browser blocked copying. Allow clipboard access and try again.'}
 };
