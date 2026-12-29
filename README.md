@@ -2,7 +2,7 @@
 
 <img src="docs/banner.svg" width="100%" alt="You waived $150. Their invoice still says $150. An eye reads the message to the customer, then finds the fee still on the invoice.">
 
-**3rd Eye is a morning brief for small businesses.** It compares what you told customers<br>with your calendar, invoices and sent mail, and shows you what doesn’t match.
+**3rd Eye is a morning brief for small businesses.** It checks the promises you add<br>against your calendar, invoices and sent email, and shows you what doesn’t match.
 
 **[Try the live demo](https://anthonymosher07-crypto.github.io/3rd-eye/)** &nbsp;·&nbsp; [Start here](#start-here) &nbsp;·&nbsp; [How it decides](#how-it-decides) &nbsp;·&nbsp; [What works today](#what-works-today)
 
@@ -24,7 +24,7 @@ That is three promises. They live in three different apps, and nobody owns check
 | $150 fee waived | Stripe | The draft still charges $150 and finalizes in 15 minutes | ❌ Slipped |
 | New invoice by 5 pm | Gmail | No matching sent email | ❔ Can’t tell yet |
 
-The brief puts the $150 at the top, with a message to billing already written.
+The brief puts the $150 at the top, with a message to billing already written. This demo leaves out the invoice deadline to keep it short.
 
 <a href="https://anthonymosher07-crypto.github.io/3rd-eye/#demo"><img src="docs/demo.gif" width="100%" alt="The morning brief in use. The $150 fee is fixed, 3rd Eye checks again, the missing invoice is linked, and the brief says nothing needs your attention."></a>
 

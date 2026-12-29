@@ -131,3 +131,16 @@ test('A linked, paid invoice counts for a finished job without a waived fee',()=
   assert.equal(link({...bill(0),status:'paid',statusCode:500}),false);
   assert.equal(link({...bill(0),status:'paid',customer_email:'else@example.com'}),false);
 });
+
+test('Messages that only look like promises are never filled in with confidence',()=>{
+  const at={sentAt:'2026-12-29T17:00:00Z',zone:'America/New_York'};
+  const cases={fee:['I waived shipping on your $250 order.','I waived a third of the $150 fee.','I waived everything except the $80 delivery fee.','I waived the late fee on your $900 balance.',
+      'I waived the $150 fee. Actually, that was a mistake. It still applies.','I removed the $40 item and the charge stays.','I waived the fee over $50.','You said I waived the $150 fee.','Did I waive the $20 fee','I removed the $20 charge from the wrong account.'],
+    visit:['Your refund is scheduled for Friday.','Your parts will arrive Friday.','I moved your payment to Friday.','We’ll come by Friday. Make that Monday instead.','Your delivery is scheduled for Friday.','We scheduled your refund visit to the bank Friday.','I booked it for Friday.','Your visit was Monday.','I missed your appointment on Friday.','I saw your visit was moved to Friday by dispatch.'],
+    send:['I received the invoice you sent today at 8 am.','I’ll email you tomorrow at noon to discuss the invoice.','I’ll send you a reminder about the invoice tomorrow at noon.','I sent the invoice today at 8 am.','I’ll send the invoice number tomorrow at noon.','I’ll email you after the bill posts tomorrow at noon.']};
+  for(const [kind,list] of Object.entries(cases))for(const text of list)assert.equal(suggestTerms(text,at)[kind].sure,false,text);
+  const plain={fee:['I waived the $150 installation fee.','I waived $150.','I removed the $40 late fee for you.','We waived your $1,250 setup charge.'],
+    visit:['We’ll come by Friday.','I moved your visit to March 3.','Your appointment is on Friday.','We will be there tomorrow.','I rescheduled you for Friday.','Your visit was moved to Friday.'],
+    send:['I’ll send the new invoice by noon tomorrow.','We will email you the revised bill Friday at 5 pm.','I’ll send your invoice by Friday at 5 pm.']};
+  for(const [kind,list] of Object.entries(plain))for(const text of list){const r=suggestTerms(text,at)[kind];assert.ok(r.sure,text+' '+r.doubts.join(' '))}
+});

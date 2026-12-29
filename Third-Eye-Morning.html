@@ -281,7 +281,7 @@ function morning(input, at, firstName='') {
             'Check the current invoice status with billing before making any adjustment.';
           const text='Billing, please check '+job+'. '+(cents?'We waived the '+charge+', but it is':'We waived a charge, but it is')+' still on the invoice. '+
             (draft&&!past?'If the invoice is still a draft, please pause it and take the charge off. ':'Please check whether the invoice has already gone out. ')+
-            'Check first that nobody has already corrected it, then send me the invoice number and the new total.';
+            'Check for an existing correction first, then send me the invoice number and the new total.';
           task(id,past||minutes<=30?0:1,(cents?'The '+charge:charge)+' you waived is still on the invoice',name+' · '+prompt,owner,action,
             proof+(known(timer)?' · '+timer.detail:''),text,Number.isFinite(due)?due:Number.MAX_SAFE_INTEGER);
           continue;
@@ -432,12 +432,15 @@ function suggestTerms(text,{sentAt,zone}){
   }
   const found={visit:[],fee:[],send:[]},other=[];
   const parts=String(text).replace(/\r/g,'').split(/\n+|(?<=[.!?])(?<!\b[ap]\.m\.)\s+(?=[A-Z"“‘'(]|I\b)/).map(s=>s.trim()).filter(Boolean);
+  // A later sentence can take back an earlier one, so a correction anywhere is a doubt everywhere.
+  const changed=/\b(?:actually|correction|instead|scratch that|never\s?mind|mistake\w*|disregard|ignore (?:that|my|the)|second thought|changed my mind|still (?:applies|apply|owed?|due|stands)|make (?:that|it) (?!up\b|right\b))/i.test(text);
   for(const quote of parts){
     // A doubt about any part of a sentence applies to all of it.
-    const doubt=[];
+    const doubt=changed?['Another part of the message may change this.']:[];
     if(/\b(?:if|unless|once|when|until|assuming|provided|providing|subject to|pending|depending|depends|as long as|approv\w*|forgot|meant|tried|please|want|need|asked|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.toLowerCase()))doubt.push('This sounds conditional, so it may not be a firm promise.');
     if(/\b(?:no|not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
-    if(/\?\s*$/.test(quote))doubt.push('This is a question.');
+    if(/\?\s*$|^\s*(?:did|do|does|is|are|was|were|has|have)\s+(?:i|we|you|it|the|your|they)\b/i.test(quote))doubt.push('This is a question.');
+    if(/\b(?:(?:you|he|she|they|who) (?:said|says|told|thought|asked|mentioned)|missed|wrong|by accident|i (?:saw|heard|see|hear|thought))\b/i.test(quote))doubt.push('This may be about something else that was said or done.');
     const ours=/\b(?:I|we)\b/i.test(quote),mine=[],rest=[];
     for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then|also|plus|&)\s+|,\s+(?=(?:I|we|you|your|will)\b)/i)){
       const add=(kind,v)=>{const item={quote,...v,doubts:[...doubt,...v.doubts]};mine.push(item);found[kind].push(item)};
@@ -451,8 +454,12 @@ function suggestTerms(text,{sentAt,zone}){
         const why=[];
         if(list.length!==1)why.push(list.length?'More than one amount is mentioned.':'No amount is mentioned.');
         if(list.includes(null))why.push('The amount could not be read.');
-        if(/\b(?:half|part|partial\w*|up to|off|percent|down to)\b|%/i.test(clause))why.push('This may be only part of the charge.');
+        if(/\b(?:half|third|quarter|fraction|portion|some of|most of|part|partial\w*|up to|off|percent|down to|except\w*|besides|apart from|other than|everything but|all but|over|above)\b|%/i.test(clause))why.push('This may be only part of the charge.');
         if(/\b(?:fee|charge)\b.*\$/i.test(clause))why.push('The amount may belong to something else.');
+        // The amount has to describe the charge itself, not an order or a balance.
+        const near=/\b(?:waiv(?:e|ed|ing)|remov(?:e|ed|ing)|drop(?:ped|ping)?)\s+(?:(?:the|your|that|this|a|our)\s+)?\$\s?\d[\d.,]*\d?(?=\s*(?:$|[.!,;]|(?:for|on) (?:you|this one)\b|(?:(?!on\b|for\b|from\b|of\b|order\b|balance\b|bill\b|invoice\b)[\w-]+\s+){0,3}(?:fee|charge|cost)s?\b))/i.test(clause)||
+          /\$\s?\d[\d.,]*\s+(?:(?!on\b|for\b|from\b|of\b|order\b|balance\b|bill\b|invoice\b)[\w-]+\s+){0,3}(?:fee|charge|cost)s?\b/i.test(clause);
+        if(list.length===1&&!near)why.push('The amount may belong to something else.');
         if(dates(clause.replace(/\$\s?\d[\w.,]*/g,' ')).list.length)why.push('This sentence also mentions a date.');
         if(!ours&&!/^waived\b|\b(?:is|was|are|were|been|be|being)\s+(?:waived|removed|dropped)\b/i.test(clause))why.push('It is not clear that you made this promise.');
         add('fee',{cents:list.length===1?list[0]:null,doubts:why});continue;
@@ -463,14 +470,20 @@ function suggestTerms(text,{sentAt,zone}){
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No sending date is mentioned.']),
             ...(t.length===1?[]:['No single time is mentioned.']),
             ...(/\b(?:[ECMP][SD]?T|UTC|GMT)\b/.test(clause)||/[ap]\.?m\.?\s+[ecmp][sd]?t\b/i.test(clause)||/\b(?:eastern|central|mountain|pacific|(?:your|our|my|local) time)\b/i.test(clause)?['A time zone is mentioned. Enter the time in your own zone.']:[]),
-            ...(ours?[]:['It is not clear that you made this promise.'])]});continue;
+            ...(ours?[]:['It is not clear that you made this promise.']),
+            ...(/\b(?:sent|emailed|forwarded)\b/i.test(clause)?['This may already have happened.']:[]),
+            // The invoice has to be the thing being sent.
+            ...(/\b(?:send|sending|email|emailing|forward)\b(?:\s+(?!to\b|about\b|regarding\b|discuss\w*\b|on\b|re\b|when\b|after\b|before\b|with\b)[^\s]+){0,6}?\s+(?:invoice|bill)\b(?!['’]|\s+(?:question|detail|reminder|number|status|info|amount|total|link|copy))/i.test(clause)?[]:['This may not be about sending an invoice.'])]});continue;
       }
       if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|(?:come|stop|drop|swing) (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
         const d=dates(clause);
         if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come|stop|drop|swing|booked)\b/i.test(clause)){rest.push(clause);continue}
         add('visit',{date:d.list.length===1?d.list[0]:'',
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.']),
-            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[])]});continue;
+            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[]),
+            ...(/\b(?:visit|appointment|service call|see you|be there|(?:come|stop|drop|swing) (?:out|by|over)|(?:install(?:ation)?) (?:is|to|for|on)|(?:we|i)(?:['’]ll| will)? (?:arrive|install)|(?:moved|rescheduled|booked|scheduled) (?:you|us)|you(?:['’]re| are) (?:booked|scheduled|rescheduled))\b/i.test(clause)&&
+              !/\b(?:refund|payment|deposit|parts?|order|delivery|deliver\w*|package|shipment|invoice|bill|quote|estimate|meeting|warranty|credit|pay|pick ?up)\b/i.test(clause)?[]:['This may not be about a visit.']),
+            ...(/\b(?:was|were|came|yesterday|last)\b(?!\s+(?:moved|rescheduled|booked|scheduled|changed|set|pushed|bumped))/i.test(clause)?['This may already have happened.']:[])]});continue;
       }
       rest.push(clause);
     }
@@ -611,7 +624,7 @@ function update(){
     $('context').textContent=mode==='demo'?'Fictional example. Check every detail before use.':entry.proof;
     $('draft').value=entry.draft;$('copyState').textContent='Draft only. Nothing sent.';
     $('dialog').showModal();
-    if(self!==top)$('dialog').scrollIntoView({block:'center'});
+    if(self!==top)$('dialog').scrollIntoView({block:$('dialog').offsetHeight>screen.availHeight*.8?'start':'center'});
   });
   $('layout').hidden=false;$('save').disabled=false;
 }

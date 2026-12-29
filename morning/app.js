@@ -47,7 +47,7 @@ function update(){
     $('context').textContent=mode==='demo'?'Fictional example. Check every detail before use.':entry.proof;
     $('draft').value=entry.draft;$('copyState').textContent='Draft only. Nothing sent.';
     $('dialog').showModal();
-    if(self!==top)$('dialog').scrollIntoView({block:'center'});
+    if(self!==top)$('dialog').scrollIntoView({block:$('dialog').offsetHeight>screen.availHeight*.8?'start':'center'});
   });
   $('layout').hidden=false;$('save').disabled=false;
 }

@@ -22,6 +22,9 @@ if(matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-p
   };
   night.onpointerleave=()=>{eye.style.removeProperty('--x');eye.style.removeProperty('--y')};
 },4600);
+// On a small screen the catch waits until the invoice is in view.
+const scene=document.querySelector('.scene');
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){scene.classList.add('seen');o.disconnect()}},{threshold:.5}).observe(document.querySelector('.bill'));
 
 const mine=document.getElementById('mine'),found=document.getElementById('found');
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'});

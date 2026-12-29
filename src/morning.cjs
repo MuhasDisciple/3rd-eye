@@ -93,7 +93,7 @@ function morning(input, at, firstName='') {
             'Check the current invoice status with billing before making any adjustment.';
           const text='Billing, please check '+job+'. '+(cents?'We waived the '+charge+', but it is':'We waived a charge, but it is')+' still on the invoice. '+
             (draft&&!past?'If the invoice is still a draft, please pause it and take the charge off. ':'Please check whether the invoice has already gone out. ')+
-            'Check first that nobody has already corrected it, then send me the invoice number and the new total.';
+            'Check for an existing correction first, then send me the invoice number and the new total.';
           task(id,past||minutes<=30?0:1,(cents?'The '+charge:charge)+' you waived is still on the invoice',name+' · '+prompt,owner,action,
             proof+(known(timer)?' · '+timer.detail:''),text,Number.isFinite(due)?due:Number.MAX_SAFE_INTEGER);
           continue;

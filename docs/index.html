@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>document.documentElement.className="js"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3rd Eye, a morning brief for promises you made to customers</title>
@@ -38,6 +39,8 @@ nav a:hover{background-size:100% 2px}
 .hero{flex:1;display:flex;flex-direction:column}
 .hero{padding-top:clamp(20px,4.5vh,52px)}
 .hero .wrap p{text-wrap:pretty;font-size:clamp(18px,1.6vw,22px);line-height:1.45;color:#c9dcd8;max-width:35em;margin:20px 0 26px}
+.hero .wrap .note{font-size:16px;margin:14px 0 0;color:#a9c3bf}
+.aside{color:#bdd2ce;margin-top:16px}
 .buttons{display:flex;flex-wrap:wrap;gap:12px}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;background:var(--sun);color:var(--night);font-weight:650;text-decoration:none;transition:background .15s,transform .1s}
 .button:hover{background:#ffc877}
@@ -65,6 +68,7 @@ mark{color:inherit;background:linear-gradient(#ffd08a,#ffd08a) 0 100%/100% 38% n
 .bill{animation:arrive .6s cubic-bezier(.2,.7,.2,1) 1.35s backwards}
 mark{animation:swipe .6s ease-out 2.2s backwards}
 .caught path{animation:ring .6s ease-out 3.5s backwards}}
+.js .scene:not(.seen) :is(mark,.caught path,.e-look){animation-play-state:paused}
 @keyframes glance{0%,20%{transform:none}38%,62%{transform:translate(var(--ax,-105px),var(--ay,-4px))}}
 @keyframes arrive{from{opacity:0;transform:translateY(24px)}}
 @keyframes swipe{from{background-size:0 38%}}
@@ -102,7 +106,7 @@ textarea{display:block;width:100%;border:2px solid var(--night);border-radius:14
 .quiet,.none{color:#4b3a24;font-size:16px}
 #try h3{margin-bottom:14px}
 .hit{background:#fff;border-radius:14px;padding:18px 22px;margin-bottom:12px;border-left:6px solid var(--t)}
-.hit.ok{--t:#2f9b6c}.hit.unsure{--t:#d98a00}
+.hit.ok{--t:#2f9b6c}.hit.unsure{--t:#a86500}
 .hit strong{display:block;font-size:26px;line-height:1.2;letter-spacing:-.02em}
 .hit p,.what{color:var(--soft);font-size:16px}
 .none{padding:6px 2px}
@@ -114,7 +118,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:
 #try :focus-visible,#demo :focus-visible,#limits :focus-visible{outline-color:var(--night)}
 @media(max-width:1000px){.night{min-height:0}.scene{flex:none;height:500px;margin-top:40px;--x:34px;--y:20px}.eye{--ax:-60px;--ay:-20px}.said{top:0;width:270px}.bill{width:240px;bottom:0;font-size:17px;padding:16px 18px}}
 @media(max-width:860px){.head,.two,.checks,.steps{grid-template-columns:1fr}.checks,.steps{gap:26px}.hide{display:none!important}:root{font-size:17px}.checks .lit{box-shadow:0 0 0 8px #17403f}}
-@media(max-width:520px){h1{max-width:8.4em}.wrap{width:calc(100% - 40px)}.button{width:100%}dl div{grid-template-columns:1fr;gap:2px}#demo .wrap{width:calc(100% - 20px)}#demo .head{padding:0 10px}.frame{border-radius:14px}.scene{height:auto;margin:34px auto 44px;--x:22px;--y:26px;width:calc(100% - 40px)}.eye{position:static;width:calc(100% + 40px);height:auto;margin:-4px -20px;--ax:-40px;--ay:-30px}.said,.bill{position:relative;top:auto;bottom:auto}.said{width:250px;font-size:20px;padding:14px 18px 16px}.bill{width:270px;margin-left:auto;margin-top:-14px}textarea{font-size:19px}}
+@media(max-width:520px){h1{max-width:8.4em}.wrap{width:calc(100% - 40px)}header{height:62px}.hero{padding-top:12px}.hero .wrap p{margin:14px 0 18px}.hero .wrap .note{font-size:15px;margin:10px 0 0}.buttons{flex-wrap:nowrap}.hero .button{padding:0 8px;flex:1 1 auto;min-height:48px;font-size:17px}#start .button{width:100%}dl div{grid-template-columns:1fr;gap:2px}#demo .wrap{width:calc(100% - 20px)}#demo .head{padding:0 10px}.frame{border-radius:14px}.scene{height:auto;margin:22px auto 40px;--x:22px;--y:26px;width:calc(100% - 40px)}.eye{position:static;width:calc(100% + 40px);height:auto;margin:-4px -20px;--ax:-40px;--ay:-30px}.said,.bill{position:relative;top:auto;bottom:auto}.said{width:250px;font-size:20px;padding:14px 18px 16px}.bill{width:270px;margin-left:auto;margin-top:-14px}textarea{font-size:19px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -125,11 +129,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:
     <nav aria-label="Main"><a class="hide" href="#promise">How it checks</a><a class="hide" href="#try">Try your own</a><a class="hide" href="#limits">What it won’t do</a><a href="https://github.com/anthonymosher07-crypto/3rd-eye">GitHub</a></nav></header>
   <main id="top" class="hero">
     <div class="wrap"><h1>You waived $150.<br> Their invoice still says $150.</h1>
-      <p>3rd Eye is a morning brief for small businesses. It compares what you told customers with your calendar, invoices and sent mail, and shows you what doesn’t match.</p>
-      <div class="buttons"><a class="button" href="#demo">Try the demo</a><a class="button ghost" href="https://github.com/anthonymosher07-crypto/3rd-eye">Get the free code</a></div></div>
-    <div class="scene" aria-hidden="true">
+      <p>3rd Eye is a morning brief for small businesses. It checks the promises you add against your calendar, invoices and sent email, and shows you what doesn’t match.</p>
+      <div class="buttons"><a class="button" href="#demo">Try the demo</a><a class="button ghost" href="https://github.com/anthonymosher07-crypto/3rd-eye">Get the free code</a></div>
+      <p class="note">Free early pilot. Connecting your accounts needs n8n.</p></div>
+    <div class="scene">
       <div class="said"><small>What you told John</small>I <mark>waived the $150 installation fee</mark>.</div>
-      <svg class="eye" viewBox="60 -10 1320 500"><style>
+      <svg class="eye" aria-hidden="true" viewBox="60 -10 1320 500"><style>
 .e-open{transform-box:fill-box;transform-origin:50% 60%;animation:e-open 1.5s cubic-bezier(.2,.75,.2,1) .15s backwards}
 .e-sun{animation:e-rise 1.7s cubic-bezier(.2,.7,.2,1) .35s backwards}
 .e-ray{animation:e-ray .7s ease-out 1.3s backwards}
@@ -151,7 +156,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:
 <path d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
 <path d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
 </g><g class="e-ray" stroke="#ffc78a" stroke-width="7" stroke-linecap="round"><path d="M720 0L720 44"/><path d="M560 16L574 58"/><path d="M880 16L866 58"/><path d="M408 62L432 100"/><path d="M1032 62L1008 100"/><path d="M272 132L304 164"/><path d="M1168 132L1136 164"/></g></svg>
-      <div class="bill"><div><b>Invoice A-104</b><small>Draft</small></div><div><span>Water filter</span><span>$280</span></div><div class="caught"><span>Installation fee</span><span>$150<svg viewBox="0 0 92 48"><path pathLength="1" d="M62 5C30 0 5 11 5 25S28 45 52 43 88 33 86 20 58 3 34 8"/></svg></span></div><div class="sum"><span>Total</span><span>$430</span></div></div>
+      <div class="bill"><div><b>Invoice A-104</b><small>Draft</small></div><div><span>Water filter</span><span>$280</span></div><div class="caught"><span>Installation fee</span><span>$150<svg viewBox="0 0 92 48" aria-hidden="true"><path pathLength="1" d="M62 5C30 0 5 11 5 25S28 45 52 43 88 33 86 20 58 3 34 8"/></svg></span></div><div class="sum"><span>Total</span><span>$430</span></div></div>
     </div>
   </main>
 </div>
@@ -440,7 +445,7 @@ function morning(input, at, firstName='') {
             'Check the current invoice status with billing before making any adjustment.';
           const text='Billing, please check '+job+'. '+(cents?'We waived the '+charge+', but it is':'We waived a charge, but it is')+' still on the invoice. '+
             (draft&amp;&amp;!past?'If the invoice is still a draft, please pause it and take the charge off. ':'Please check whether the invoice has already gone out. ')+
-            'Check first that nobody has already corrected it, then send me the invoice number and the new total.';
+            'Check for an existing correction first, then send me the invoice number and the new total.';
           task(id,past||minutes<=30?0:1,(cents?'The '+charge:charge)+' you waived is still on the invoice',name+' · '+prompt,owner,action,
             proof+(known(timer)?' · '+timer.detail:''),text,Number.isFinite(due)?due:Number.MAX_SAFE_INTEGER);
           continue;
@@ -591,12 +596,15 @@ function suggestTerms(text,{sentAt,zone}){
   }
   const found={visit:[],fee:[],send:[]},other=[];
   const parts=String(text).replace(/\r/g,'').split(/\n+|(?<=[.!?])(?<!\b[ap]\.m\.)\s+(?=[A-Z&quot;“‘'(]|I\b)/).map(s=>s.trim()).filter(Boolean);
+  // A later sentence can take back an earlier one, so a correction anywhere is a doubt everywhere.
+  const changed=/\b(?:actually|correction|instead|scratch that|never\s?mind|mistake\w*|disregard|ignore (?:that|my|the)|second thought|changed my mind|still (?:applies|apply|owed?|due|stands)|make (?:that|it) (?!up\b|right\b))/i.test(text);
   for(const quote of parts){
     // A doubt about any part of a sentence applies to all of it.
-    const doubt=[];
+    const doubt=changed?['Another part of the message may change this.']:[];
     if(/\b(?:if|unless|once|when|until|assuming|provided|providing|subject to|pending|depending|depends|as long as|approv\w*|forgot|meant|tried|please|want|need|asked|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.toLowerCase()))doubt.push('This sounds conditional, so it may not be a firm promise.');
     if(/\b(?:no|not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
-    if(/\?\s*$/.test(quote))doubt.push('This is a question.');
+    if(/\?\s*$|^\s*(?:did|do|does|is|are|was|were|has|have)\s+(?:i|we|you|it|the|your|they)\b/i.test(quote))doubt.push('This is a question.');
+    if(/\b(?:(?:you|he|she|they|who) (?:said|says|told|thought|asked|mentioned)|missed|wrong|by accident|i (?:saw|heard|see|hear|thought))\b/i.test(quote))doubt.push('This may be about something else that was said or done.');
     const ours=/\b(?:I|we)\b/i.test(quote),mine=[],rest=[];
     for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then|also|plus|&amp;)\s+|,\s+(?=(?:I|we|you|your|will)\b)/i)){
       const add=(kind,v)=>{const item={quote,...v,doubts:[...doubt,...v.doubts]};mine.push(item);found[kind].push(item)};
@@ -610,8 +618,12 @@ function suggestTerms(text,{sentAt,zone}){
         const why=[];
         if(list.length!==1)why.push(list.length?'More than one amount is mentioned.':'No amount is mentioned.');
         if(list.includes(null))why.push('The amount could not be read.');
-        if(/\b(?:half|part|partial\w*|up to|off|percent|down to)\b|%/i.test(clause))why.push('This may be only part of the charge.');
+        if(/\b(?:half|third|quarter|fraction|portion|some of|most of|part|partial\w*|up to|off|percent|down to|except\w*|besides|apart from|other than|everything but|all but|over|above)\b|%/i.test(clause))why.push('This may be only part of the charge.');
         if(/\b(?:fee|charge)\b.*\$/i.test(clause))why.push('The amount may belong to something else.');
+        // The amount has to describe the charge itself, not an order or a balance.
+        const near=/\b(?:waiv(?:e|ed|ing)|remov(?:e|ed|ing)|drop(?:ped|ping)?)\s+(?:(?:the|your|that|this|a|our)\s+)?\$\s?\d[\d.,]*\d?(?=\s*(?:$|[.!,;]|(?:for|on) (?:you|this one)\b|(?:(?!on\b|for\b|from\b|of\b|order\b|balance\b|bill\b|invoice\b)[\w-]+\s+){0,3}(?:fee|charge|cost)s?\b))/i.test(clause)||
+          /\$\s?\d[\d.,]*\s+(?:(?!on\b|for\b|from\b|of\b|order\b|balance\b|bill\b|invoice\b)[\w-]+\s+){0,3}(?:fee|charge|cost)s?\b/i.test(clause);
+        if(list.length===1&amp;&amp;!near)why.push('The amount may belong to something else.');
         if(dates(clause.replace(/\$\s?\d[\w.,]*/g,' ')).list.length)why.push('This sentence also mentions a date.');
         if(!ours&amp;&amp;!/^waived\b|\b(?:is|was|are|were|been|be|being)\s+(?:waived|removed|dropped)\b/i.test(clause))why.push('It is not clear that you made this promise.');
         add('fee',{cents:list.length===1?list[0]:null,doubts:why});continue;
@@ -622,14 +634,20 @@ function suggestTerms(text,{sentAt,zone}){
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No sending date is mentioned.']),
             ...(t.length===1?[]:['No single time is mentioned.']),
             ...(/\b(?:[ECMP][SD]?T|UTC|GMT)\b/.test(clause)||/[ap]\.?m\.?\s+[ecmp][sd]?t\b/i.test(clause)||/\b(?:eastern|central|mountain|pacific|(?:your|our|my|local) time)\b/i.test(clause)?['A time zone is mentioned. Enter the time in your own zone.']:[]),
-            ...(ours?[]:['It is not clear that you made this promise.'])]});continue;
+            ...(ours?[]:['It is not clear that you made this promise.']),
+            ...(/\b(?:sent|emailed|forwarded)\b/i.test(clause)?['This may already have happened.']:[]),
+            // The invoice has to be the thing being sent.
+            ...(/\b(?:send|sending|email|emailing|forward)\b(?:\s+(?!to\b|about\b|regarding\b|discuss\w*\b|on\b|re\b|when\b|after\b|before\b|with\b)[^\s]+){0,6}?\s+(?:invoice|bill)\b(?!['’]|\s+(?:question|detail|reminder|number|status|info|amount|total|link|copy))/i.test(clause)?[]:['This may not be about sending an invoice.'])]});continue;
       }
       if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|(?:come|stop|drop|swing) (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
         const d=dates(clause);
         if(!d.list.length&amp;&amp;!d.doubts.length&amp;&amp;!/\b(?:visit|appointment|reschedul\w*|see you|be there|come|stop|drop|swing|booked)\b/i.test(clause)){rest.push(clause);continue}
         add('visit',{date:d.list.length===1?d.list[0]:'',
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.']),
-            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[])]});continue;
+            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[]),
+            ...(/\b(?:visit|appointment|service call|see you|be there|(?:come|stop|drop|swing) (?:out|by|over)|(?:install(?:ation)?) (?:is|to|for|on)|(?:we|i)(?:['’]ll| will)? (?:arrive|install)|(?:moved|rescheduled|booked|scheduled) (?:you|us)|you(?:['’]re| are) (?:booked|scheduled|rescheduled))\b/i.test(clause)&amp;&amp;
+              !/\b(?:refund|payment|deposit|parts?|order|delivery|deliver\w*|package|shipment|invoice|bill|quote|estimate|meeting|warranty|credit|pay|pick ?up)\b/i.test(clause)?[]:['This may not be about a visit.']),
+            ...(/\b(?:was|were|came|yesterday|last)\b(?!\s+(?:moved|rescheduled|booked|scheduled|changed|set|pushed|bumped))/i.test(clause)?['This may already have happened.']:[])]});continue;
       }
       rest.push(clause);
     }
@@ -770,7 +788,7 @@ function update(){
     $('context').textContent=mode==='demo'?'Fictional example. Check every detail before use.':entry.proof;
     $('draft').value=entry.draft;$('copyState').textContent='Draft only. Nothing sent.';
     $('dialog').showModal();
-    if(self!==top)$('dialog').scrollIntoView({block:'center'});
+    if(self!==top)$('dialog').scrollIntoView({block:$('dialog').offsetHeight>screen.availHeight*.8?'start':'center'});
   });
   $('layout').hidden=false;$('save').disabled=false;
 }
@@ -982,6 +1000,7 @@ $('copyRow').onclick=async()=>{
 </div></section>
 <section id="promise"><div class="wrap">
   <h2>One message, three promises, three checks</h2>
+  <p class="aside">This is the longer version of John’s message. The demo above leaves out the invoice deadline.</p>
   <blockquote>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
   <ol class="checks">
     <li id="visit" class="ok"><span class="where">Google Calendar</span><strong>Kept</strong><p>The visit is on Friday, June 12, with the right customer invited.</p></li>
@@ -1066,12 +1085,15 @@ function suggestTerms(text,{sentAt,zone}){
   }
   const found={visit:[],fee:[],send:[]},other=[];
   const parts=String(text).replace(/\r/g,'').split(/\n+|(?<=[.!?])(?<!\b[ap]\.m\.)\s+(?=[A-Z"“‘'(]|I\b)/).map(s=>s.trim()).filter(Boolean);
+  // A later sentence can take back an earlier one, so a correction anywhere is a doubt everywhere.
+  const changed=/\b(?:actually|correction|instead|scratch that|never\s?mind|mistake\w*|disregard|ignore (?:that|my|the)|second thought|changed my mind|still (?:applies|apply|owed?|due|stands)|make (?:that|it) (?!up\b|right\b))/i.test(text);
   for(const quote of parts){
     // A doubt about any part of a sentence applies to all of it.
-    const doubt=[];
+    const doubt=changed?['Another part of the message may change this.']:[];
     if(/\b(?:if|unless|once|when|until|assuming|provided|providing|subject to|pending|depending|depends|as long as|approv\w*|forgot|meant|tried|please|want|need|asked|might|maybe|perhaps|probably|possibly|hope|hoping|hopefully|try|trying|should|could|would|can)\b|\bmay\b(?!\s+\d)/.test(quote.toLowerCase()))doubt.push('This sounds conditional, so it may not be a firm promise.');
     if(/\b(?:no|not|never|no longer|cannot|unable|won['’]?t|can['’]?t|cancel(?:led|ed)?)\b|n['’]t\b/i.test(quote))doubt.push('This sentence says something is not happening.');
-    if(/\?\s*$/.test(quote))doubt.push('This is a question.');
+    if(/\?\s*$|^\s*(?:did|do|does|is|are|was|were|has|have)\s+(?:i|we|you|it|the|your|they)\b/i.test(quote))doubt.push('This is a question.');
+    if(/\b(?:(?:you|he|she|they|who) (?:said|says|told|thought|asked|mentioned)|missed|wrong|by accident|i (?:saw|heard|see|hear|thought))\b/i.test(quote))doubt.push('This may be about something else that was said or done.');
     const ours=/\b(?:I|we)\b/i.test(quote),mine=[],rest=[];
     for(const clause of quote.split(/\s*;\s*|,?\s+(?:and|but|then|also|plus|&)\s+|,\s+(?=(?:I|we|you|your|will)\b)/i)){
       const add=(kind,v)=>{const item={quote,...v,doubts:[...doubt,...v.doubts]};mine.push(item);found[kind].push(item)};
@@ -1085,8 +1107,12 @@ function suggestTerms(text,{sentAt,zone}){
         const why=[];
         if(list.length!==1)why.push(list.length?'More than one amount is mentioned.':'No amount is mentioned.');
         if(list.includes(null))why.push('The amount could not be read.');
-        if(/\b(?:half|part|partial\w*|up to|off|percent|down to)\b|%/i.test(clause))why.push('This may be only part of the charge.');
+        if(/\b(?:half|third|quarter|fraction|portion|some of|most of|part|partial\w*|up to|off|percent|down to|except\w*|besides|apart from|other than|everything but|all but|over|above)\b|%/i.test(clause))why.push('This may be only part of the charge.');
         if(/\b(?:fee|charge)\b.*\$/i.test(clause))why.push('The amount may belong to something else.');
+        // The amount has to describe the charge itself, not an order or a balance.
+        const near=/\b(?:waiv(?:e|ed|ing)|remov(?:e|ed|ing)|drop(?:ped|ping)?)\s+(?:(?:the|your|that|this|a|our)\s+)?\$\s?\d[\d.,]*\d?(?=\s*(?:$|[.!,;]|(?:for|on) (?:you|this one)\b|(?:(?!on\b|for\b|from\b|of\b|order\b|balance\b|bill\b|invoice\b)[\w-]+\s+){0,3}(?:fee|charge|cost)s?\b))/i.test(clause)||
+          /\$\s?\d[\d.,]*\s+(?:(?!on\b|for\b|from\b|of\b|order\b|balance\b|bill\b|invoice\b)[\w-]+\s+){0,3}(?:fee|charge|cost)s?\b/i.test(clause);
+        if(list.length===1&&!near)why.push('The amount may belong to something else.');
         if(dates(clause.replace(/\$\s?\d[\w.,]*/g,' ')).list.length)why.push('This sentence also mentions a date.');
         if(!ours&&!/^waived\b|\b(?:is|was|are|were|been|be|being)\s+(?:waived|removed|dropped)\b/i.test(clause))why.push('It is not clear that you made this promise.');
         add('fee',{cents:list.length===1?list[0]:null,doubts:why});continue;
@@ -1097,14 +1123,20 @@ function suggestTerms(text,{sentAt,zone}){
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No sending date is mentioned.']),
             ...(t.length===1?[]:['No single time is mentioned.']),
             ...(/\b(?:[ECMP][SD]?T|UTC|GMT)\b/.test(clause)||/[ap]\.?m\.?\s+[ecmp][sd]?t\b/i.test(clause)||/\b(?:eastern|central|mountain|pacific|(?:your|our|my|local) time)\b/i.test(clause)?['A time zone is mentioned. Enter the time in your own zone.']:[]),
-            ...(ours?[]:['It is not clear that you made this promise.'])]});continue;
+            ...(ours?[]:['It is not clear that you made this promise.']),
+            ...(/\b(?:sent|emailed|forwarded)\b/i.test(clause)?['This may already have happened.']:[]),
+            // The invoice has to be the thing being sent.
+            ...(/\b(?:send|sending|email|emailing|forward)\b(?:\s+(?!to\b|about\b|regarding\b|discuss\w*\b|on\b|re\b|when\b|after\b|before\b|with\b)[^\s]+){0,6}?\s+(?:invoice|bill)\b(?!['’]|\s+(?:question|detail|reminder|number|status|info|amount|total|link|copy))/i.test(clause)?[]:['This may not be about sending an invoice.'])]});continue;
       }
       if(/\b(?:visit|appointment|install(?:ation)?|service call|reschedul\w*|booked|scheduled|(?:come|stop|drop|swing) (?:out|by|over)|be there|see you|arriv\w+|moved (?:you|your|it))\b/i.test(clause)){
         const d=dates(clause);
         if(!d.list.length&&!d.doubts.length&&!/\b(?:visit|appointment|reschedul\w*|see you|be there|come|stop|drop|swing|booked)\b/i.test(clause)){rest.push(clause);continue}
         add('visit',{date:d.list.length===1?d.list[0]:'',
           doubts:[...d.doubts,...(d.list.length>1?['More than one date is mentioned.']:d.list.length?[]:['No date is mentioned.']),
-            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[])]});continue;
+            ...(/\b(?:about|call|text)\b/i.test(clause)?['This may be about a call, not the visit itself.']:[]),
+            ...(/\b(?:visit|appointment|service call|see you|be there|(?:come|stop|drop|swing) (?:out|by|over)|(?:install(?:ation)?) (?:is|to|for|on)|(?:we|i)(?:['’]ll| will)? (?:arrive|install)|(?:moved|rescheduled|booked|scheduled) (?:you|us)|you(?:['’]re| are) (?:booked|scheduled|rescheduled))\b/i.test(clause)&&
+              !/\b(?:refund|payment|deposit|parts?|order|delivery|deliver\w*|package|shipment|invoice|bill|quote|estimate|meeting|warranty|credit|pay|pick ?up)\b/i.test(clause)?[]:['This may not be about a visit.']),
+            ...(/\b(?:was|were|came|yesterday|last)\b(?!\s+(?:moved|rescheduled|booked|scheduled|changed|set|pushed|bumped))/i.test(clause)?['This may already have happened.']:[])]});continue;
       }
       rest.push(clause);
     }
@@ -1150,6 +1182,9 @@ if(matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-p
   };
   night.onpointerleave=()=>{eye.style.removeProperty('--x');eye.style.removeProperty('--y')};
 },4600);
+// On a small screen the catch waits until the invoice is in view.
+const scene=document.querySelector('.scene');
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){scene.classList.add('seen');o.disconnect()}},{threshold:.5}).observe(document.querySelector('.bill'));
 
 const mine=document.getElementById('mine'),found=document.getElementById('found');
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'});

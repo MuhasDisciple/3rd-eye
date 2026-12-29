@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>document.documentElement.className="js"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3rd Eye, a morning brief for promises you made to customers</title>
@@ -23,12 +24,13 @@
     <nav aria-label="Main"><a class="hide" href="#promise">How it checks</a><a class="hide" href="#try">Try your own</a><a class="hide" href="#limits">What it won’t do</a><a href="https://github.com/anthonymosher07-crypto/3rd-eye">GitHub</a></nav></header>
   <main id="top" class="hero">
     <div class="wrap"><h1>You waived $150.<br> Their invoice still says $150.</h1>
-      <p>3rd Eye is a morning brief for small businesses. It compares what you told customers with your calendar, invoices and sent mail, and shows you what doesn’t match.</p>
-      <div class="buttons"><a class="button" href="#demo">Try the demo</a><a class="button ghost" href="https://github.com/anthonymosher07-crypto/3rd-eye">Get the free code</a></div></div>
-    <div class="scene" aria-hidden="true">
+      <p>3rd Eye is a morning brief for small businesses. It checks the promises you add against your calendar, invoices and sent email, and shows you what doesn’t match.</p>
+      <div class="buttons"><a class="button" href="#demo">Try the demo</a><a class="button ghost" href="https://github.com/anthonymosher07-crypto/3rd-eye">Get the free code</a></div>
+      <p class="note">Free early pilot. Connecting your accounts needs n8n.</p></div>
+    <div class="scene">
       <div class="said"><small>What you told John</small>I <mark>waived the $150 installation fee</mark>.</div>
-      <svg class="eye" viewBox="60 -10 1320 500"><!--EYE--></svg>
-      <div class="bill"><div><b>Invoice A-104</b><small>Draft</small></div><div><span>Water filter</span><span>$280</span></div><div class="caught"><span>Installation fee</span><span>$150<svg viewBox="0 0 92 48"><path pathLength="1" d="M62 5C30 0 5 11 5 25S28 45 52 43 88 33 86 20 58 3 34 8"/></svg></span></div><div class="sum"><span>Total</span><span>$430</span></div></div>
+      <svg class="eye" aria-hidden="true" viewBox="60 -10 1320 500"><!--EYE--></svg>
+      <div class="bill"><div><b>Invoice A-104</b><small>Draft</small></div><div><span>Water filter</span><span>$280</span></div><div class="caught"><span>Installation fee</span><span>$150<svg viewBox="0 0 92 48" aria-hidden="true"><path pathLength="1" d="M62 5C30 0 5 11 5 25S28 45 52 43 88 33 86 20 58 3 34 8"/></svg></span></div><div class="sum"><span>Total</span><span>$430</span></div></div>
     </div>
   </main>
 </div>
@@ -38,6 +40,7 @@
 </div></section>
 <section id="promise"><div class="wrap">
   <h2>One message, three promises, three checks</h2>
+  <p class="aside">This is the longer version of John’s message. The demo above leaves out the invoice deadline.</p>
   <blockquote>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
   <ol class="checks">
     <li id="visit" class="ok"><span class="where">Google Calendar</span><strong>Kept</strong><p>The visit is on Friday, June 12, with the right customer invited.</p></li>
