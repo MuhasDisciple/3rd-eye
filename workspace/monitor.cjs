@@ -24,10 +24,12 @@ function classify(w,link){
   if(w.last.workflowVersionId && w.versionId!==w.last.workflowVersionId)return 'older version';
   return w.errors?'recovered':'success';
 }
-async function snapshot(){
+async function snapshot(allowOffline=false){
   const links=readJson('links');
-  const rows=await history(links.map(w=>w.id));
-  const workflows=links.map(link=>{
+  let rows;
+  try{rows=await history(links.map(w=>w.id))}
+  catch(e){if(!allowOffline)throw e;rows=null}
+  const workflows=rows===null?[]:links.map(link=>{
     const w=rows.find(r=>r.id===link.id);
     return {id:link.id,name:link.name,...w,state:classify(w,link)};
   });
@@ -46,6 +48,7 @@ async function snapshot(){
     totals.retained+=w.runs||0;totals.successes+=w.successes||0;totals.errors+=w.errors||0;
     if(!['recovered','success','test failure'].includes(w.state))totals.attention++;
   }
-  return {at,workflows,totals,policy,decision,googleRead:google.google?.observedAt,stripeRead:google.stripe?.observedAt||null,stripeUnavailableAt,stripeRequest:google.stripe?.requestId||null};
+  if(!rows)Object.assign(totals,{linked:links.length,retained:null,errors:null,successes:null,attention:null});
+  return {at,historyAvailable:rows!==null,workflows,totals,policy,decision,googleRead:google.google?.observedAt,stripeRead:google.stripe?.observedAt||null,stripeUnavailableAt,stripeRequest:google.stripe?.requestId||null};
 }
 module.exports={snapshot,classify,history};

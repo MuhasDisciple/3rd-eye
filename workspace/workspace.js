@@ -7,6 +7,7 @@ const names={appointment:'Calendar · Private appointment',sent:'Gmail · Sent r
 let data;
 function historyRows(){
   const q=$('search').value.toLowerCase();
+  if(data.historyAvailable===false){$('rows').innerHTML='<p>History unavailable. No workflow results were inferred.</p>';return}
   $('rows').innerHTML=data.workflows.filter(w=>[w.name,w.state].join(' ').toLowerCase().includes(q)).map(w=>
     '<div class="run"><a target="_blank" rel="noopener" href="http://localhost:5678/workflow/'+encodeURIComponent(w.id)+'">'+escapeText(w.name)+' ↗</a><span>'+escapeText(w.runs??'—')+' runs</span><span>'+escapeText(w.errors??'—')+' errors</span><span class="muted">'+date(w.last?.startedAt)+'</span>'+tag(w.state,['success','recovered'].includes(w.state)?'good':w.state==='attention'?'bad':'')+'</div>'
   ).join('')||'<p>No matching workflows</p>';
@@ -20,13 +21,13 @@ function showRuns(trial){
   const pass=rounds.filter(ok).length;
   const latest=rounds.at(-1);
   const line=r=>'<div class="reading"><span>'+date(r.at)+'</span><span>'+escapeText(r.verified)+' / 5</span><span>'+
-    (Number.isSafeInteger(r.amount)?money(r.amount):'—')+'</span><span>'+escapeText(r.ms)+' ms</span>'+tag(ok(r)?'Verified':'Review',ok(r)?'good':'bad')+'</div>';
+    (Number.isSafeInteger(r.amount)?money(r.amount):'—')+'</span><span>'+(r.ms===null?'Offline':escapeText(r.ms)+' ms')+'</span>'+tag(ok(r)?'Verified':'Review',ok(r)?'good':'bad')+'</div>';
   el.innerHTML='<div class="line"><div><small>Stripe sandbox · Private test</small><h2>'+money(trial.proof.first)+' → '+money(trial.proof.second)+'</h2></div>'+
     '<p>Initial draft flagged '+date(trial.proof.before)+'<br>Waiver confirmed '+date(trial.proof.after)+'</p><div><small>Independent rechecks</small><h2>'+
     pass+' / '+rounds.length+' passed</h2></div><div><small>Last payment attempts</small><h2>'+escapeText(latest.attempts??'Unknown')+'</h2></div></div>'+
     '<details id="receipts"><summary>Evidence history · Last scan '+date(latest.at)+'</summary>'+
     '<div class="reading"><b>Local time</b><b>Checks</b><b>Draft</b><b>n8n</b><b>Outcome</b></div><div class="scroll">'+rounds.slice().reverse().map(line).join('')+'</div>'+
-    '<p>Each scan compares Google observations and a new Stripe test read. The five checks concern this test only. Workflow history appears separately.</p></details>';
+    '<p>Scans use Google observations and Stripe test reads. Offline means n8n did not run. Gaps over 30 minutes are listed in the local verification log. The five checks concern this test only. Workflow history appears separately.</p></details>';
 }
 function render(){
   const {totals:t,decision:d,workflows,trial}=data;
@@ -39,8 +40,8 @@ function render(){
   const expanded=$('receipts')?.open,openReplay=$('trial').querySelector('details')?.open;
   showRuns(trial);
   if(expanded&&$('receipts'))$('receipts').open=true;
-  $('sync').textContent='n8n · Read '+date(data.at);
-  $('metrics').innerHTML=[[t.linked,'Linked workflows'],[t.retained,'Retained runs'],[t.successes,'Successful runs'],[t.errors,'Recorded errors']].map(([v,l])=>'<div><strong>'+escapeText(v)+'</strong><span>'+l+'</span></div>').join('');
+  $('sync').textContent=data.historyAvailable===false?'n8n offline · Provider snapshots only':'n8n · Read '+date(data.at);
+  $('metrics').innerHTML=[[t.linked,'Linked workflows'],[t.retained,'Retained runs'],[t.successes,'Successful runs'],[t.errors,'Recorded errors']].map(([v,l])=>'<div><strong>'+escapeText(v??'—')+'</strong><span>'+l+'</span></div>').join('');
   $('route').innerHTML=tag(d.route==='clear'?'Checks passed':'Review required',d.route==='clear'?'good':'');
   $('evidence').innerHTML=d.results.map(r=>{
     const mismatch=r.status==='mismatch',ok=r.status==='verified';
@@ -51,8 +52,8 @@ function render(){
   $('issues').innerHTML=workflows.filter(w=>!['success','recovered'].includes(w.state)).map(w=>{
     const reason={'test failure':'Marked as a test. Check the error handler before dismissing.', 'older version':'The last success used a different version. Retest this version.',attention:'The most recent execution failed.',changed:'The workflow has changed since linking.',missing:'The linked workflow is unavailable.',incomplete:'Check the unfinished or canceled run.','no history':'No retained run to inspect.'}[w.state];
     return '<div><b>'+escapeText(w.name)+'</b><p>'+escapeText(reason)+'</p></div>';
-  }).join('')||'<p>No current workflow warnings.</p>';
-  $('trial').innerHTML=trial?'<div><b>Last n8n test · '+date(trial.at)+'</b><p>'+escapeText(trial.summary)+'</p></div>':'';
+  }).join('')||(data.historyAvailable===false?'<p>n8n is offline. Linked workflows could not be checked.</p>':'<p>No current workflow warnings.</p>');
+  $('trial').innerHTML=trial?'<div><b>Last recorded test · '+date(trial.at)+'</b><p>'+escapeText(trial.summary)+'</p></div>':'';
   const replay=trial?.replay;
   if(replay&&data.ids?.replay){
     const labels={"northTotal":"North total","northCount":"North orders","northAverage":"Average order","southTotal":"South total","validOrder":"Valid order ID","invalidRejected":"Invalid rejected","newAllowed":"New order accepted","duplicateSkipped":"Duplicate handling","pendingEnterprise":"Pending enterprise","fallback":"Missing customer","feedback":"Feedback record","severity":"Reported urgency"};

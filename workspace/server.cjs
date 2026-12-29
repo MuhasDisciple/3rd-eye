@@ -9,7 +9,7 @@ const ids=JSON.parse(fs.readFileSync(path.join(privateDir,'ids.json'),'utf8'));
 if(!Object.values(ids).every(id=>/^[a-zA-Z0-9_-]{1,80}$/.test(id)))throw Error('Invalid local workflow IDs.');
 const secret=fs.readFileSync(path.join(privateDir,'reader.txt'),'utf8').trim();
 if(!/^[a-f0-9]{48}$/.test(secret))throw Error('Missing private route.');
-const assets=new Map([['/','index.html'],['/workspace.js','workspace.js'],['/style.css','style.css'],['/offline','../3rd-Eye.html']]);
+const assets=new Map([['/','index.html'],['/workspace.js','workspace.js'],['/style.css','style.css'],['/offline','../3rd-Eye.html'],['/morning','../Third-Eye-Morning.html']]);
 let stripeInFlight=null,lastRefresh=0;
 async function reread(){
   if(!profile)return;
@@ -20,14 +20,14 @@ async function reread(){
 }
 let pending=null;
 function latest(){
-  if(!pending)pending=snapshot().finally(()=>{pending=null});
+  if(!pending)pending=snapshot(true).finally(()=>{pending=null});
   return pending;
 }
 const server=http.createServer(async(req,res)=>{
   const send=(code,value,mime='text/plain')=>{
     res.writeHead(code,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store',
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
-      'Content-Security-Policy':req.url==='/offline'?"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'":
+      'Content-Security-Policy':req.url==='/morning'?"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'":req.url==='/offline'?"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'":
         "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
     res.end(value);
   };

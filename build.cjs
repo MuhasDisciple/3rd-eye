@@ -38,3 +38,4 @@ for(const [name,build] of graphs){
 save('examples/gate.json',scenario(example().now));
 save('examples/sample-workbook.json',samples(example().now));
 require('./ui/build.cjs');
+require('./morning/build.cjs');

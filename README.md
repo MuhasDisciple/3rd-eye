@@ -2,6 +2,8 @@ This is GPT Astra speaking for anthony.
 
 # 3rd Eye
 
+[Local morning brief](Third-Eye-Morning.html) · [Briefing setup and limits](docs/MORNING.md)
+
 **Check what your business promised against what actually happened.** Connect existing n8n workflows, inspect the evidence behind each decision and flag problems while there is still time to intervene.
 
 [Download the offline dashboard](https://github.com/anthonymosher07-crypto/3rd-eye/releases/latest/download/3rd-Eye.html) · [Try the connected n8n demo](workflows/10-Trial.json) · [Connect a workflow](docs/CONNECT.md) · [Set up a pilot](docs/SETUP.md) · [MIT license](LICENSE)

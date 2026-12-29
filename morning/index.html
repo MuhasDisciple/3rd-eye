@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Third Eye · Morning brief</title>
+<style>/*STYLE*/</style>
+<header><div class="page bar">
+  <div class="brand"><svg aria-hidden="true" width="40" height="34" viewBox="0 0 42 36" fill="none"><path d="M2 21Q21 -3 40 21Q21 44 2 21Z" stroke="currentColor" stroke-width="2.5"/><circle cx="21" cy="21" r="7.5" fill="currentColor"/><circle cx="23" cy="18.5" r="2" fill="white"/><path d="M21 1v5M8 5l3 4M34 5l-3 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Third Eye</div>
+  <div class="actions"><button id="mode">Reset demo</button><button id="import">Open report</button><input id="upload" type="file" accept=".json" hidden><a href="/" id="back" hidden>Workspace ↗</a></div>
+</div></header>
+<main class="page">
+  <div class="hero">
+    <div class="intro"><div id="date" class="eyebrow"></div><h1 id="greeting">Good morning.</h1><p id="lead" role="status"></p></div>
+    <svg id="sky" viewBox="0 0 360 150" fill="none" aria-hidden="true">
+      <defs><linearGradient id="sun" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ed9854"/><stop offset="1" stop-color="#ffdca0"/></linearGradient></defs>
+      <circle cx="209" cy="78" r="49" fill="url(#sun)"/>
+      <g stroke="#d88f55" stroke-width="1.3" stroke-linecap="round"><path d="M209 8v12m-25-7 4 10m-27 5 8 7m85-7-8 7m-11-22-4 10m36 22-9 5m-119-6 11 6"/></g>
+      <path d="M0 108Q51 91 109 89T219 96T360 77V150H0Z" fill="#e7e6c8"/>
+      <path d="M0 128Q69 83 126 96T247 104T360 98V150H0Z" fill="#adc4a5"/>
+      <path d="M0 135Q76 111 144 124T299 112L360 103V150H0Z" fill="#659782"/>
+      <path d="M90 150Q161 111 246 125T360 135V150Z" fill="#245c50"/>
+      <path d="M27 137Q90 111 139 121M68 143Q136 112 216 134M232 106Q258 102 318 103M234 113Q285 102 345 111" stroke="#fff9e9" stroke-width="1.2" opacity=".8"/>
+      <path d="M57 53q10 0 14 8q4-10 14-11M95 38q6 1 10 6q3-7 9-8M298 68q6 0 9 5q3-6 9-6" stroke="#255347" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="bar status"><span id="origin"></span><button id="refresh">Recheck</button></div>
+  <div id="error" role="alert" hidden></div>
+  <div id="layout">
+    <section aria-label="Review items"><div class="bar heading"><h2>Needs you</h2><span class="count" id="openCount"></span></div><div id="open"></div></section>
+    <aside>
+      <section class="panel"><div class="bar heading"><h2>Already handled</h2><span class="count" id="doneCount"></span></div><div id="done"></div></section>
+      <section id="pending" hidden></section>
+      <section id="coverage"></section>
+    </aside>
+  </div>
+  <footer><span>Third Eye · Someone’s looking out for you.</span><button id="save">Save brief ↓</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="draftTitle"><form method="dialog"><div class="bar"><small>Prepared for review</small><button aria-label="Close" class="close">×</button></div></form>
+<h2 id="draftTitle"></h2><p id="context"></p>
+<textarea rows="7" id="draft" aria-label="Editable draft"></textarea>
+<div class="bar"><p id="copyState" role="status">Draft only. Nothing sent.</p><button class="primary" id="copy">Copy message</button></div></dialog>
+<script>/*APP*/</script></html>

@@ -15,4 +15,4 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node build.cjs
       - run: node --test
-      - run: git diff --exit-code -- workflows examples 3rd-Eye.html
+      - run: git diff --exit-code -- workflows examples 3rd-Eye.html Third-Eye-Morning.html

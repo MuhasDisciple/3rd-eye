@@ -47,6 +47,7 @@ try{
   if(result.error)throw result.error;
   if(result.status!==0)throw Error((result.stdout+result.stderr).slice(-2200));
   assert.ok(result.stdout.includes('Successfully imported 12 workflows'));
+  assert.ok(/"briefing":\s*\{/.test(result.stdout));
   assert.ok(/"duplicate_adjustments":\s*0/.test(result.stdout));
   assert.ok(/"routes":\s*\[\s*"review",\s*"review",\s*"clear"\s*\]/.test(result.stdout));
   assert.ok(/"format":\s*"3rd-eye\/1"/.test(result.stdout));

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Third Eye · Morning brief</title>
+<style>*{box-sizing:border-box}
+:root{background:#f8f7f1;color:#143f35;font:15px/1.53 "Segoe UI",system-ui,sans-serif;--ink:#143f35;--muted:#526963;--line:#dadfd5;--paper:#fffefa;--spring:#e6f0e5}
+body,h1,h2,h3,p{margin:0}
+.page{width:min(1120px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+header .page{height:70px}
+.bar,.brand,.actions,footer{display:flex;align-items:center;gap:10px}
+.bar,footer{justify-content:space-between}
+.brand{letter-spacing:-1px;font-size:22px;font-weight:700;white-space:nowrap}
+button,a{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid transparent;cursor:pointer;font-weight:600;text-decoration:none;padding:9px 14px;border-radius:9px;transition:background .14s}
+button:hover,a:hover{background:#eaece2}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #157874;outline-offset:3px}
+#import,.secondary,a{border-color:#c2d1c6}
+.primary{color:white;background:#185747}
+.primary:hover{background:#103e32}
+.hero{display:flex;justify-content:space-between;align-items:center;position:relative;padding:35px 0 28px;min-height:199px}
+#sky{width:34%;max-width:360px;position:absolute;right:0;bottom:0}
+.intro{width:66%;z-index:1}
+.eyebrow,small{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:#47625a;font-weight:700}
+h1{font:normal clamp(41px,4.7vw,62px)/1.18 Georgia,serif;letter-spacing:-2px;margin:7px 0}
+#lead{font-size:18px;color:#3b5c51}
+.status{border-block:1px solid var(--line);color:var(--muted);font-size:13px;min-height:52px}
+.status button{white-space:nowrap;color:#145d4c}
+#layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:36px;margin:26px 0}
+aside,section{min-width:0}
+h2{font:normal 26px/1.2 Georgia,serif;letter-spacing:-.7px}
+h3{font-size:20px;line-height:1.32;letter-spacing:-.45px;margin:11px 0 6px}
+.heading{margin-bottom:15px}
+.count{font-size:13px;font-weight:650;border-radius:20px;padding:3px 11px;background:#e6e9e0}
+article,.panel,#pending,#error,dialog{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 24px;overflow-wrap:anywhere}
+article{margin-bottom:15px}
+article.hot{background:#fffbf4;border-color:#e4bd97;box-shadow:inset 4px 0 #c5572c}
+article.resolved{background:var(--spring);border-color:#bfdbcb;padding:32px}
+article.resolved h3{font:normal 30px Georgia,serif}
+p{color:var(--muted)}
+.kind{display:inline-flex;align-items:center;gap:7px;font-size:12px;background:#eee9d7;color:#785016;padding:4px 10px;border-radius:20px;font-weight:650}
+.kind:before{content:'';background:currentColor;border-radius:50%;width:6px;height:6px}
+.hot .kind{background:#fae6d3;color:#a63a19}
+.meta{color:var(--muted);font-size:13px}
+.next{margin:12px 0;font-size:14px;color:#244e41}
+.actions{flex-wrap:wrap}
+article .actions{margin-top:14px}
+details{font-size:13px;color:#49605b;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#285c4b;font-weight:600}
+details p{margin:6px 0}
+.proof{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+.done{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.done:last-child{padding-bottom:3px}
+.done summary{font-size:15px;font-weight:650;color:var(--ink);list-style:none}
+.done summary:after{content:" +";font-weight:400}
+.done details[open] summary:after{content:" −"}
+.tick{display:grid;place-items:center;border-radius:50%;background:#d8eddd;color:#176149;width:24px;height:24px;font-weight:750}
+#pending{margin-top:16px}
+#coverage{padding:19px 6px}
+#coverage p,#pending p{margin:9px 0;font-size:13px}
+#error{margin-top:20px;background:#fff3e4;color:#8b3717}
+footer{border-top:1px solid var(--line);padding:16px 0 25px;color:var(--muted);font-size:13px}
+dialog{color:inherit;width:min(520px,92vw);padding:24px}
+dialog::backdrop{background:#092b2580}
+dialog h2{margin:7px 0 12px}
+dialog p{font-size:13px}
+.close{font-size:24px;padding:2px 10px}
+textarea{width:100%;margin:16px 0;padding:15px;font:inherit;color:inherit;border-radius:10px;border:1px solid #b9cbbf;resize:vertical}
+@media(max-width:900px){#layout{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}article,.panel,#pending{padding:17px}.hero{min-height:170px}h2{font-size:23px}h3{font-size:18px}#lead{font-size:16px}.intro{width:70%}#sky{width:29%}}
+@media(max-width:705px){#layout{display:block;margin-top:20px}aside{margin-top:26px}header .page{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 0}.brand{font-size:19px;gap:6px}.brand svg{width:30px}header .actions{gap:3px}button,a{font-size:13px;padding:9px 11px}.hero{padding:21px 0 18px;min-height:145px}h1{font-size:clamp(34px,8vw,44px);letter-spacing:-1.4px;max-width:100%}#sky{width:31%;opacity:.9}.intro{width:100%}#lead{font-size:15px;max-width:69%}.eyebrow{font-size:10px}.status{font-size:12px;min-height:52px}.status button{padding-right:0}.meta{font-size:12px}article p{font-size:14px}footer{font-size:12px}footer button{white-space:nowrap}.panel .heading{margin-bottom:8px}article .actions{gap:6px}.next{font-size:13px}.count{font-size:12px}}
+@media(max-width:465px){#sky{width:24%}#lead{max-width:76%}.hero{padding-bottom:12px}.actions button{padding:9px}.brand{letter-spacing:-.7px}h1{font-size:clamp(28px,7.8vw,35px)}.status span{max-width:69%}.page{width:92%}}
+@media(max-width:365px){.brand{font-size:17px}.actions button{padding:8px 6px}.hero{min-height:auto}#sky{width:22%}.actions{gap:4px}.meta{max-width:52%}}
+</style>
+<header><div class="page bar">
+  <div class="brand"><svg aria-hidden="true" width="40" height="34" viewBox="0 0 42 36" fill="none"><path d="M2 21Q21 -3 40 21Q21 44 2 21Z" stroke="currentColor" stroke-width="2.5"/><circle cx="21" cy="21" r="7.5" fill="currentColor"/><circle cx="23" cy="18.5" r="2" fill="white"/><path d="M21 1v5M8 5l3 4M34 5l-3 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Third Eye</div>
+  <div class="actions"><button id="mode">Reset demo</button><button id="import">Open report</button><input id="upload" type="file" accept=".json" hidden><a href="/" id="back" hidden>Workspace ↗</a></div>
+</div></header>
+<main class="page">
+  <div class="hero">
+    <div class="intro"><div id="date" class="eyebrow"></div><h1 id="greeting">Good morning.</h1><p id="lead" role="status"></p></div>
+    <svg id="sky" viewBox="0 0 360 150" fill="none" aria-hidden="true">
+      <defs><linearGradient id="sun" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ed9854"/><stop offset="1" stop-color="#ffdca0"/></linearGradient></defs>
+      <circle cx="209" cy="78" r="49" fill="url(#sun)"/>
+      <g stroke="#d88f55" stroke-width="1.3" stroke-linecap="round"><path d="M209 8v12m-25-7 4 10m-27 5 8 7m85-7-8 7m-11-22-4 10m36 22-9 5m-119-6 11 6"/></g>
+      <path d="M0 108Q51 91 109 89T219 96T360 77V150H0Z" fill="#e7e6c8"/>
+      <path d="M0 128Q69 83 126 96T247 104T360 98V150H0Z" fill="#adc4a5"/>
+      <path d="M0 135Q76 111 144 124T299 112L360 103V150H0Z" fill="#659782"/>
+      <path d="M90 150Q161 111 246 125T360 135V150Z" fill="#245c50"/>
+      <path d="M27 137Q90 111 139 121M68 143Q136 112 216 134M232 106Q258 102 318 103M234 113Q285 102 345 111" stroke="#fff9e9" stroke-width="1.2" opacity=".8"/>
+      <path d="M57 53q10 0 14 8q4-10 14-11M95 38q6 1 10 6q3-7 9-8M298 68q6 0 9 5q3-6 9-6" stroke="#255347" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="bar status"><span id="origin"></span><button id="refresh">Recheck</button></div>
+  <div id="error" role="alert" hidden></div>
+  <div id="layout">
+    <section aria-label="Review items"><div class="bar heading"><h2>Needs you</h2><span class="count" id="openCount"></span></div><div id="open"></div></section>
+    <aside>
+      <section class="panel"><div class="bar heading"><h2>Already handled</h2><span class="count" id="doneCount"></span></div><div id="done"></div></section>
+      <section id="pending" hidden></section>
+      <section id="coverage"></section>
+    </aside>
+  </div>
+  <footer><span>Third Eye · Someone’s looking out for you.</span><button id="save">Save brief ↓</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="draftTitle"><form method="dialog"><div class="bar"><small>Prepared for review</small><button aria-label="Close" class="close">×</button></div></form>
+<h2 id="draftTitle"></h2><p id="context"></p>
+<textarea rows="7" id="draft" aria-label="Editable draft"></textarea>
+<div class="bar"><p id="copyState" role="status">Draft only. Nothing sent.</p><button class="primary" id="copy">Copy message</button></div></dialog>
+<script>"use strict";
+const ownerName="Anthony";
+const sample=[{"format":"3rd-eye/1","at":"2026-06-11T13:00:00.000Z","cases":[{"id":"JOB-104","mode":"sample","customer":"John Rivera","owner":"Billing","promise":"I moved your appointment to Friday and waived the $150 installation fee.","source":"Sent email · June 9, 2026 · M-81","findings":[{"finding_id":"JOB-104:visit","job_id":"JOB-104","check":"visit","customer":"John Rivera","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"},{"finding_id":"JOB-104:fee","job_id":"JOB-104","check":"fee","customer":"John Rivera","status":"mismatch","detail":"Draft invoice risk. $150.00 remains on the invoice. Review before it goes out. Scheduled finalization 2026-06-11T13:15:00.000Z.","evidence":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Ask billing to hold this draft, review the tracked fee and recheck Stripe. No hold has been applied.","review":"none"},{"finding_id":"JOB-104:finalization","job_id":"JOB-104","check":"finalization","customer":"John Rivera","status":"mismatch","detail":"Automatic finalization within 30 minutes. The disputed fee may be billed. Scheduled 2026-06-11T13:15:00.000Z.","evidence":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Request a billing hold and verify the invoice again. No hold has been applied.","review":"none"}],"memory":[],"exposure":15000},{"id":"JOB-105","mode":"sample","customer":"Morgan Lee","owner":"Billing","promise":"Bill the completed service.","source":"Work order 105","findings":[{"finding_id":"JOB-105:unbilled","job_id":"JOB-105","check":"unbilled","customer":"Morgan Lee","status":"overdue","detail":"Completed billable work has no linked invoice after 24 hours.","evidence":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","observed_at":"2026-06-07T15:00:00Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Check for an existing, bundled or exempt invoice before creating one.","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-106","mode":"sample","customer":"Nora Chen","owner":"Dispatch","promise":"We moved your service visit to Friday.","source":"Ticket T-106","findings":[{"finding_id":"JOB-106:visit","job_id":"JOB-106","check":"visit","customer":"Nora Chen","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observed_at":"2026-06-11T13:00:00.000Z","owner":"Dispatch","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"}],"memory":[],"exposure":0}],"events":[{"kind":"added","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:visit","from":"","to":"verified","before":"","after":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""},{"kind":"added","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:fee","from":"","to":"mismatch","before":"","after":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""},{"kind":"added","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:finalization","from":"","to":"mismatch","before":"","after":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""},{"kind":"added","job":"JOB-105","customer":"Morgan Lee","owner":"Billing","id":"JOB-105:unbilled","from":"","to":"overdue","before":"","after":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","observedAt":"2026-06-07T15:00:00Z","priorAt":""},{"kind":"added","job":"JOB-106","customer":"Nora Chen","owner":"Dispatch","id":"JOB-106:visit","from":"","to":"verified","before":"","after":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observedAt":"2026-06-11T13:00:00.000Z","priorAt":""}]},{"format":"3rd-eye/1","at":"2026-06-11T13:00:00.000Z","cases":[{"id":"JOB-104","mode":"sample","customer":"John Rivera","owner":"Billing","promise":"I moved your appointment to Friday and waived the $150 installation fee.","source":"Sent email · June 9, 2026 · M-81","findings":[{"finding_id":"JOB-104:visit","job_id":"JOB-104","check":"visit","customer":"John Rivera","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"},{"finding_id":"JOB-104:fee","job_id":"JOB-104","check":"fee","customer":"John Rivera","status":"verified","detail":"The tracked invoice line is now $0.00.","evidence":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000a","priority":"","next":"","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-105","mode":"sample","customer":"Morgan Lee","owner":"Billing","promise":"Bill the completed service.","source":"Work order 105","findings":[{"finding_id":"JOB-105:unbilled","job_id":"JOB-105","check":"unbilled","customer":"Morgan Lee","status":"overdue","detail":"Completed billable work has no linked invoice after 24 hours.","evidence":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","observed_at":"2026-06-07T15:00:00Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"urgent","next":"Check for an existing, bundled or exempt invoice before creating one.","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-106","mode":"sample","customer":"Nora Chen","owner":"Dispatch","promise":"We moved your service visit to Friday.","source":"Ticket T-106","findings":[{"finding_id":"JOB-106:visit","job_id":"JOB-106","check":"visit","customer":"Nora Chen","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observed_at":"2026-06-11T13:00:00.000Z","owner":"Dispatch","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"}],"memory":[],"exposure":0}],"events":[{"kind":"verified","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:fee","from":"mismatch","to":"verified","before":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","after":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observedAt":"2026-06-11T13:00:00.000Z","priorAt":"2026-06-11T12:55:00.000Z"},{"kind":"absent","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:finalization","from":"mismatch","to":"","before":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","after":"","observedAt":"","priorAt":"2026-06-11T12:55:00.000Z"}]},{"format":"3rd-eye/1","at":"2026-06-11T13:00:00.000Z","cases":[{"id":"JOB-104","mode":"sample","customer":"John Rivera","owner":"Billing","promise":"I moved your appointment to Friday and waived the $150 installation fee.","source":"Sent email · June 9, 2026 · M-81","findings":[{"finding_id":"JOB-104:visit","job_id":"JOB-104","check":"visit","customer":"John Rivera","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt104 · confirmed for June 12","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"},{"finding_id":"JOB-104:fee","job_id":"JOB-104","check":"fee","customer":"John Rivera","status":"verified","detail":"The tracked invoice line is now $0.00.","evidence":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000a","priority":"","next":"","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-105","mode":"sample","customer":"Morgan Lee","owner":"Billing","promise":"Bill the completed service.","source":"Work order 105","findings":[{"finding_id":"JOB-105:unbilled","job_id":"JOB-105","check":"unbilled","customer":"Morgan Lee","status":"verified","detail":"The completed job has a matching invoice record. Payment remains a separate check.","evidence":"Terms 1 / sample / in_105","observed_at":"2026-06-11T13:00:00.000Z","owner":"Billing","active":"yes","revision":"r1781182800000a","priority":"","next":"","review":"none"}],"memory":[],"exposure":0},{"id":"JOB-106","mode":"sample","customer":"Nora Chen","owner":"Dispatch","promise":"We moved your service visit to Friday.","source":"Ticket T-106","findings":[{"finding_id":"JOB-106:visit","job_id":"JOB-106","check":"visit","customer":"Nora Chen","status":"verified","detail":"The confirmed visit matches the promised date.","evidence":"Terms 1 / sample / Calendar · evt106 · Friday confirmed","observed_at":"2026-06-11T13:00:00.000Z","owner":"Dispatch","active":"yes","revision":"r1781182800000","priority":"","next":"","review":"none"}],"memory":[],"exposure":0}],"events":[{"kind":"verified","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:fee","from":"mismatch","to":"verified","before":"Terms 1 / sample / Invoice in_104 · installation line il_104 · v1","after":"Terms 1 / sample / Stripe · in_104 · il_104 · $0 after recheck","observedAt":"2026-06-11T13:00:00.000Z","priorAt":"2026-06-11T12:55:00.000Z"},{"kind":"verified","job":"JOB-105","customer":"Morgan Lee","owner":"Billing","id":"JOB-105:unbilled","from":"overdue","to":"verified","before":"Terms 1 / sample / Job record / completed 2026-06-07T15:00:00Z","after":"Terms 1 / sample / in_105","observedAt":"2026-06-11T13:00:00.000Z","priorAt":"2026-06-07T15:00:00Z"},{"kind":"absent","job":"JOB-104","customer":"John Rivera","owner":"Billing","id":"JOB-104:finalization","from":"mismatch","to":"","before":"Terms 1 / sample / Stripe draft in_104 / Invoice in_104 · installation line il_104 · v1","after":"","observedAt":"","priorAt":"2026-06-11T12:55:00.000Z"}]}];
+function morning(input, at, firstName='') {
+  const now=Date.parse(at);
+  const clean=v=>String(v??'').replace(/[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g,' ').trim().slice(0,600);
+  const age=t=>now-Date.parse(t);
+  const fresh=t=>Number.isFinite(age(t)) && age(t)>=0 && age(t)<=1800000;
+  const sourceAt=input?.at;
+  const headline=firstName?'Good morning, '+clean(firstName).slice(0,48)+'.':'Good morning.';
+  const items=[],covered=[],waiting=[],notes=[];
+  const finish=()=>{
+    items.sort((a,b)=>a.rank-b.rank||a.deadline-b.deadline||a.id.localeCompare(b.id));
+    const quiet=!items.length&&!waiting.length&&covered.length>0;
+    const lead=quiet?'Nothing needs your attention. All '+covered.length+' checks in this brief passed.':
+      items.length?items.length===1?'One thing needs your attention.':(items.length===2?'Two':items.length)+' things need your attention.':
+      waiting.length?'Nothing is overdue. Some checks are still pending.':'I don’t have enough evidence to give you an all-clear.';
+    return {headline,lead,quiet,checkedAt:sourceAt,items,covered,waiting,notes,send:false};
+  };
+  function task(id,rank,title,detail,owner,action,proof,draft='',deadline=Number.MAX_SAFE_INTEGER){
+    items.push({id:clean(id),rank,title:clean(title),detail:clean(detail),owner:clean(owner),action:clean(action),
+      proof:clean(proof),draft:clean(draft),deadline});
+  }
+  const gap=(id,title,why,owner='Operations')=>task(id,2,title,why,owner,'Refresh the source and compare the record again.','No fresh verification.');
+  if(!fresh(sourceAt)){
+    gap('scan','A fresh scan is needed','The report is missing, more than 30 minutes old or dated in the future.');
+    return finish();
+  }
+  const money=v=>'$'+(v/100).toFixed(2).replace(/\.00$/,'');
+  if(input.format==='3rd-eye/1'){
+    if(!Array.isArray(input.cases)||input.cases.length>50)throw Error('Invalid case list.');
+    const live=input.cases.some(c=>c?.mode==='live');
+    if(input.cases.some(c=>!['live','sample'].includes(c?.mode)))throw Error('Unknown case mode.');
+    if(live&&input.cases.some(c=>c.mode==='sample'))notes.push('Sample jobs excluded from the live brief.');
+    const seen=new Set();
+    for(const c of input.cases){
+      if(live&&c.mode!=='live')continue;
+      if(typeof c.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(c.id)||!Array.isArray(c.findings)||seen.has(c.id))throw Error('Invalid or duplicate case.');
+      seen.add(c.id);
+      const job=clean(c.id),name=clean(c.customer),owner=clean(c.owner)||'Operations';
+      const heading=job+' · '+name;
+      if(!c.findings.length)gap(job,'No findings for '+name,'Check the source data for '+job+'.',owner);
+      const seenChecks=new Set();
+      const timer=c.findings.find(f=>f.check==='finalization');
+      const fee=c.findings.find(f=>f.check==='fee');
+      const known=f=>f&&clean(f.evidence)&&fresh(f.observed_at);
+      for(const f of c.findings){
+        if(typeof f?.finding_id!=='string'||!['visit','fee','delivery','unbilled','finalization','external'].includes(f.check)||!String(f.finding_id).startsWith(job+':')||seenChecks.has(f.finding_id)||
+          !['verified','pending','overdue','unknown','mismatch'].includes(f.status))throw Error('Ambiguous finding.');
+        seenChecks.add(f.finding_id);
+        const id=f.finding_id,proof=heading+' · '+clean(f.evidence)+' · '+clean(f.observed_at);
+        const label={fee:'Fee waiver',delivery:'Revised invoice',visit:'Appointment',unbilled:'Invoice link',external:'Imported record',finalization:'Billing schedule'}[f.check]||'Record';
+        const title=label+' · '+name;
+        if(f.check==='finalization'&&fee?.status==='mismatch'&&known(fee))continue;
+        if(f.check==='unbilled'&&f.status==='overdue'&&Date.parse(f.observed_at)<=now-86400000){
+          task(id,1,'A completed job has no linked invoice',name+' · Work was completed over 24 hours ago. The job record has no invoice ID.',
+            owner,'Check for an existing or bundled invoice before creating one.',proof,
+            'Billing, could you check '+job+' for an existing, bundled or exempt invoice? Please link the record or confirm the next step. Avoid creating a duplicate.');
+          continue;
+        }
+        if(f.status==='pending'&&(!clean(f.evidence)||!Number.isFinite(Date.parse(f.observed_at))||Date.parse(f.observed_at)>now)){
+          gap(id,title+' needs confirmation','The pending check has no usable timestamp or evidence.',owner);continue;
+        }
+        if(f.status==='pending'){
+          waiting.push({id,title,proof,detail:clean(f.detail)});continue;
+        }
+        if(!known(f)||f.status==='unknown'){
+          task(id,f.priority==='urgent'?1:2,title+' needs confirmation',known(f)?f.detail:'The source record is unavailable or stale.',owner,
+            known(f)?f.next||'Recheck the source.':'Refresh the source before acting.',proof);continue;
+        }
+        if(f.status==='verified'){
+          const newly=input.events?.some?.(e=>e.id===id&&e.kind==='verified'&&e.to==='verified');
+          covered.push({id,title,proof,detail:clean(f.detail),newly:!!newly});continue;
+        }
+        if(f.check==='fee'&&f.status==='mismatch'){
+          const cents=String(f.detail).match(/\$([0-9]+(?:\.\d{2})?) remains/);
+          const charge=cents?money(Math.round(Number(cents[1])*100)):'A charge';
+          const iso=String(timer?.detail||'').match(/Scheduled (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)/)?.[1];
+          const due=known(timer)?Date.parse(iso):NaN;
+          const minutes=Math.ceil((due-now)/60000);
+          const past=Number.isFinite(due)&&due<=now;
+          const draft=String(f.detail).startsWith('Draft invoice risk.');
+          const prompt=past?'The scheduled time has passed. Recheck the invoice status before making a change.':
+            Number.isFinite(due)?'The draft is scheduled to finalize in '+minutes+' minute'+(minutes===1?'':'s')+'.':
+            'The billing schedule needs confirmation.';
+          const action=draft&&!past?'Ask billing to hold the draft and verify the correction. No hold has been applied.':
+            'Check the current invoice status with billing before making any adjustment.';
+          const text='Billing, please check '+job+'. '+charge+' remains on the tracked line despite the waiver. '+
+            (draft&&!past?'If the invoice is still a draft, please pause finalization before correcting it. ':'Please check whether the invoice has already posted. ')+
+            'Confirm the current amount and share the invoice reference. Please check for an existing correction first.';
+          task(id,past||minutes<=30?0:1,charge+' remains after a promised waiver',name+' · '+prompt,owner,action,
+            proof+(known(timer)?' · '+timer.detail:''),text,Number.isFinite(due)?due:Number.MAX_SAFE_INTEGER);
+          continue;
+        }
+        task(id,f.priority==='urgent'?1:2,title,f.detail,owner,f.next||'Check the source and confirm the result.',proof,
+          f.check==='visit'?'Dispatch, please compare the current date for '+job+' with the approved appointment. Confirm the date before sending a reminder.':'');
+      }
+    }
+    for(const e of input.events||[]){
+      if(e?.kind!=='absent'||e.id?.endsWith(':finalization')&&covered.some(x=>x.id===e.job+':fee'))continue;
+      if(live&&!String(e.before||'').includes('/ live /'))continue;
+      gap('missing-'+e.id,'A previous check is no longer listed',clean(e.id)+' disappeared from this scan. Confirm whether its scope changed.');
+    }
+    if(!seen.size)gap('empty','No active jobs were checked','Confirm job selection and workbook access.');
+  }else if(input.decision?.results){
+    const rules=input.decision.results;
+    const titles={appointment:'Private appointment confirmed',sent:'Gmail sent record found',selfInbox:'Test email reached your inbox',waiver:'Test installation fee is $0',autoAdvance:'Automatic advancement is off'};
+    const labels={appointment:'Calendar appointment',sent:'Sent record',selfInbox:'Inbox placement',waiver:'Stripe test fee',autoAdvance:'Draft schedule'};
+    for(const [key,title] of Object.entries(titles)){
+      const hits=rules.filter(r=>r.key===key);
+      const r=hits.length===1?hits[0]:null;
+      if(!r||!fresh(r.observedAt)||!r.proofId||r.status==='unknown'||!(Date.parse(r.expiresAt)>now)){
+        gap(key,labels[key]+' needs a fresh read',r?.reason||'Missing, expired or conflicting observations.');continue;
+      }
+      const proof=clean(r.source)+' · '+clean(r.proofId)+' · '+clean(r.observedAt);
+      if(r.status==='verified'&&r.actual!==undefined&&r.actual===r.expected){
+        covered.push({id:key,title,proof,detail:clean(r.source)+' · '+clean(r.record),newly:false});continue;
+      }
+      task(key,1,labels[key]+' differs from the approved test',key==='waiver'&&Number.isSafeInteger(r.actual)?
+        money(r.actual)+' is still on the Stripe test line.':'Review this record before proceeding.','Operations','Check the matching provider record.',proof);
+    }
+    if(!input.workflows?.length)gap('history','Workflow history is unavailable','I could verify only the provider records shown here. Reconnect n8n to check the workflows.');
+    for(const w of input.workflows||[]){
+      const id=clean(w.id),name=clean(w.name);
+      if(['recovered','success'].includes(w.state))continue;
+      if(w.state==='test failure'){notes.push(name+' recorded an expected test error. Review separately.');continue}
+      const detail=({'older version':'The last successful execution used an earlier version.',changed:'The workflow changed after it was linked.',
+        attention:'The latest retained execution failed.',incomplete:'The latest execution did not finish successfully.',
+        'no history':'No execution history was available.',missing:'The linked workflow is unavailable.'})[w.state]||'The last run could not be verified.';
+      task(id,w.state==='attention'?1:2,name+' needs a check',detail,'Workflow owner',
+        'Review the last run and test this version with fictional inputs.',name+' · Run '+clean(w.last?.id||'unavailable'),
+        'Could you review '+name+'? '+detail+' Please test the current version with fictional records and report the execution ID.');
+    }
+    notes.push('This test covers the private appointment, email and Stripe draft. Customer jobs and unbilled work are outside its scope.');
+  }else throw Error('Use a 3rd Eye Watch report or a connected workspace snapshot.');
+  return finish();
+}
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const livePage=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.pathname==='/morning';
+const date=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let mode=livePage?'workspace':'demo',step=0,current=null,brief=null,busy=false,draftRevision='',seq=0;
+const stamp=()=>mode==='demo'?sample[step].at:new Date().toISOString();
+function fail(msg){
+  $('error').textContent=msg;$('error').hidden=!msg;
+}
+function update(){
+  const time=stamp();
+  brief=morning(current,time,ownerName);
+  $('date').textContent=new Date(time).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'   /   Morning brief';
+  $('greeting').textContent=brief.headline;
+  $('lead').textContent=brief.lead;
+  $('origin').textContent=(mode==='demo'?'Fictional demo':mode==='workspace'?(current?.historyAvailable===false?'Private test · n8n offline':'Private workspace'):'Imported snapshot')+
+    ' · '+(Number.isFinite(Date.parse(brief.checkedAt))?date(brief.checkedAt):'No source read');
+  $('mode').textContent=mode==='demo'?(livePage?'Show workspace':'Reset demo'):'Try demo';
+  $('back').hidden=!livePage;
+  $('refresh').textContent=mode==='demo'?'Recheck demo ↻':mode==='workspace'?'Refresh brief ↻':'Open new scan';
+  $('openCount').textContent=brief.items.length;
+  $('doneCount').textContent=brief.covered.length;
+  $('open').innerHTML=brief.items.map((i,n)=>{
+    const badge=['Time sensitive','Review today','Needs confirmation'][i.rank]||'Review';
+    const demo=mode==='demo'&&((step===0&&i.id==='JOB-104:fee')||(step===1&&i.id==='JOB-105:unbilled'));
+    return '<article class="'+(i.rank===0?'hot':'')+'"><div class="bar"><span class="kind">'+badge+'</span><span class="meta">'+esc(i.owner)+'</span></div><h3>'+
+      esc(i.title)+'</h3><p>'+esc(i.detail)+'</p><p class="next">'+esc(i.action)+'</p>'+
+      (i.draft||demo?'<div class="actions">'+(i.draft?'<button class="primary" data-draft="'+n+'">Review draft →</button>':'')+
+        (demo?'<button class="secondary" id="simulate">'+(step?'Simulate linked invoice':'Simulate waiver')+'</button>':'')+'</div>':'')+
+      '<details class="proof"><summary>View evidence</summary><p>'+esc(i.proof)+'</p></details></article>';
+  }).join('')||'<article class="resolved"><span class="tick">✓</span><h3>'+(brief.quiet?'You’re caught up.':'No action due right now.')+'</h3><p>'+
+    (brief.quiet?'The latest evidence confirms every listed check.':'I’ll keep pending items separate from confirmed ones.')+'</p></article>';
+  $('done').innerHTML=brief.covered.map(c=>'<div class="done"><span class="tick">✓</span><details><summary>'+esc(c.title)+'</summary><p>'+esc(c.detail)+'</p><p>'+esc(c.proof)+'</p></details></div>').join('')||'<p>No checks verified in this scan.</p>';
+  $('pending').hidden=!brief.waiting.length;
+  $('pending').innerHTML='<h2>Still pending</h2>'+brief.waiting.map(i=>'<p><b>'+esc(i.title)+'</b> · '+esc(i.detail)+'</p>').join('');
+  $('coverage').innerHTML='<small>What I checked</small>'+brief.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'<p>'+
+    (mode==='demo'?'Two appointments, one fee waiver, the billing schedule and one completed job. All records are fictional.':
+      mode==='workspace'?'Google read · '+(current.googleRead?date(current.googleRead):'Unavailable')+' · Stripe read · '+(current.stripeRead?date(current.stripeRead):'Unavailable'):'This brief uses only the cases in the selected file. Load a new report to check for changes.')+
+    '</p><p>Drafts stay here until you copy them. Nothing is sent.</p>';
+  if($('simulate'))$('simulate').onclick=()=>{step++;showDemo(false)};
+  document.querySelectorAll('[data-draft]').forEach(b=>b.onclick=()=>{
+    const entry=brief.items[Number(b.dataset.draft)];
+    draftRevision=entry.id;
+    $('draftTitle').textContent=entry.owner+' · '+entry.title;
+    $('context').textContent=mode==='demo'?'Fictional example. Check every detail before use.':entry.proof;
+    $('draft').value=entry.draft;$('copyState').textContent='Draft only. Nothing sent.';
+    $('dialog').showModal();
+  });
+  $('layout').hidden=false;$('save').disabled=false;
+}
+function showDemo(reset=true){
+  seq++;mode='demo';if(reset)step=0;fail('');current=sample[step];update();
+}
+async function workspace(){
+  const request=++seq;
+  mode='workspace';busy=true;$('refresh').disabled=true;
+  try{
+    const response=await fetch('/snapshot',{headers:{'X-3rd-Eye':'workspace'},cache:'no-store',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error('No snapshot');
+    const data=await response.json();if(request!==seq)return;
+    current=data;fail('');update();
+  }catch{
+    if(request!==seq)return;
+    current=null;$('layout').hidden=true;$('save').disabled=true;$('lead').textContent='The workspace could not be checked.';
+    $('origin').textContent='Disconnected';$('refresh').textContent='Try again';$('mode').textContent='Try demo';
+    fail('No current results. Check Docker and n8n, then refresh.');
+  }finally{busy=false;$('refresh').disabled=false}
+}
+$('mode').onclick=()=>mode==='demo'&&livePage?workspace():showDemo();
+$('import').onclick=()=>$('upload').click();
+$('upload').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(file.size>8*1024*1024)throw Error();
+    const raw=JSON.parse(await file.text());
+    const data=Array.isArray(raw)&&raw.length===1?raw[0]:raw;
+    if(data?.format!=='3rd-eye/1'||!Array.isArray(data.cases)||!Number.isFinite(Date.parse(data.at)))throw Error();
+    morning(data,new Date().toISOString(),ownerName);
+    seq++;mode='report';current=data;fail('');update();
+  }catch{fail('File not loaded. Choose a single Watch report under 8 MiB. The current view is unchanged.')}
+  finally{e.target.value=''}
+};
+$('refresh').onclick=()=>{
+  if(mode==='workspace')return workspace();
+  if(mode==='report')return $('upload').click();
+  update();fail('');
+  $('origin').textContent+=' · Rechecked';
+};
+$('copy').onclick=async()=>{
+  const check=morning(current,stamp(),ownerName).items.find(i=>i.id===draftRevision);
+  if(!check?.draft){$('copyState').textContent='Recheck the item before copying.';return}
+  try{
+    await navigator.clipboard.writeText($('draft').value);$('copyState').textContent='Copied. Nothing sent.';
+  }catch{$('draft').focus();$('draft').select();$('copyState').textContent='Selected. Use Copy to save the text.'}
+};
+$('save').onclick=()=>{
+  if(!current)return;
+  const b=morning(current,stamp(),ownerName);
+  const lines=[b.headline,b.lead,$('origin').textContent,'',...b.items.flatMap(i=>[i.title,i.detail,i.action,i.proof,i.draft?'Unsent draft for '+i.owner+' — '+i.draft:'','']),
+    'Verified',...b.covered.map(c=>c.title+' · '+c.proof),'','Pending',...b.waiting.map(i=>i.title),'',...b.notes];
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='Third-Eye-brief.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+function recheck(){
+  if(busy||document.hidden||$('dialog').open)return;
+  if(mode==='workspace')workspace();
+  else if(mode==='report'&&current)update();
+}
+document.addEventListener('visibilitychange',recheck);
+setInterval(recheck,60000);
+if(livePage)workspace();else showDemo();
+</script></html>
