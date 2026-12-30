@@ -62,7 +62,7 @@ section[id]{padding:clamp(68px,8vw,108px) 0;scroll-margin-top:0}
 .frame{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 30px 70px -30px #0b2a2c66}
 iframe{display:block;width:100%;height:900px;border:0}
 #promise{background:var(--night);color:#fff}
-blockquote{font-size:clamp(27px,3.7vw,50px);line-height:1.32;letter-spacing:-.02em;margin:44px 0 52px;max-width:23em;color:#a9c3bf}
+blockquote{font-size:clamp(27px,3.7vw,50px);line-height:1.55;letter-spacing:-.02em;margin:44px 0 52px;max-width:23em;color:#a9c3bf}
 blockquote a{color:#fff;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.2em;text-decoration-color:var(--c);transition:color .15s}
 blockquote a:hover{color:var(--c)}
 .ok{--c:#6fd3a4}.bad{--c:#ff8a62}.unsure{--c:#ffc766}
@@ -98,6 +98,55 @@ textarea{display:block;width:100%;border:2px solid var(--night);border-radius:14
 footer{background:var(--night);border-top:1px solid #24494a;color:#bdd2ce;padding:44px 0;font-size:16px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:wrap}
 #try :focus-visible,#demo :focus-visible,#limits :focus-visible{outline-color:var(--night)}
+/* The eye is alive: it breathes, the light turns, clouds drift, and it blinks (app.js). */
+.e-streaks,.z-streaks,.e-pupil,.z-pupil,.e-glow,.z-glow{transform-box:fill-box;transform-origin:center}
+.eye .h1{transform:translateX(calc(var(--px,0)*8px))}.eye .h2{transform:translateX(calc(var(--px,0)*18px))}.eye .h3{transform:translateX(calc(var(--px,0)*32px))}.eye .h4{transform:translateX(calc(var(--px,0)*50px))}
+.eye [class^=h]{transition:transform .5s ease-out}
+.e-pupil{transition:transform .35s ease-out;transform:scale(var(--wide,1))}
+.eye{cursor:pointer}
+.still{align-self:center;margin:0 0 16px;background:none;border:0;color:#a9c3bf;font:inherit;font-size:15px;min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.still:hover{color:#fff}
+.button{transition:background .15s,transform .15s}.button:hover{transform:translateY(-2px)}.button:active{transform:scale(.98)}
+blockquote{position:relative}
+.walker{position:absolute;left:0;top:0;width:46px;overflow:visible;opacity:0;transform:translate(var(--wx,0),var(--wy,0));transition:transform .55s cubic-bezier(.5,0,.2,1),opacity .3s;pointer-events:none;color:var(--sun)}
+.walker.on{opacity:1}
+.ball{transition:transform .3s}
+.reader{width:38px;vertical-align:-5px;margin-right:12px;overflow:visible}
+.reading .reader .ball{transform:translate(-7px,1px)}
+.last{margin-top:clamp(64px,8vw,110px);text-align:center}
+.eye2{display:block;width:min(860px,100%);margin:0 auto;overflow:visible}
+.last p{font-size:clamp(32px,4.2vw,56px);line-height:1.06;font-weight:650;letter-spacing:-.025em;margin-top:22px;text-wrap:balance}
+.js .last:not(.seen) :is(.z-open,.z-sun,.z-ray){animation-play-state:paused}
+@media(prefers-reduced-motion:no-preference){
+.e-streaks,.z-streaks{animation:turn 60s linear infinite}
+.e-glow,.z-glow{animation:breathe 6s ease-in-out infinite}
+.c1{animation:drift 34s linear infinite alternate}.c2{animation:drift 46s linear -9s infinite alternate-reverse}.c3{animation:drift 28s linear -6s infinite alternate}
+.e-ray path,.z-ray path{animation:shine 4.2s ease-in-out 2.4s infinite}
+.e-ray path:nth-child(2),.z-ray path:nth-child(2){animation-delay:2.6s}.e-ray path:nth-child(3),.z-ray path:nth-child(3){animation-delay:2.6s}.e-ray path:nth-child(4),.z-ray path:nth-child(4){animation-delay:2.8s}.e-ray path:nth-child(5),.z-ray path:nth-child(5){animation-delay:2.8s}.e-ray path:nth-child(6),.z-ray path:nth-child(6){animation-delay:3s}.e-ray path:nth-child(7),.z-ray path:nth-child(7){animation-delay:3s}
+.walk blockquote a:not(.read){text-decoration-color:transparent}
+.walk blockquote a{transition:text-decoration-color .3s,color .15s}
+.walk .checks li:not(.done){border-top-color:#2b5654}
+.walk .checks li:not(.done) :is(strong,p){opacity:0;transform:translateY(12px)}
+.walk .checks li :is(strong,p){transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.walk .checks li p{transition-delay:.12s}
+.walk .checks li{transition:border-color .3s,background .15s,box-shadow .15s}
+.hit.new{animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+.steps li{position:relative;padding-top:26px}
+.steps li::before{content:"";position:absolute;left:0;right:-40px;top:0;height:4px;border-radius:2px;background:var(--sun);transform-origin:0 0}
+.steps li:last-child::before{right:0}
+.js .steps:not(.seen) li::before{transform:scaleX(0)}
+.steps.seen li::before{animation:grow .6s ease-out backwards}
+.steps.seen li:nth-child(2)::before{animation-delay:.55s}.steps.seen li:nth-child(3)::before{animation-delay:1.1s}
+}
+.away *,.calm *{animation-play-state:paused!important}
+.calm :is(.eye,.eye2) *,.calm .hit{animation:none!important}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.12)}}
+@keyframes drift{from{transform:translateX(-70px)}to{transform:translateX(90px)}}
+@keyframes shine{0%,40%,100%{opacity:1}20%{opacity:.3}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:860px){.steps li::before{right:0}}
 @media(max-width:1000px){.night{min-height:0}.scene{flex:none;height:500px;margin-top:40px;--x:34px;--y:20px}.eye{--ax:-60px;--ay:-20px}.said{top:0;width:270px}.bill{width:240px;bottom:0;font-size:17px;padding:16px 18px}}
 @media(max-width:860px){.head,.two,.checks,.steps{grid-template-columns:1fr}.checks,.steps{gap:26px}.hide{display:none!important}:root{font-size:17px}.checks .lit{box-shadow:0 0 0 8px #17403f}}
 @media(max-width:520px){h1{max-width:8.4em}.wrap{width:calc(100% - 40px)}header{height:62px}.hero{padding-top:12px}.hero .wrap p{margin:14px 0 18px}.hero .wrap .note{font-size:15px;margin:10px 0 0}.buttons{flex-wrap:nowrap}.hero .button{padding:0 8px;flex:1 1 auto;min-height:48px;font-size:17px}#start .button{width:100%}dl div{grid-template-columns:1fr;gap:2px}#demo .wrap{width:calc(100% - 20px)}#demo .head{padding:0 10px}.frame{border-radius:14px}.scene{height:auto;margin:22px auto 40px;--x:22px;--y:26px;width:calc(100% - 40px)}.eye{position:static;width:calc(100% + 40px);height:auto;margin:-4px -20px;--ax:-40px;--ay:-30px}.said,.bill{position:relative;top:auto;bottom:auto}.said{width:250px;font-size:20px;padding:14px 18px 16px}.bill{width:270px;margin-left:auto;margin-top:-14px}textarea{font-size:19px}}

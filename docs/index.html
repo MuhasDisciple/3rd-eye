@@ -80,7 +80,7 @@ section[id]{padding:clamp(68px,8vw,108px) 0;scroll-margin-top:0}
 .frame{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 30px 70px -30px #0b2a2c66}
 iframe{display:block;width:100%;height:900px;border:0}
 #promise{background:var(--night);color:#fff}
-blockquote{font-size:clamp(27px,3.7vw,50px);line-height:1.32;letter-spacing:-.02em;margin:44px 0 52px;max-width:23em;color:#a9c3bf}
+blockquote{font-size:clamp(27px,3.7vw,50px);line-height:1.55;letter-spacing:-.02em;margin:44px 0 52px;max-width:23em;color:#a9c3bf}
 blockquote a{color:#fff;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.2em;text-decoration-color:var(--c);transition:color .15s}
 blockquote a:hover{color:var(--c)}
 .ok{--c:#6fd3a4}.bad{--c:#ff8a62}.unsure{--c:#ffc766}
@@ -116,6 +116,55 @@ textarea{display:block;width:100%;border:2px solid var(--night);border-radius:14
 footer{background:var(--night);border-top:1px solid #24494a;color:#bdd2ce;padding:44px 0;font-size:16px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:wrap}
 #try :focus-visible,#demo :focus-visible,#limits :focus-visible{outline-color:var(--night)}
+/* The eye is alive: it breathes, the light turns, clouds drift, and it blinks (app.js). */
+.e-streaks,.z-streaks,.e-pupil,.z-pupil,.e-glow,.z-glow{transform-box:fill-box;transform-origin:center}
+.eye .h1{transform:translateX(calc(var(--px,0)*8px))}.eye .h2{transform:translateX(calc(var(--px,0)*18px))}.eye .h3{transform:translateX(calc(var(--px,0)*32px))}.eye .h4{transform:translateX(calc(var(--px,0)*50px))}
+.eye [class^=h]{transition:transform .5s ease-out}
+.e-pupil{transition:transform .35s ease-out;transform:scale(var(--wide,1))}
+.eye{cursor:pointer}
+.still{align-self:center;margin:0 0 16px;background:none;border:0;color:#a9c3bf;font:inherit;font-size:15px;min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.still:hover{color:#fff}
+.button{transition:background .15s,transform .15s}.button:hover{transform:translateY(-2px)}.button:active{transform:scale(.98)}
+blockquote{position:relative}
+.walker{position:absolute;left:0;top:0;width:46px;overflow:visible;opacity:0;transform:translate(var(--wx,0),var(--wy,0));transition:transform .55s cubic-bezier(.5,0,.2,1),opacity .3s;pointer-events:none;color:var(--sun)}
+.walker.on{opacity:1}
+.ball{transition:transform .3s}
+.reader{width:38px;vertical-align:-5px;margin-right:12px;overflow:visible}
+.reading .reader .ball{transform:translate(-7px,1px)}
+.last{margin-top:clamp(64px,8vw,110px);text-align:center}
+.eye2{display:block;width:min(860px,100%);margin:0 auto;overflow:visible}
+.last p{font-size:clamp(32px,4.2vw,56px);line-height:1.06;font-weight:650;letter-spacing:-.025em;margin-top:22px;text-wrap:balance}
+.js .last:not(.seen) :is(.z-open,.z-sun,.z-ray){animation-play-state:paused}
+@media(prefers-reduced-motion:no-preference){
+.e-streaks,.z-streaks{animation:turn 60s linear infinite}
+.e-glow,.z-glow{animation:breathe 6s ease-in-out infinite}
+.c1{animation:drift 34s linear infinite alternate}.c2{animation:drift 46s linear -9s infinite alternate-reverse}.c3{animation:drift 28s linear -6s infinite alternate}
+.e-ray path,.z-ray path{animation:shine 4.2s ease-in-out 2.4s infinite}
+.e-ray path:nth-child(2),.z-ray path:nth-child(2){animation-delay:2.6s}.e-ray path:nth-child(3),.z-ray path:nth-child(3){animation-delay:2.6s}.e-ray path:nth-child(4),.z-ray path:nth-child(4){animation-delay:2.8s}.e-ray path:nth-child(5),.z-ray path:nth-child(5){animation-delay:2.8s}.e-ray path:nth-child(6),.z-ray path:nth-child(6){animation-delay:3s}.e-ray path:nth-child(7),.z-ray path:nth-child(7){animation-delay:3s}
+.walk blockquote a:not(.read){text-decoration-color:transparent}
+.walk blockquote a{transition:text-decoration-color .3s,color .15s}
+.walk .checks li:not(.done){border-top-color:#2b5654}
+.walk .checks li:not(.done) :is(strong,p){opacity:0;transform:translateY(12px)}
+.walk .checks li :is(strong,p){transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.walk .checks li p{transition-delay:.12s}
+.walk .checks li{transition:border-color .3s,background .15s,box-shadow .15s}
+.hit.new{animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+.steps li{position:relative;padding-top:26px}
+.steps li::before{content:"";position:absolute;left:0;right:-40px;top:0;height:4px;border-radius:2px;background:var(--sun);transform-origin:0 0}
+.steps li:last-child::before{right:0}
+.js .steps:not(.seen) li::before{transform:scaleX(0)}
+.steps.seen li::before{animation:grow .6s ease-out backwards}
+.steps.seen li:nth-child(2)::before{animation-delay:.55s}.steps.seen li:nth-child(3)::before{animation-delay:1.1s}
+}
+.away *,.calm *{animation-play-state:paused!important}
+.calm :is(.eye,.eye2) *,.calm .hit{animation:none!important}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.12)}}
+@keyframes drift{from{transform:translateX(-70px)}to{transform:translateX(90px)}}
+@keyframes shine{0%,40%,100%{opacity:1}20%{opacity:.3}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:860px){.steps li::before{right:0}}
 @media(max-width:1000px){.night{min-height:0}.scene{flex:none;height:500px;margin-top:40px;--x:34px;--y:20px}.eye{--ax:-60px;--ay:-20px}.said{top:0;width:270px}.bill{width:240px;bottom:0;font-size:17px;padding:16px 18px}}
 @media(max-width:860px){.head,.two,.checks,.steps{grid-template-columns:1fr}.checks,.steps{gap:26px}.hide{display:none!important}:root{font-size:17px}.checks .lit{box-shadow:0 0 0 8px #17403f}}
 @media(max-width:520px){h1{max-width:8.4em}.wrap{width:calc(100% - 40px)}header{height:62px}.hero{padding-top:12px}.hero .wrap p{margin:14px 0 18px}.hero .wrap .note{font-size:15px;margin:10px 0 0}.buttons{flex-wrap:nowrap}.hero .button{padding:0 8px;flex:1 1 auto;min-height:48px;font-size:17px}#start .button{width:100%}dl div{grid-template-columns:1fr;gap:2px}#demo .wrap{width:calc(100% - 20px)}#demo .head{padding:0 10px}.frame{border-radius:14px}.scene{height:auto;margin:22px auto 40px;--x:22px;--y:26px;width:calc(100% - 40px)}.eye{position:static;width:calc(100% + 40px);height:auto;margin:-4px -20px;--ax:-40px;--ay:-30px}.said,.bill{position:relative;top:auto;bottom:auto}.said{width:250px;font-size:20px;padding:14px 18px 16px}.bill{width:270px;margin-left:auto;margin-top:-14px}textarea{font-size:19px}}
@@ -149,15 +198,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:
 <clipPath id="e-lid"><path class="e-open" d="M90 330Q720 -110 1350 330Q720 640 90 330Z"/></clipPath></defs>
 <g clip-path="url(#e-lid)">
 <path d="M0-120H1440V700H0Z" fill="url(#e-dawn)"/>
-<g class="e-sun"><circle cx="720" cy="292" r="330" fill="url(#e-glow)"/><g class="e-look"><circle cx="720" cy="292" r="146" fill="url(#e-iris)"/>
-<circle cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
-<g class="e-hills"><path d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
-<path d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
-<path d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
-<path d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
+<path class="e-cloud c1" d="M330 232q22.8-22 57-14q26.6-30 64.60000000000001-6q38-12 68.39999999999999 20Z" fill="#fff3da" opacity=".55"/><path class="e-cloud c2" d="M930 206q27.599999999999998-22 69-14q32.2-30 78.2-6q46-12 82.8 20Z" fill="#fff3da" opacity=".55"/><path class="e-cloud c3" d="M500 186q14.399999999999999-22 36-14q16.8-30 40.800000000000004-6q24-12 43.199999999999996 20Z" fill="#fff3da" opacity=".55"/><g class="e-sun"><circle class="e-glow" cx="720" cy="292" r="330" fill="url(#e-glow)"/><g class="e-look"><circle cx="720" cy="292" r="146" fill="url(#e-iris)"/><g class="e-streaks" stroke="#fff3cf" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M798.0 292.0L824.0 292.0"/><path d="M796.0 309.4L838.9 319.1"/><path d="M790.3 325.8L813.7 337.1"/><path d="M781.0 340.6L815.4 368.1"/><path d="M768.6 353.0L784.8 373.3"/><path d="M753.8 362.3L772.9 401.9"/><path d="M737.4 368.0L743.1 393.4"/><path d="M720.0 370.0L720.0 414.0"/><path d="M702.6 368.0L696.9 393.4"/><path d="M686.2 362.3L667.1 401.9"/><path d="M671.4 353.0L655.2 373.3"/><path d="M659.0 340.6L624.6 368.1"/><path d="M649.7 325.8L626.3 337.1"/><path d="M644.0 309.4L601.1 319.1"/><path d="M642.0 292.0L616.0 292.0"/><path d="M644.0 274.6L601.1 264.9"/><path d="M649.7 258.2L626.3 246.9"/><path d="M659.0 243.4L624.6 215.9"/><path d="M671.4 231.0L655.2 210.7"/><path d="M686.2 221.7L667.1 182.1"/><path d="M702.6 216.0L696.9 190.6"/><path d="M720.0 214.0L720.0 170.0"/><path d="M737.4 216.0L743.1 190.6"/><path d="M753.8 221.7L772.9 182.1"/><path d="M768.6 231.0L784.8 210.7"/><path d="M781.0 243.4L815.4 215.9"/><path d="M790.3 258.2L813.7 246.9"/><path d="M796.0 274.6L838.9 264.9"/></g>
+<circle class="e-pupil" cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
+<g class="e-hills"><path class="h1" d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
+<path class="h2" d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
+<path class="h3" d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
+<path class="h4" d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
 </g><g class="e-ray" stroke="#ffc78a" stroke-width="7" stroke-linecap="round"><path d="M720 0L720 44"/><path d="M560 16L574 58"/><path d="M880 16L866 58"/><path d="M408 62L432 100"/><path d="M1032 62L1008 100"/><path d="M272 132L304 164"/><path d="M1168 132L1136 164"/></g></svg>
       <div class="bill"><div><b>Invoice A-104</b><small>Draft</small></div><div><span>Water filter</span><span>$280</span></div><div class="caught"><span>Installation fee</span><span>$150<svg viewBox="0 0 92 48" aria-hidden="true"><path pathLength="1" d="M62 5C30 0 5 11 5 25S28 45 52 43 88 33 86 20 58 3 34 8"/></svg></span></div><div class="sum"><span>Total</span><span>$430</span></div></div>
     </div>
+    <button class="still" type="button" aria-pressed="false" hidden>Pause the motion</button>
   </main>
 </div>
 <section id="demo"><div class="wrap">
@@ -1001,7 +1051,7 @@ $('copyRow').onclick=async()=>{
 <section id="promise"><div class="wrap">
   <h2>One message, three promises, three checks</h2>
   <p class="aside">This is the longer version of John’s message. The demo above leaves out the invoice deadline.</p>
-  <blockquote>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
+  <blockquote><svg class="walker" viewBox="0 0 40 34" aria-hidden="true"><path class="lid" d="M2 17Q20 -7 38 17Q20 39 2 17Z" fill="#fff8e6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g class="ball"><circle cx="20" cy="16.5" r="7.5" fill="#f4743b"/><circle cx="20" cy="16.5" r="2.8" fill="#0b2a2c"/></g></svg>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
   <ol class="checks">
     <li id="visit" class="ok"><span class="where">Google Calendar</span><strong>Kept</strong><p>The visit is on Friday, June 12, with the right customer invited.</p></li>
     <li id="fee" class="bad"><span class="where">Stripe</span><strong>Slipped</strong><p>The draft invoice still charges $150. It becomes final in 15 minutes.</p></li>
@@ -1014,7 +1064,7 @@ $('copyRow').onclick=async()=>{
     <textarea id="mine" rows="4" maxlength="600" spellcheck="false">Sorry about that! I waived the $85 service fee. We’ll come by on Thursday, and I’ll send the new invoice by noon tomorrow.</textarea>
     <div class="chips"><button type="button" data-say="We might be able to move your appointment to next Tuesday.">A vague one</button><button type="button" data-say="Your visit is moved to March 3, and I’ll waive half of the $200 setup fee.">Half a fee</button><button type="button" data-say="We’ll match the paint color and I’ll send your invoice by Friday at 5 pm.">A mixed one</button></div>
     <p class="quiet">This is the same reader the “Add a promise” screen uses. It runs on this page, and what you type isn’t sent or saved.</p></div>
-  <div><h3 id="foundTitle">What it found</h3><div id="found" aria-live="polite" aria-labelledby="foundTitle"></div></div>
+  <div><h3 id="foundTitle"><svg class="reader" viewBox="0 0 40 34" aria-hidden="true"><path class="lid" d="M2 17Q20 -7 38 17Q20 39 2 17Z" fill="#fff8e6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g class="ball"><circle cx="20" cy="16.5" r="7.5" fill="#f4743b"/><circle cx="20" cy="16.5" r="2.8" fill="#0b2a2c"/></g></svg>What it found</h3><div id="found" aria-live="polite" aria-labelledby="foundTitle"></div></div>
 </div></section>
 <section id="limits"><div class="wrap two">
   <div><h2>It looks. You decide.</h2><p>3rd Eye reads records and writes drafts. The brief never emails a customer, changes an invoice or moves an appointment.</p>
@@ -1030,6 +1080,28 @@ $('copyRow').onclick=async()=>{
     <li><h3>Connect it to n8n</h3><p>n8n is a tool that links apps together. Import the 3rd Eye workflows and sign in to your test accounts there.</p></li>
     <li><h3>Add your first promise</h3><p>Paste a message you sent, then pick the appointment and invoice from a list.</p></li></ol>
   <a class="button" href="https://github.com/anthonymosher07-crypto/3rd-eye#start-here">Read the setup guide</a>
+  <div class="last"><svg class="eye2" viewBox="60 -10 1320 540" aria-hidden="true"><style>
+.z-open{transform-box:fill-box;transform-origin:50% 60%;animation:z-open 1.5s cubic-bezier(.2,.75,.2,1) .15s backwards}
+.z-sun{animation:z-rise 1.7s cubic-bezier(.2,.7,.2,1) .35s backwards}
+.z-ray{animation:z-ray .7s ease-out 1.3s backwards}
+@keyframes z-open{from{transform:scaleY(.015)}}
+@keyframes z-rise{from{transform:translateY(210px)}}
+@keyframes z-ray{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.z-open,.z-sun,.z-ray{animation:none}}
+</style><defs>
+<linearGradient id="z-dawn" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#2c7a80"/><stop offset=".34" stop-color="#8fb9ab"/><stop offset=".56" stop-color="#ffd59a"/><stop offset=".8" stop-color="#ff9d6b"/></linearGradient>
+<radialGradient id="z-iris"><stop offset=".3" stop-color="#ffe9b8"/><stop offset=".72" stop-color="#ffb24d"/><stop offset="1" stop-color="#f4743b"/></radialGradient>
+<radialGradient id="z-glow"><stop stop-color="#fff1c9" stop-opacity=".95"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
+<clipPath id="z-lid"><path class="z-open" d="M90 330Q720 -110 1350 330Q720 640 90 330Z"/></clipPath></defs>
+<g clip-path="url(#z-lid)">
+<path d="M0-120H1440V700H0Z" fill="url(#z-dawn)"/>
+<path class="z-cloud c1" d="M330 232q22.8-22 57-14q26.6-30 64.60000000000001-6q38-12 68.39999999999999 20Z" fill="#fff3da" opacity=".55"/><path class="z-cloud c2" d="M930 206q27.599999999999998-22 69-14q32.2-30 78.2-6q46-12 82.8 20Z" fill="#fff3da" opacity=".55"/><path class="z-cloud c3" d="M500 186q14.399999999999999-22 36-14q16.8-30 40.800000000000004-6q24-12 43.199999999999996 20Z" fill="#fff3da" opacity=".55"/><g class="z-sun"><circle class="z-glow" cx="720" cy="292" r="330" fill="url(#z-glow)"/><g class="z-look"><circle cx="720" cy="292" r="146" fill="url(#z-iris)"/><g class="z-streaks" stroke="#fff3cf" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M798.0 292.0L824.0 292.0"/><path d="M796.0 309.4L838.9 319.1"/><path d="M790.3 325.8L813.7 337.1"/><path d="M781.0 340.6L815.4 368.1"/><path d="M768.6 353.0L784.8 373.3"/><path d="M753.8 362.3L772.9 401.9"/><path d="M737.4 368.0L743.1 393.4"/><path d="M720.0 370.0L720.0 414.0"/><path d="M702.6 368.0L696.9 393.4"/><path d="M686.2 362.3L667.1 401.9"/><path d="M671.4 353.0L655.2 373.3"/><path d="M659.0 340.6L624.6 368.1"/><path d="M649.7 325.8L626.3 337.1"/><path d="M644.0 309.4L601.1 319.1"/><path d="M642.0 292.0L616.0 292.0"/><path d="M644.0 274.6L601.1 264.9"/><path d="M649.7 258.2L626.3 246.9"/><path d="M659.0 243.4L624.6 215.9"/><path d="M671.4 231.0L655.2 210.7"/><path d="M686.2 221.7L667.1 182.1"/><path d="M702.6 216.0L696.9 190.6"/><path d="M720.0 214.0L720.0 170.0"/><path d="M737.4 216.0L743.1 190.6"/><path d="M753.8 221.7L772.9 182.1"/><path d="M768.6 231.0L784.8 210.7"/><path d="M781.0 243.4L815.4 215.9"/><path d="M790.3 258.2L813.7 246.9"/><path d="M796.0 274.6L838.9 264.9"/></g>
+<circle class="z-pupil" cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
+<g class="z-hills"><path class="h1" d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
+<path class="h2" d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
+<path class="h3" d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
+<path class="h4" d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
+</g><g class="z-ray" stroke="#ffc78a" stroke-width="7" stroke-linecap="round"><path d="M720 0L720 44"/><path d="M560 16L574 58"/><path d="M880 16L866 58"/><path d="M408 62L432 100"/><path d="M1032 62L1008 100"/><path d="M272 132L304 164"/><path d="M1168 132L1136 164"/></g></svg><p>Someone’s looking out for you.</p></div>
 </div></section>
 <footer><div class="wrap"><p>3rd Eye is free under the MIT license. Made by Anthony with GPT Astra and Claude.</p><p>Google Calendar, Gmail, Stripe and n8n belong to their owners, who don’t endorse this project.</p></div></footer>
 <script>"use strict";
@@ -1174,11 +1246,62 @@ for(const b of document.querySelectorAll('[data-check]')){
 }
 
 // After it has caught the $150, the eye follows the pointer.
-const night=document.querySelector('.night'),eye=document.querySelector('.eye');
+const night=document.querySelector('.night'),eye=document.querySelector('.eye'),last=document.querySelector('.last');
+const motion=matchMedia('(prefers-reduced-motion:no-preference)').matches,later=ms=>new Promise(r=>setTimeout(r,ms));
+let calm=!motion,moved=0;
+const whenSeen=(el,run,threshold=.35)=>new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();run()}},{threshold}).observe(el);
+// A blink is the lid closing for a moment. The lid is the shape the picture is cut to.
+function blink(where,id,times=1){
+  if(calm)return;
+  where.querySelector('.'+id+'-open').animate([{transform:'scaleY(1)'},{transform:'scaleY(.03)',offset:.42},{transform:'scaleY(1)'}],{duration:250,iterations:times,easing:'ease-in-out'});
+}
+if(motion){
+  // Loops rest while nobody can see them.
+  for(const el of [night,last])new IntersectionObserver(e=>el.classList.toggle('away',!e.at(-1).isIntersecting)).observe(el);
+  const glances=[[-88,-6],[95,16],[0,-8],[60,24],[-40,18]];let turn=0;
+  setTimeout(async function live(){
+    while(true){
+      await later(2600+Math.random()*2600);
+      if(calm||document.hidden||night.classList.contains('away'))continue;
+      // Left alone, it looks around: at the message, at the invoice, at you.
+      if(Date.now()-moved>3500){const small=innerWidth<1000?.45:1,[x,y]=glances[turn++%glances.length];eye.style.setProperty('--x',x*small+'px');eye.style.setProperty('--y',y+'px');eye.style.setProperty('--px',(-x/160).toFixed(2))}
+      if(Math.random()<.9)blink(night,'e',Math.random()<.2?2:1);
+    }
+  },4600);
+  eye.onclick=()=>blink(night,'e',2);
+  whenSeen(last,()=>{last.classList.add('seen');setTimeout(()=>blink(last,'z',2),2600)},.4);
+  last.previousElementSibling.addEventListener('pointerenter',()=>blink(last,'z'));
+  last.onclick=()=>blink(last,'z');
+  const still=document.querySelector('.still');still.hidden=false;
+  still.onclick=()=>{calm=!calm;document.documentElement.classList.toggle('calm',calm);still.setAttribute('aria-pressed',calm);
+    for(const n of ['--x','--y','--px','--wide'])eye.style.removeProperty(n)};
+  const steps=document.querySelector('.steps');whenSeen(steps,()=>steps.classList.add('seen'));
+
+  // A small eye reads the message, one promise at a time, and each answer lands under it.
+  const part=document.getElementById('promise'),quote=part.querySelector('blockquote'),walker=part.querySelector('.walker'),phrases=[...quote.querySelectorAll('a')];
+  const goTo=a=>{const q=quote.getBoundingClientRect(),r=a.getClientRects()[0];walker.style.setProperty('--wx',r.left-q.left+r.width/2-23+'px');walker.style.setProperty('--wy',r.top-q.top-26+'px')};
+  const finish=()=>{for(const a of phrases){a.classList.add('read');document.getElementById(a.dataset.check).classList.add('done')}};
+  part.classList.add('walk');
+  whenSeen(quote,async()=>{
+    for(const a of phrases){
+      if(calm)break;
+      goTo(a);walker.classList.add('on');await later(700);
+      a.classList.add('read');await later(350);
+      document.getElementById(a.dataset.check).classList.add('done');await later(650);
+    }
+    finish();await later(500);walker.classList.remove('on');
+  },.6);
+  for(const a of phrases)a.addEventListener('focus',finish)
+  addEventListener('resize',()=>walker.classList.remove('on'));
+}
 if(matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)setTimeout(()=>{
   night.onpointermove=e=>{
+    if(calm)return;
+    moved=Date.now();
     const r=eye.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height*.6,far=Math.hypot(x,y)||1,pull=Math.min(1,far/260);
     eye.style.setProperty('--x',x/far*pull*105+'px');eye.style.setProperty('--y',y/far*pull*34+'px');
+    eye.style.setProperty('--px',Math.max(-1,Math.min(1,-x/700)).toFixed(3));
+    eye.style.setProperty('--wide',(far<150?1.25:1));
   };
   night.onpointerleave=()=>{eye.style.removeProperty('--x');eye.style.removeProperty('--y')};
 },4600);
@@ -1190,22 +1313,37 @@ const mine=document.getElementById('mine'),found=document.getElementById('found'
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'});
 const hour=t=>new Date('2000-01-01T'+t+'Z').toLocaleTimeString('en-US',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).replace(':00','').replace('12 PM','noon');
 function add(tag,text,parent,name=''){const n=document.createElement(tag);n.textContent=text;n.className=name;parent.append(n);return n}
+let shown='',typing=false,wait;
 function read(){
   const s=suggestTerms(mine.value,{sentAt:new Date().toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone});
   const rows=[['visit','A visit','Google Calendar',s.visit.date?day(s.visit.date):'Date not clear'],
     ['fee','A waived charge','Stripe',s.fee.cents?'$'+(s.fee.cents/100).toFixed(2).replace(/\.00$/,''):'Amount not clear'],
     ['send','An invoice to send','Gmail',s.send.date?day(s.send.date)+(s.send.time?' by '+hour(s.send.time):''):'Date not clear']].filter(([k])=>s[k].on);
+  const now=JSON.stringify([rows.map(([k,,,v])=>[k,v,s[k].sure]),typing||s.other,!mine.value.trim()]);
+  if(now===shown)return;
+  shown=now;const had=new Set([...found.querySelectorAll('.hit')].map(n=>n.dataset.is));
   found.replaceChildren();
   for(const [k,what,where,value] of rows){
     const card=add('div','',found,'hit '+(s[k].sure?'ok':'unsure'));
+    card.dataset.is=k+value+s[k].sure;if(!had.has(card.dataset.is))card.classList.add('new');
     add('span',what,card,'what');add('strong',value,card);
     add('p',s[k].sure?'It would compare this with '+where+'.':'Please check. '+s[k].doubts.join(' '),card);
   }
   if(!rows.length)add('p',mine.value.trim()?'Nothing it can check in that. It looks for visit dates, waived charges and invoices you said you’d send.':'Type a message to see what it finds.',found,'none');
-  if(rows.length&&s.other.length)add('p','It won’t watch this part: '+s.other.map(o=>'“'+o.replace(/[.,!]$/,'')+'”').join(', '),found,'none');
+  if(!typing&&rows.length&&s.other.length)add('p','It won’t watch this part: '+s.other.map(o=>'“'+o.replace(/[.,!]$/,'')+'”').join(', '),found,'none');
 }
-let wait;mine.oninput=()=>{clearTimeout(wait);wait=setTimeout(read,250)};
-for(const b of document.querySelectorAll('[data-say]'))b.onclick=()=>{mine.value=b.dataset.say;read()};
+mine.oninput=()=>{clearTimeout(wait);wait=setTimeout(read,250)};
+for(const b of document.querySelectorAll('[data-say]'))b.onclick=()=>{stopTyping();mine.value=b.dataset.say;read()};
 read();
+// The first example types itself, so people see it read along. Touching the box hands it over at once.
+const example=mine.value;
+function stopTyping(){if(typing){typing=false;mine.value=example;read()}}
+if(motion)whenSeen(mine,async()=>{
+  if(calm||mine.value!==example||document.activeElement===mine)return;
+  const area=mine.closest('.wrap');typing=true;found.setAttribute('aria-live','off');area.classList.add('reading');
+  for(let i=1;i<=example.length&&typing&&!calm;i++){mine.value=example.slice(0,i);if(/[\s.,!]/.test(example[i-1])||i===example.length)read();await later(/[.!]/.test(example[i-1])?320:26)}
+  stopTyping();area.classList.remove('reading');found.setAttribute('aria-live','polite');
+},.7);
+mine.addEventListener('pointerdown',stopTyping);mine.addEventListener('focus',stopTyping);
 </script>
 </body></html>

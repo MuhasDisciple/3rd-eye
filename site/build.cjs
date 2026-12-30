@@ -8,8 +8,10 @@ const demo=fs.readFileSync(path.join(root,'Third-Eye-Morning.html'),'utf8').repl
 const icon=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -4 44 42" color="#1d7a78">'+mark+'</svg>');
 const app=['"use strict";',localDate,suggestTerms,load('app.js')].map(String).join('\n');
 if(/<\/script/i.test(app))throw Error('Unexpected script terminator.');
+// The small eye on dark or light ground, with a pupil that can move.
+const small='<path class="lid" d="M2 17Q20 -7 38 17Q20 39 2 17Z" fill="#fff8e6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g class="ball"><circle cx="20" cy="16.5" r="7.5" fill="#f4743b"/><circle cx="20" cy="16.5" r="2.8" fill="#0b2a2c"/></g>';
 let page=load('index.html');
-for(const [slot,value] of [['/*STYLE*/',font+load('style.css')],['<!--EYE-->',eye('e')],['<!--MARK-->',mark],['/*ICON*/',icon],['/*DEMO*/',demo],['/*APP*/',app]]){
+for(const [slot,value] of [['/*STYLE*/',font+load('style.css')],['<!--EYE-->',eye('e',{live:true})],['<!--LAST-->',eye('z',{live:true})],['<!--MARK-->',mark],['<!--WALK-->',small],['<!--WALK2-->',small],['/*ICON*/',icon],['/*DEMO*/',demo],['/*APP*/',app]]){
   if(page.split(slot).length!==2)throw Error('Expected one '+slot);
   page=page.replace(slot,()=>value);
 }
