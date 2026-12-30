@@ -24,12 +24,12 @@ text{font-family:"Familjen Grotesk","Segoe UI",sans-serif}
 <clipPath id="b-lid"><path class="b-open" d="M90 330Q720 -110 1350 330Q720 640 90 330Z"/></clipPath></defs>
 <g clip-path="url(#b-lid)">
 <path d="M0-120H1440V700H0Z" fill="url(#b-dawn)"/>
-<g class="b-sun"><circle cx="720" cy="292" r="330" fill="url(#b-glow)"/><g class="b-look"><circle cx="720" cy="292" r="146" fill="url(#b-iris)"/>
-<circle cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
-<g class="b-hills"><path d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
-<path d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
-<path d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
-<path d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
+<g class="b-sun"><circle class="b-glow" cx="720" cy="292" r="330" fill="url(#b-glow)"/><g class="b-look"><circle cx="720" cy="292" r="146" fill="url(#b-iris)"/>
+<circle class="b-pupil" cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
+<g class="b-hills"><path class="h1" d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
+<path class="h2" d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
+<path class="h3" d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
+<path class="h4" d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
 </g><g class="b-ray" stroke="#ffc78a" stroke-width="7" stroke-linecap="round"><path d="M720 0L720 44"/><path d="M560 16L574 58"/><path d="M880 16L866 58"/><path d="M408 62L432 100"/><path d="M1032 62L1008 100"/></g></g>
 <rect x="64" y="392" width="350" height="142" rx="22" fill="#fff"/><path d="M96 520V566L146 528Z" fill="#fff"/>
 <g fill="#0c2b2c" font-size="28"><text x="92" y="432" font-size="20" fill="#48605f">What you told John</text><text x="92" y="470">I waived the $150</text><text x="92" y="506">installation fee.</text></g>

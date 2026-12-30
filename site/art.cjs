@@ -1,7 +1,10 @@
 'use strict';
 // One picture for the whole project. The eye opens and the sun inside it is the iris.
 // The resting state is the finished picture, so it still reads without animation.
-function eye(id,{rays=true,style=true,wide=true}={}){
+function eye(id,{rays=true,style=true,wide=true,live=false}={}){
+  // Extra parts that only the website moves. They sit still everywhere else.
+  const cloud=(x,y,w,c)=>`<path class="${id}-cloud ${c}" d="M${x} ${y}q${w*.12}-22 ${w*.3}-14q${w*.14}-30 ${w*.34}-6q${w*.2}-12 ${w*.36} 20Z" fill="#fff3da" opacity=".55"/>`;
+  const streaks=live?`<g class="${id}-streaks" stroke="#fff3cf" stroke-width="5" stroke-linecap="round" opacity=".55">${Array.from({length:28},(_,i)=>{const a=i*Math.PI/14,r=i%2?122:104;return `<path d="M${(720+78*Math.cos(a)).toFixed(1)} ${(292+78*Math.sin(a)).toFixed(1)}L${(720+r*Math.cos(a)).toFixed(1)} ${(292+r*Math.sin(a)).toFixed(1)}"/>`}).join('')}</g>`:'';
   const lid='M90 330Q720 -110 1350 330Q720 640 90 330Z';
   const lines=[[720,34,720,78],[560,50,574,92],[880,50,866,92],[408,96,432,134],[1032,96,1008,134],[272,166,304,198],[1168,166,1136,198]].slice(0,wide?7:5);
   return (style?`<style>
@@ -19,12 +22,12 @@ function eye(id,{rays=true,style=true,wide=true}={}){
 <clipPath id="${id}-lid"><path class="${id}-open" d="${lid}"/></clipPath></defs>
 <g clip-path="url(#${id}-lid)">
 <path d="M0-120H1440V700H0Z" fill="url(#${id}-dawn)"/>
-<g class="${id}-sun"><circle cx="720" cy="292" r="330" fill="url(#${id}-glow)"/><g class="${id}-look"><circle cx="720" cy="292" r="146" fill="url(#${id}-iris)"/>
-<circle cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
-<g class="${id}-hills"><path d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
-<path d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
-<path d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
-<path d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
+${live?cloud(330,232,190,"c1")+cloud(930,206,230,"c2")+cloud(500,186,120,"c3"):""}<g class="${id}-sun"><circle class="${id}-glow" cx="720" cy="292" r="330" fill="url(#${id}-glow)"/><g class="${id}-look"><circle cx="720" cy="292" r="146" fill="url(#${id}-iris)"/>${streaks}
+<circle class="${id}-pupil" cx="720" cy="292" r="58" fill="#0b2a2c"/><circle cx="744" cy="268" r="17" fill="#fff8e6"/></g></g>
+<g class="${id}-hills"><path class="h1" d="M0 372Q210 322 420 366T860 372T1440 340V700H0Z" fill="#d97857"/>
+<path class="h2" d="M0 412Q260 352 560 404T1080 398T1440 388V700H0Z" fill="#8a5a50"/>
+<path class="h3" d="M0 452Q330 392 700 440T1440 424V700H0Z" fill="#265254"/>
+<path class="h4" d="M0 500Q380 440 760 478T1440 470V700H0Z" fill="#143b3d"/></g>
 </g>`+(rays?`<g class="${id}-ray" stroke="#ffc78a" stroke-width="7" stroke-linecap="round">${lines.map(l=>`<path d="M${l[0]} ${l[1]-34}L${l[2]} ${l[3]-34}"/>`).join('')}</g>`:'');
 }
 // Small mark for the header, tab icon and brief.

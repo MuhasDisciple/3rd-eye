@@ -32,6 +32,7 @@
       <svg class="eye" aria-hidden="true" viewBox="60 -10 1320 500"><!--EYE--></svg>
       <div class="bill"><div><b>Invoice A-104</b><small>Draft</small></div><div><span>Water filter</span><span>$280</span></div><div class="caught"><span>Installation fee</span><span>$150<svg viewBox="0 0 92 48" aria-hidden="true"><path pathLength="1" d="M62 5C30 0 5 11 5 25S28 45 52 43 88 33 86 20 58 3 34 8"/></svg></span></div><div class="sum"><span>Total</span><span>$430</span></div></div>
     </div>
+    <button class="still" type="button" aria-pressed="false" hidden>Pause the motion</button>
   </main>
 </div>
 <section id="demo"><div class="wrap">
@@ -41,7 +42,7 @@
 <section id="promise"><div class="wrap">
   <h2>One message, three promises, three checks</h2>
   <p class="aside">This is the longer version of John’s message. The demo above leaves out the invoice deadline.</p>
-  <blockquote>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
+  <blockquote><svg class="walker" viewBox="0 0 40 34" aria-hidden="true"><!--WALK--></svg>“I <a href="#visit" data-check="visit" class="ok">moved your visit to Friday, June 12</a> and <a href="#fee" data-check="fee" class="bad">waived the $150 installation fee</a>. I’ll <a href="#mail" data-check="mail" class="unsure">send the revised invoice by 5 pm tomorrow</a>.”</blockquote>
   <ol class="checks">
     <li id="visit" class="ok"><span class="where">Google Calendar</span><strong>Kept</strong><p>The visit is on Friday, June 12, with the right customer invited.</p></li>
     <li id="fee" class="bad"><span class="where">Stripe</span><strong>Slipped</strong><p>The draft invoice still charges $150. It becomes final in 15 minutes.</p></li>
@@ -54,7 +55,7 @@
     <textarea id="mine" rows="4" maxlength="600" spellcheck="false">Sorry about that! I waived the $85 service fee. We’ll come by on Thursday, and I’ll send the new invoice by noon tomorrow.</textarea>
     <div class="chips"><button type="button" data-say="We might be able to move your appointment to next Tuesday.">A vague one</button><button type="button" data-say="Your visit is moved to March 3, and I’ll waive half of the $200 setup fee.">Half a fee</button><button type="button" data-say="We’ll match the paint color and I’ll send your invoice by Friday at 5 pm.">A mixed one</button></div>
     <p class="quiet">This is the same reader the “Add a promise” screen uses. It runs on this page, and what you type isn’t sent or saved.</p></div>
-  <div><h3 id="foundTitle">What it found</h3><div id="found" aria-live="polite" aria-labelledby="foundTitle"></div></div>
+  <div><h3 id="foundTitle"><svg class="reader" viewBox="0 0 40 34" aria-hidden="true"><!--WALK2--></svg>What it found</h3><div id="found" aria-live="polite" aria-labelledby="foundTitle"></div></div>
 </div></section>
 <section id="limits"><div class="wrap two">
   <div><h2>It looks. You decide.</h2><p>3rd Eye reads records and writes drafts. The brief never emails a customer, changes an invoice or moves an appointment.</p>
@@ -70,6 +71,7 @@
     <li><h3>Connect it to n8n</h3><p>n8n is a tool that links apps together. Import the 3rd Eye workflows and sign in to your test accounts there.</p></li>
     <li><h3>Add your first promise</h3><p>Paste a message you sent, then pick the appointment and invoice from a list.</p></li></ol>
   <a class="button" href="https://github.com/anthonymosher07-crypto/3rd-eye#start-here">Read the setup guide</a>
+  <div class="last"><svg class="eye2" viewBox="60 -10 1320 540" aria-hidden="true"><!--LAST--></svg><p>Someone’s looking out for you.</p></div>
 </div></section>
 <footer><div class="wrap"><p>3rd Eye is free under the MIT license. Made by Anthony with GPT Astra and Claude.</p><p>Google Calendar, Gmail, Stripe and n8n belong to their owners, who don’t endorse this project.</p></div></footer>
 <script>/*APP*/</script>
