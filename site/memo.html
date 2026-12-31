@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3rd Eye | A five-minute demo for service businesses</title>
+<meta name="description" content="A waived fee is still on a draft invoice. Try the five-minute 3rd Eye demo with made-up records and tell us which check would help your team.">
+<meta name="theme-color" content="#0b2a2c">
+<link rel="canonical" href="https://muhasdisciple.github.io/3rd-eye/memo/">
+<meta property="og:title" content="3rd Eye | Would you catch the extra $150?">
+<meta property="og:description" content="A five-minute demo for the people who book visits, fix invoices and follow up with customers. No sign-in or installation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://muhasdisciple.github.io/3rd-eye/memo/">
+<meta property="og:image" content="https://muhasdisciple.github.io/3rd-eye/share.png">
+<link rel="icon" href="data:image/svg+xml,/*ICON*/">
+<style>
+/*FONT*/
+*{box-sizing:border-box}
+:root{--ink:#0b2a2c;--soft:#425e5b;--line:#c7d8d1;--sun:#ffb24d;color:var(--ink);background:#edf3ef;font:400 19px/1.45 "Familjen Grotesk","Segoe UI",sans-serif}
+body,h1,h2,p,dl,dd{margin:0}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #d15a27;outline-offset:5px}
+.wrap{width:min(880px,100% - 44px);margin:auto}
+header{color:white;background:var(--ink)}
+header .wrap,.brand,.pdf,.action{display:flex;align-items:center}
+header .wrap{justify-content:space-between;min-height:76px}
+.brand,.pdf{gap:10px;font-size:24px;font-weight:700;text-decoration:none;letter-spacing:-.025em}
+.brand svg{width:40px}.pdf{font-size:17px;font-weight:550;letter-spacing:0;min-height:44px}.pdf svg{width:20px;color:var(--sun)}
+.pdf:hover,.brand:hover{text-decoration:underline}
+main{padding:54px 0 50px}
+.intro{position:relative;border-bottom:1px solid var(--line);padding-bottom:28px}
+.label,dt,footer{font-size:15px;font-weight:650;letter-spacing:.075em;text-transform:uppercase}
+.label{color:#22645c}
+h1,h2{font-weight:650;letter-spacing:-.033em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(42px,6vw,66px);max-width:10.5em;margin:15px 0 22px}
+.picture{position:absolute;right:0;top:38px;width:29%}
+.lead{font-size:22px;max-width:38em;text-wrap:pretty}
+h2{font-size:32px;margin:27px 0 12px}
+p{text-wrap:pretty}
+dl{margin-top:20px}
+dl div{display:grid;grid-template-columns:1fr 1.48fr 3fr;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:16px 0}
+dt{letter-spacing:.05em;color:var(--soft)}
+dd:first-of-type{font-size:22px;line-height:1.2;letter-spacing:-.015em;font-weight:650}
+.fee{color:#aa3218}.visit{color:#176b49}.mail{color:#805006}
+.ask{background:var(--ink);color:white;padding:28px 32px 30px;border-radius:20px;margin:18px 0 26px}
+.ask h2{margin:0 0 12px}.ask p{color:#e2efec}
+.action{margin-top:20px;gap:20px;flex-wrap:wrap}
+.demo{background:var(--sun);color:var(--ink);text-decoration:none;font-weight:650;border-radius:10px;padding:12px 23px}
+.demo:hover{background:#ffcb80}
+.action span{font-size:16px}
+.paper{display:none}
+footer{color:var(--soft);border-top:1px solid var(--line);margin-top:30px;padding-top:18px}
+footer a{font-weight:500;text-transform:none;letter-spacing:0;display:inline-block}
+@media screen and (max-width:450px){footer a{display:block;margin-top:5px}footer span{display:none}}
+@media screen and (max-width:760px){
+ :root{font-size:18px}header .wrap{min-height:64px}main{padding:32px 0}.brand{font-size:21px;gap:6px}.brand svg{width:32px}.pdf{font-size:16px;gap:6px}
+ .picture{position:static;width:124px;margin-bottom:15px;display:block}.label{font-size:13px}
+ h1{margin:10px 0 16px}h2{font-size:28px}.lead{font-size:20px}
+ dl div{grid-template-columns:1fr;gap:5px}dt{font-size:13px}.ask{padding:22px}.action{gap:13px}
+}
+@page{size:letter;margin:.58in .64in}
+@media print{
+ :root{background:white;font-size:12pt;line-height:1.34}
+ .wrap{width:100%}header{background:white;color:var(--ink);border-bottom:1px solid var(--line)}
+ header .wrap{min-height:0;padding-bottom:12px}.brand{font-size:20pt}.brand svg{width:37px}.pdf{display:none}
+ .paper{display:block;font-size:10.5pt;color:var(--soft)}
+ main{padding:21px 0 0}.label,dt,footer{font-size:9.5pt}
+ h1{font-size:36pt;margin:9px 0 15px}.picture{top:25px;width:28%}.lead{font-size:13.5pt}
+ .intro{padding-bottom:18px}h2{font-size:20pt;margin:20px 0 8px}
+ dl{margin-top:14px}dl div{padding:12px 0;gap:8px}dd:first-of-type{font-size:13pt}
+ .ask{margin:8px 0 0;padding:17px 0 0;border-top:2px solid var(--ink);border-radius:0;background:white;color:var(--ink)}
+ .ask p{color:inherit}.ask h2{margin-bottom:8px}.action{margin-top:10px;gap:10px}.action span{display:none}
+ .demo{background:none;padding:0;text-decoration:underline;color:#155d54}.demo::after{content:"   muhasdisciple.github.io/3rd-eye/#demo";white-space:pre;font-weight:450}
+ footer{margin-top:20px;padding-top:13px}a{color:inherit}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="https://muhasdisciple.github.io/3rd-eye/"><svg viewBox="0 0 40 34" aria-hidden="true"><!--MARK--></svg>3rd Eye</a>
+  <a class="pdf" download href="3rd-Eye-Memo.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>Download PDF</a>
+  <span class="paper">Owner memo &nbsp; / &nbsp; Five-minute demo</span>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <svg class="picture" viewBox="60 -10 1320 540" aria-hidden="true"><!--EYE--></svg>
+    <p class="label">A memo for service businesses</p>
+    <h1>Would you catch<br>the extra $150?</h1>
+    <p class="lead">You told John you’d waive the installation fee on a $280 water filter. His draft invoice still says <strong>$430</strong>. In 15 minutes, it becomes final.</p>
+  </div>
+  <h2>One job, three promises</h2>
+  <p>3rd Eye compares what you promised a customer with the records you choose. Here’s what a morning check could show for John’s made-up job.</p>
+  <dl>
+    <div><dt>Stripe</dt><dd class="fee">Fee still there</dd><dd>The $150 installation charge is still on the draft. Check it before the invoice becomes final.</dd></div>
+    <div><dt>Calendar</dt><dd class="visit">Friday matches</dd><dd>You agreed to move the visit to Friday. The calendar shows John invited for that day.</dd></div>
+    <div><dt>Gmail</dt><dd class="mail">No match yet</dd><dd>You promised a revised invoice. There’s no matching email in Sent. Check whether the new version went out.</dd></div>
+  </dl>
+  <section class="ask">
+    <h2>Take five minutes to try it</h2>
+    <p>Choose <strong>“Pretend it’s fixed”</strong> in the demo and see what changes in the brief. It uses fictional records and won’t send email, change a bill or move a visit.</p>
+    <div class="action"><a class="demo" href="https://muhasdisciple.github.io/3rd-eye/#demo">Try the demo</a><span>Free to try. No sign-in or installation.</span></div>
+  </section>
+  <h2>Which check would you keep?</h2>
+  <p>Think of the last time you had to correct a job. Which warning would have helped, and how did you catch the mistake? Reply to the person who shared this memo. Please leave out names, screenshots and customer details.</p>
+  <footer>3rd Eye<span> &nbsp; / &nbsp; </span><a href="https://muhasdisciple.github.io/3rd-eye/memo/">muhasdisciple.github.io/3rd-eye/memo/</a></footer>
+</main>
+</body>
+</html>

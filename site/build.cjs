@@ -17,6 +17,12 @@ for(const [slot,value] of [['/*STYLE*/',font+load('style.css')],['<!--EYE-->',ey
 }
 fs.writeFileSync(path.join(root,'docs','index.html'),page);
 
+const memoDir=path.join(root,'docs','memo');
+fs.mkdirSync(memoDir,{recursive:true});
+const memo=load('memo.html').replace('/*FONT*/',()=>font).replace('/*ICON*/',()=>icon)
+  .replace('<!--MARK-->',()=>mark).replace('<!--EYE-->',()=>eye('memo',{style:false}));
+fs.writeFileSync(path.join(memoDir,'index.html'),memo);
+
 // The README picture tells the same story. GitHub plays CSS animation inside an SVG picture.
 const row=(y,a,b,bold='')=>`<text x="1050" y="${y}" ${bold}>${a}</text><text x="1312" y="${y}" text-anchor="end" ${bold}>${b}</text>`;
 fs.writeFileSync(path.join(root,'docs','banner.svg'),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" role="img" aria-label="You waived $150. Their invoice still says $150. An eye reads the message, then finds the fee still on the invoice."><style>

@@ -4,7 +4,7 @@
 
 **3rd Eye is a morning brief for small businesses.** It checks the promises you add<br>against your calendar, invoices and sent email, and shows you what doesn’t match.
 
-**[Try the live demo](https://anthonymosher07-crypto.github.io/3rd-eye/)** &nbsp;·&nbsp; [Start here](#start-here) &nbsp;·&nbsp; [How it decides](#how-it-decides) &nbsp;·&nbsp; [What works today](#what-works-today)
+**[Try the live demo](https://muhasdisciple.github.io/3rd-eye/)** &nbsp;·&nbsp; [Owner memo](https://muhasdisciple.github.io/3rd-eye/memo/) &nbsp;·&nbsp; [Start here](#start-here) &nbsp;·&nbsp; [How it decides](#how-it-decides) &nbsp;·&nbsp; [What works today](#what-works-today)
 
 </div>
 
@@ -26,9 +26,9 @@ That is three promises. They live in three different apps, and nobody owns check
 
 The brief puts the $150 at the top, with a message to billing already written. This demo leaves out the invoice deadline to keep it short.
 
-<a href="https://anthonymosher07-crypto.github.io/3rd-eye/#demo"><img src="docs/demo.gif" width="100%" alt="The morning brief in use. The $150 fee is fixed, 3rd Eye checks again, the missing invoice is linked, and the brief says nothing needs your attention."></a>
+<a href="https://muhasdisciple.github.io/3rd-eye/#demo"><img src="docs/demo.gif" width="100%" alt="The morning brief in use. The $150 fee is fixed, 3rd Eye checks again, the missing invoice is linked, and the brief says nothing needs your attention."></a>
 
-**[Type a promise of your own](https://anthonymosher07-crypto.github.io/3rd-eye/#try)** and see what it catches. It runs in your browser, and what you type isn’t sent or saved.
+**[Type a promise of your own](https://muhasdisciple.github.io/3rd-eye/#try)** and see what it catches. It runs in your browser, and what you type isn’t sent or saved.
 
 ## How it decides
 
@@ -40,7 +40,7 @@ The brief puts the $150 at the top, with a message to billing already written. T
 
 ## Start here
 
-**Just looking?** Open the [live demo](https://anthonymosher07-crypto.github.io/3rd-eye/). Press **Pretend it’s fixed** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up, and any records you open stay in your browser.
+**Just looking?** Open the [live demo](https://muhasdisciple.github.io/3rd-eye/). Press **Pretend it’s fixed** and watch the brief check itself again. You can also download [`Third-Eye-Morning.html`](Third-Eye-Morning.html) and open it offline. The customers are made up, and any records you open stay in your browser.
 
 **Want to connect it?** You need [n8n](https://n8n.io), a tool that links apps together. Start with **test accounts**. Every workflow arrives switched off, so nothing runs until you say so.
 
@@ -50,7 +50,7 @@ The brief puts the $150 at the top, with a message to billing already written. T
 4. Turn off the sample jobs and imports in the sheet, as the [setup guide](docs/SETUP.md) shows.
 5. Import [`08 Watch`](workflows/08-Watch.json). Paste in your sheet’s link, attach Sheets, Calendar, Stripe and Gmail, and run it. Download the **Review report** step and choose **Open report** in the brief.
 
-Copying a promise into a real Google Sheet and running 15 on real accounts haven’t been tested yet. If a step fails, please [tell us](https://github.com/anthonymosher07-crypto/3rd-eye/issues/new). The [setup guide](docs/SETUP.md) has the details, and the [brief guide](docs/MORNING.md) explains each screen.
+Copying a promise into a real Google Sheet and running 15 on real accounts haven’t been tested yet. If a step fails, please [tell us](https://github.com/MuhasDisciple/3rd-eye/issues/new). The [setup guide](docs/SETUP.md) has the details, and the [brief guide](docs/MORNING.md) explains each screen.
 
 **Don’t want to type promises in?** [`12 Autopilot`](workflows/12-Autopilot.json) uses AI to find promises in sent mail you approve. It lists them in a private Google Sheet every 15 minutes, warns when a deadline is close and writes a brief each morning. It sends the text of those emails to OpenAI, so read the [Autopilot guide](docs/AUTOPILOT.md) first. It can miss or misread a promise, and it doesn’t check whether you kept it. That is what 08 Watch is for.
 
@@ -95,7 +95,7 @@ It handles up to 20 connected jobs per run and US dollar invoices. Keep your wor
 
 ## Help make it better
 
-The most useful thing you can send is **a promise 3rd Eye would get wrong**. [Open an issue](https://github.com/anthonymosher07-crypto/3rd-eye/issues/new) with a made-up message and what should have happened. Please don’t include real customer details.
+The most useful thing you can send is **a promise 3rd Eye would get wrong**. [Open an issue](https://github.com/MuhasDisciple/3rd-eye/issues/new) with a made-up message and what should have happened. Please don’t include real customer details.
 
 To work on the code you need Node.js 22 or later. There is nothing else to install.
 
